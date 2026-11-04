@@ -1,0 +1,58 @@
+# Gemelo Digital Inteligente de Motores de Media Tensión — Termoguajira
+
+**Paquete SDD v0.5 — identidad visual GECELCA Brand Spec 1.0**  
+**Fecha de actualización:** 2026-10-30
+
+## Estado
+
+Base de especificación para el proyecto de grado. El alcance principal está definido como un prototipo web demostrable con intención de uso futuro en GECELCA. La arquitectura corporativa se prepara para una posible migración, pero la puesta en producción requiere aprobación de TI, ciberseguridad y responsables del proceso.
+
+## Contexto confirmado
+
+- Activos: motores de media tensión de las unidades 1 y 2; hay **más de 30 motores en total**. La cifra final y el inventario deben validarse.
+- Fuentes documentales dispersas: PDF, Excel, Word, imágenes y posiblemente JPEG radiométricos de termografía.
+- Hay algunos informes de ejemplo y registros históricos de intervenciones/órdenes de trabajo.
+- La consistencia de los códigos que identifican motores en los informes está pendiente de investigación.
+- El plazo declarado es inferior a dos meses; falta registrar la fecha exacta.
+- El acceso futuro debe limitarse a personal autorizado desde la red corporativa o VPN.
+- No hay permisos confirmados de TI/Microsoft 365 para integración ni alojamiento corporativo.
+- El usuario confirma que existe un proveedor/API de IA autorizado y condiciones aprobadas; el proveedor, producto, alcance de datos y condiciones técnicas deben registrarse antes de procesar documentos reales.
+- Debe utilizarse PDF.js para la visualización web de PDF.
+- Unidad 1 cuenta con un listado preliminar de 23 posiciones de motor; Unidad 2 queda pendiente.
+- Identidad visual vigente: GECELCA Brand Spec 1.0, con Urbanist, paleta corporativa completa, grafismos, logos variantes, menú lateral azul oscuro y temas Automático/Claro/Oscuro.
+- El color previamente incompleto `#002F6` queda confirmado como `#002F6D`; `#C00000` se limita a pérdidas, Tmax y valores críticos.
+- Los logotipos corporativos PNG serán aportados por el usuario y se ubicarán en `frontend/public/assets/branding/`.
+
+## Documentos de autoridad
+
+1. `AGENTS.md`: normas de trabajo que debe seguir OpenCode.
+2. `spec.md`: alcance, prioridades y criterios de aceptación.
+3. `docs/PROJECT_BLUEPRINT.md`: idea completa estructurada para presentación y aprobación.
+4. `docs/NORMAS_TECNICAS.md`: normas propuestas, ámbito y cautelas de aplicación.
+5. `docs/THERMOGRAPHY_RJPEG.md`: conservación e interpretación de JPEG/R-JPEG.
+6. `docs/UNIT1_MOTOR_INVENTORY.md` y `data/seeds/unidad_1_motores.csv`: inventario semilla U1 de 23 motores.
+7. `docs/UI_DESIGN_SYSTEM.md`: diseño visual, marca, temas y tipografía.
+6. `docs/ARCHITECTURE.md`: stack y arquitectura recomendados.
+9. `docs/DATA_MODEL.md`: entidades y procedencia de datos.
+10. `docs/SECURITY.md`: acceso, privacidad y seguridad de IA.
+11. `docs/RISK_REGISTER.md`: riesgos y controles.
+12. `docs/ROADMAP.md`: plan acelerado de seis semanas.
+13. `docs/validation/VALIDATION_PLAN.md`: plan de pruebas.
+14. `docs/decisions/`: decisiones arquitectónicas (ADR).
+
+## Enfoque de desarrollo SDD
+
+1. Leer `AGENTS.md`, `spec.md` y los documentos pertinentes antes de codificar.
+2. Implementar solo un hito por vez.
+3. Antes de cambiar código, describir requisitos, archivos afectados, plan y pruebas.
+4. Validar cada requisito con los criterios de aceptación. No considerar terminado un hito solo porque compila.
+5. Cuando cambie una decisión, actualizar el requisito, ADR y changelog.
+6. No inventar datos de motores, valores, límites normativos, páginas de fuentes ni resultados.
+
+## Instrucción inicial para OpenCode
+
+> Lee `AGENTS.md`, `spec.md` y toda la documentación de `docs/`. Usa `docs/PROJECT_BLUEPRINT.md` como contexto funcional y `docs/NORMAS_TECNICAS.md` como catálogo de referencias que requieren validación de aplicabilidad por el responsable técnico. No programes todavía. Propón un plan de implementación por hitos y verifica si el entorno cumple los requisitos. El inventario supera 30 motores; no fijes un límite artificial. Usa el inventario preliminar de 23 posiciones de U1 como semilla, no como catálogo verificado; no conviertas claves temporales en tags oficiales. Aplica estrictamente `docs/UI_DESIGN_SYSTEM.md` y `docs/brand/gecelca-brand-spec-v1.0.json`: Urbanist en interfaz, Arial en gráficas, tema Automático/Claro/Oscuro, paleta completa con `#002F6D`, menú lateral de 264px y grafismos oficiales solo si se aportan sus recursos originales. No importes los módulos funcionales de "Medidas de Generación". Mantén la arquitectura modular existente; el formato HTML autocontenido citado en el JSON no sustituye el stack React/FastAPI. Conserva archivos originales, incluidos JPEG/R-JPEG radiométricos; no recomprimas ni elimines sus metadatos. Implementa PDF.js para PDF. Mantén proveedores de IA, almacenamiento e identidad detrás de interfaces para permitir futura integración con API empresarial y Microsoft Graph/SharePoint. Nunca des por aprobados límites técnicos sin norma, alcance y aprobación trazables.
+
+## Criterio de éxito académico
+
+La demostración debe recorrer, de extremo a extremo, al menos un motor desde su ficha, documento original y prueba asociada hasta mediciones verificadas, tendencia y análisis con evidencia. Se documentarán las limitaciones de la muestra y la diferencia entre un prototipo académico y un despliegue de producción corporativo.

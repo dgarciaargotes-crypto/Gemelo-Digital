@@ -1,0 +1,71 @@
+# Roadmap SDD — ejecución acelerada de seis semanas (v0.5)
+
+La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior a dos meses. Se reserva un plan base de seis semanas; ajustar al calendario del tutor. La memoria y los resultados académicos se documentan en paralelo al software.
+
+## Semana 1 — Cerrar alcance, fuente de datos y stack
+- Confirmar fecha de entrega, stack, entorno local y criterios del tutor.
+- Identificar proveedor/producto de IA y registrar las condiciones de autorización aplicables.
+- Importar como semilla los 23 motores preliminares de U1; solicitar y conciliar la lista U2. No certificar IDs/tensión/placas sin evidencia.
+- Conseguir documentos autorizados/anónimos; verificar si una termografía disponible es R-JPEG.
+- Recibir y verificar los logos PNG y los grafismos corporativos oficiales; comprobar la carga de Urbanist y el tema Automático/Claro/Oscuro.
+- Levantar alias/códigos del motor y lista de pruebas/parámetros reales.
+- Revisar con el responsable técnico la matriz normativa propuesta.
+- Crear estructura de proyecto, API y frontend, pruebas y configuración local.
+
+**Salida:** decisión técnica aceptada y entorno ejecutable reproduciblemente.
+
+## Semana 2 — DATA_MOTOR y documentos
+- Unidades 1/2, importar 23 posiciones preliminares U1, completar listado U2 cuando esté disponible, búsqueda, ficha y alta/edición individual.
+- Implementar GECELCA Brand Spec 1.0: tokens, Urbanist, tema Automático/Claro/Oscuro, sidebar 264px, menú responsive y recursos de marca cuando sean entregados.
+- Importación por plantilla XLSX/CSV sin límite artificial de activos.
+- Alias y detección de duplicados.
+- Upload privado, hash, metadatos, previsualización de PDFs mediante PDF.js, descarga controlada.
+- Prueba de conservación de archivo original y permisos.
+
+**Salida:** se puede crear, buscar y revisar el historial documental de un motor.
+
+## Semana 3 — PRUEBA_MOTOR e intervenciones
+- Catálogo inicial de pruebas confirmado.
+- Registro de ejecución, múltiples mediciones y unidades originales.
+- Aprobación/rechazo, trazabilidad al documento/página/hoja.
+- Historial de pruebas, fallas e intervenciones.
+- Primer flujo de JPEG/R-JPEG con metadata y estado de decodificación.
+
+**Salida:** una prueba queda asociada a motor y fuente sin perder procedencia.
+
+## Semana 4 — Tendencias, estadística y reglas versionadas
+- Gráficas temporales para parámetros que tengan datos comparables.
+- Cambios absolutos/relativos y pendiente cuando se cumplan criterios mínimos.
+- Estado de vigencia y completitud de datos.
+- Motor de reglas deterministas con fuente, edición, alcance y aprobador.
+- Contrastar cálculos manualmente con casos conocidos.
+
+**Salida:** tendencias defendibles sin depender de IA generativa.
+
+## Semana 5 — IA/document parsing acotado
+- Seleccionar uno o dos tipos de documento representativos.
+- Implementar extractores deterministas para campos estructurados; OCR si hace falta.
+- Conectar el proveedor aprobado por el backend mediante `AIProvider`.
+- Mostrar extracción propuesta frente al original y permitir corrección/aprobación.
+- Medir exactitud campo a campo sobre un conjunto manualmente etiquetado; reportar la muestra y límites.
+- RAG acotado sobre datos validados/documentación permitida, con referencias reales.
+
+**Salida:** demo de IA trazable; si API real se bloquea, usar adaptador simulado y dataset sintético, dejando la limitación explícita.
+
+## Semana 6 — Validación, manuales y sustentación
+- Ejecutar pruebas funcionales, integridad de archivos, accesos y casos ambiguos.
+- Validar cálculo de tendencias y normas/criterios con personal técnico si está disponible.
+- Evaluar usabilidad mediante tareas y usuarios disponibles; no reportar usuarios simulados como reales.
+- Entregar instrucciones, manual de usuario, manual técnico, limitaciones, riesgos y trabajo futuro.
+- Preparar memoria académica, resultados y capturas de la demo.
+
+**Salida:** prototipo reproducible, criterio de aceptación por requisito y registro transparente de límites.
+
+## Prioridad si el plazo real es menor
+1. Inventario/ficha/documentos + historial.
+2. Registro estructurado de pruebas.
+3. Tendencias deterministas y fuente.
+4. Extracción de IA de un único formato bien representado.
+5. Vista de R-JPEG solo si hay un archivo representativo y SDK compatible.
+
+No recortar: preservación de original, ID correcto, estados de validación, trazabilidad ni verificaciones de cálculo. Diferir: SharePoint live, SSO corporativo, integración CMMS, ML de fallas y decodificación universal de termografía.

@@ -1,0 +1,209 @@
+# Especificación del producto (SPEC)
+
+- **Proyecto:** Diseño de un gemelo digital inteligente para la gestión de condición de los motores de media tensión de la Central Termoguajira.
+- **Versión:** 0.5 — identidad visual GECELCA Brand Spec 1.0.
+- **Estado:** especificación base propuesta; requiere aprobación del tutor y validación técnica/corporativa cuando corresponda.
+- **Entregable de grado:** prototipo web funcional con intención de uso futuro en GECELCA.
+- **Plazo:** menos de dos meses; fecha exacta pendiente.
+- **Activos:** más de 30 motores entre las unidades 1 y 2. Se recibió un listado preliminar de 23 motores para U1; la lista U2 y la conciliación total siguen pendientes. El sistema no tendrá un límite fijo.
+
+## 1. Problema y oportunidad
+La información de los motores está dispersa en PDF, Word, Excel, imágenes y posiblemente archivos JPEG radiométricos de cámaras termográficas. La falta de una identidad de activo uniforme y una base histórica estructurada dificulta consultar la ficha técnica, comparar pruebas en el tiempo, encontrar intervenciones y sustentar decisiones de mantenimiento.
+
+El proyecto transformará esta información en un registro digital individual por motor, con documentos originales, resultados de pruebas aprobados, tendencias y una capa de análisis explicable. El gemelo digital inicial será basado en datos históricos y actualización manual; no presupone telemetría en tiempo real.
+
+## 2. Objetivo general
+Diseñar e implementar un prototipo web, extensible y sencillo de usar, que consolide los activos, documentos, pruebas predictivas y preventivas e intervenciones de los motores de media tensión de las unidades 1 y 2 de Termoguajira, y que demuestre tendencias y análisis asistido por IA con fuentes trazables, revisión humana y criterios técnicos verificables.
+
+## 3. Objetivos específicos
+1. Construir un inventario inicial de motores sin límite artificial de cantidad, asignando ID interno estable y conciliando alias/códigos de los informes.
+2. Desarrollar DATA_MOTOR con datos de placa, ficha, manuales, planos, datasheets y campos extensibles.
+3. Desarrollar PRUEBA_MOTOR para ejecuciones de pruebas, mediciones, adjuntos, parámetros variables y procedencia.
+4. Preservar y visualizar documentos originales, usando PDF.js para PDF y tratamiento especial para JPEG/R-JPEG termográficos.
+5. Mostrar historial cronológico de pruebas, fallas e intervenciones.
+6. Calcular tendencias descriptivas y estadísticos útiles solo a partir de mediciones comparables y aprobadas.
+7. Implementar un flujo piloto de extracción asistida por IA, con validación de estructura, unidades, procedencia y revisión humana.
+8. Generar análisis que separe observaciones, cálculos, criterios aplicados, inferencias, incertidumbres y evidencia.
+9. Validar el prototipo con pruebas funcionales, cálculos contrastados y una evaluación de usabilidad/documentación.
+
+## 4. Usuarios y permisos
+- **Lector técnico:** consulta motores, documentos, pruebas, tendencias e historial.
+- **Editor técnico:** crea/actualiza motores, carga documentos y registra pruebas.
+- **Revisor técnico:** corrige/aprueba/rechaza extracciones, mediciones y análisis.
+- **Administrador:** gestiona roles, usuarios, catálogos y configuración autorizada.
+
+En modo local de demostración se permite autenticación de desarrollo claramente identificada. En futuro piloto, la identidad debe integrarse con el mecanismo aprobado por GECELCA (por ejemplo, Microsoft Entra ID) y protegerse por servidor. La integración corporativa no se presume habilitada.
+
+## 5. Alcance por prioridad
+
+### P0 — Obligatorio para el prototipo
+
+**FR-01. Unidades e inventario**
+- Mostrar Unidad 1 y Unidad 2.
+- Buscar/filtrar por ID interno, alias, código de planta, nombre, fabricante, ubicación y estado.
+- Alta/edición individual y carga por plantilla CSV/XLSX con previsualización de errores, duplicados y filas válidas.
+- Aceptar más de 30 motores sin modificar el esquema ni el código.
+- Registrar retiro, cambio de ubicación, repotenciación cuando aplique y relación de reemplazo, sin transferir historial al nuevo activo.
+
+**FR-02. DATA_MOTOR**
+- Datos base: ID interno estable, unidad, nombre, tag/código de planta (si existe), ubicación, fabricante, modelo, serie, tensión, potencia, corriente nominal, velocidad, frecuencia, factor de potencia, eficiencia, aislamiento, carcasa/IP, tipo de servicio y fecha de instalación, cuando estén disponibles.
+- No inventar campos desconocidos; admitir valores nulos y estados de verificación.
+- Atributos adicionales configurables para futura ampliación, sin crear una tabla nueva por cada campo.
+- Adjuntar placa, datasheet, manual, planos, esquemas, informes, fotografías y otros archivos permitidos.
+
+**FR-03. Archivos y visor**
+- Conservar nombre original, MIME, tamaño, hash SHA-256, fecha/usuario de carga, motor vinculado, categoría, versión y origen.
+- Guardar originales de forma privada y separada de previews/OCR/derivados.
+- Visualizar PDF con PDF.js: páginas, zoom, búsqueda de texto cuando esté disponible, rotación y navegación; el visor no debe degradar el archivo original.
+- Para DOCX/XLSX y formatos que no se visualicen de forma segura, permitir vista de metadatos y descarga controlada o preview derivado claramente identificado.
+- Admitir JPEG comunes y R-JPEG; no asumir que todo JPEG contiene datos radiométricos.
+
+**FR-04. PRUEBA_MOTOR**
+- Registrar fecha/hora, motor, categoría (online/offline/termografía/vibración/otra), procedimiento, instrumento, número de serie/calibración cuando aplique, condiciones operativas, temperatura, carga, responsable, observaciones y documentos adjuntos.
+- Una ejecución puede contener varios parámetros/resultados y anexos, incluyendo imágenes y gráficas.
+- Mantener valor, unidad y etiqueta de origen originales. Guardar valor/unidad normalizados solo si la conversión está definida y aprobada.
+- Permitir parámetros nuevos por catálogo/configuración; no codificar un formulario independiente y rígido para cada prueba.
+- Estados: borrador, pendiente de revisión, aprobado y rechazado.
+
+**FR-05. Historia y órdenes/intervenciones**
+- Mostrar línea de tiempo con pruebas, fallas conocidas, hallazgos, mantenimiento, cambios de motor y documentos.
+- Distinguir una intervención histórica importada de una propuesta generada por el prototipo.
+- Registrar fechas, síntoma, trabajo realizado, resultado y fuente, según disponibilidad.
+
+**FR-06. Tendencias y estadística descriptiva**
+- Graficar parámetros a lo largo del tiempo; mostrar unidades, fechas, datos aprobados/no aprobados y referencias de origen.
+- Comparar solo resultados compatibles: mismo parámetro, unidad, procedimiento relevante, fase/punto de medición y condiciones que permitan comparación.
+- Calcular, según proceda, cambio absoluto/porcentual, pendiente/velocidad de cambio y estadísticas descriptivas.
+- Mostrar advertencia explícita cuando haya poca información, condiciones diferentes o parámetros no comparables.
+- Indicadores de mantenimiento: última prueba, próxima prueba si el intervalo está autorizado/configurado, hallazgos abiertos y completitud de datos.
+- MTBF/MTTR solo cuando registros de fallo, inicio/fin y tiempo de indisponibilidad sean suficientemente consistentes.
+
+**FR-07. Catálogo de normas y reglas técnicas**
+- Gestionar norma, edición/año, tema, prueba relacionada, alcance, estado de aplicabilidad, fuente/licencia, cláusula/tabla, unidad, regla/umbral, aprobador y vigencia.
+- Nunca generar un umbral automático solo a partir del nombre de una norma.
+- La configuración de una regla de condición requiere verificación del alcance del motor, método, instrumento, clase de máquina, condiciones de prueba y aprobación técnica.
+- Conservar la norma/versión usada para que una evaluación histórica no cambie silenciosamente al actualizarse la norma.
+
+### P1 — Demostración IA acotada, después de completar P0
+
+**FR-08. Procesamiento documental**
+- Aceptar una muestra representativa de PDF con texto, PDF escaneado, XLSX, DOCX y JPEG/R-JPEG, en función de lo que se consiga.
+- Elegir parser determinista primero: PDF text/layout, hojas/celdas Excel, párrafos/tablas Word y metadatos de imagen. OCR solo cuando sea necesario.
+- Usar el proveedor de IA por interfaz de backend, mediante respuestas estructuradas bajo esquema validado.
+- Extraer como propuesta motor candidato, fecha, tipo de prueba, parámetro, valor, unidad, fase/punto, condiciones y ubicación en el origen cuando sea posible.
+- Mostrar original y borrador de extracción lado a lado; aprobar/corregir/rechazar cada valor o grupo.
+- Si la identificación del motor es ambigua, no autoasignar; solicitar selección manual.
+- Registrar calidad por campo sobre los ejemplos etiquetados manualmente y reportar tamaño/limitaciones de la muestra.
+
+**FR-09. Análisis de IA con evidencia (RAG)**
+- Recuperar fragmentos de informes/manuales/procedimientos autorizados y mediciones validadas relacionados con el motor.
+- Responder con evidencia: documento, página/sección o punto de datos y referencia normativa disponible/licenciada.
+- Separar dato observado, resultado calculado, criterio aplicado, inferencia y limitación.
+- Abstenerse cuando faltan datos, la norma es inaplicable/desconocida o existe contradicción.
+- Las recomendaciones son sugerencias para revisión de un ingeniero; no crean órdenes de trabajo aprobadas.
+
+**FR-10. Prueba de termografía radiométrica**
+- Guardar la imagen original sin alteración y mostrar una vista previa independiente.
+- Extraer metadatos básicos (fabricante/modelo/fecha/emisividad/temperaturas registradas, si existen) con ExifTool o adaptador compatible.
+- Recuperar matriz térmica por píxel solo cuando se identifique un formato radiométrico compatible y se use decoder/SDK adecuado.
+- Cuando el JPEG sea solo visual o no se pueda decodificar, mostrar la imagen y los metadatos disponibles, marcar el modo como “no radiométrico/no decodificado” y no fabricar estadísticas.
+
+**FR-11. Sistema visual, marca y preferencias**
+- Aplicar la identidad visual GECELCA Brand Spec 1.0 según `docs/UI_DESIGN_SYSTEM.md` y `docs/brand/gecelca-brand-spec-v1.0.json`.
+- Usar Urbanist como única fuente de interfaz; reservar Arial para ejes, valores y leyendas de gráficas. Mantener fallbacks legibles. No ofrecer selector Aptos.
+- Aplicar la paleta completa: `#0050B6`, `#00A54E`, `#002F6D`, `#91D9EA`, `#7F7F7F`, `#D9D9D9`, `#000000` y `#FFFFFF`; utilizar `#C00000` únicamente para pérdidas, Tmax y valores críticos.
+- Implementar tema Automático según `prefers-color-scheme`, con opciones explícitas Claro y Oscuro y persistencia de la preferencia seleccionada.
+- Usar los fondos neutrales, radios, sombras, botones, pestañas, tablas y layout responsive documentados en el sistema visual.
+- En escritorio utilizar menú lateral fijo de 264px con degradado azul oscuro institucional; en móvil/tablet usar barra superior azul e interacción de menú deslizable.
+- Usar los PNG corporativos originales y sus variantes para fondos claros/oscuros cuando el usuario los incorpore. No deformar, rotar, recolorear, sombrear ni recrear logotipos.
+- Reservar los grafismos oficiales de olas/arcos y la G repetida para portada, bienvenida, vacíos y separadores; no colocarlos sobre datos, tablas, gráficas ni textos largos.
+- Mantener contraste WCAG AA, navegación por teclado, foco visible, áreas táctiles mínimas de 44px, texto mínimo 12px y respeto a `prefers-reduced-motion`.
+- Mantener navegación familiar a OneDrive/SharePoint: buscador visible, navegación por unidades, listas documentales, metadatos y previsualización.
+- El JSON de marca es una guía visual. No importar los módulos funcionales de la aplicación distinta "Medidas de Generación" ni datos de transformadores. La arquitectura React/TypeScript/Vite + FastAPI del producto permanece vigente.
+
+### P2 — Fuera del compromiso principal de grado
+- Despliegue corporativo permanente, Entra ID, integración directa SharePoint/OneDrive mediante Microsoft Graph y aprobación de permisos de TI.
+- Integración con SAP/CMMS para crear órdenes reales.
+- Automatización de alertas por correo/Teams y tareas programadas.
+- Procesamiento de todos los archivos históricos de planta.
+- Entrenamiento de modelo propio, ML supervisado de fallas y predicción de vida útil remanente.
+- Telemetría en tiempo real o conectividad con OT.
+- Decodificación radiométrica universal para todas las marcas/modelos de cámara.
+
+## 6. Catálogo inicial de pruebas
+
+La lista definitiva se debe levantar a partir de los procedimientos y equipos reales de Servicios Técnicos Eléctricos. Los candidatos no significan que se realicen todos a cada motor.
+
+**Pruebas eléctricas online:** mediciones eléctricas de operación; análisis de firma de corriente cuando aplique; evaluación de excentricidad/entrehierro si ese método se realiza; descargas parciales online cuando el motor y sistema cumplen el alcance del método; otros parámetros que defina la planta.
+
+**Pruebas eléctricas offline:** resistencia de aislamiento, índice de polarización (PI), DAR si aplica, resistencia de devanados, impedancia, inductancia, tan delta/factor de disipación, capacitancia, descargas parciales offline y prueba de aislamiento entre espiras cuando el diseño/método sea aplicable.
+
+**Termografía:** temperatura máxima/mínima/promedio y región de interés si el archivo es radiométrico decodificable; delta respecto al ambiente y condiciones de carga cuando se hayan medido; hallazgo, ubicación y severidad según criterio aprobado.
+
+**Vibración:** RMS global, velocidad/aceleración/desplazamiento según sensor y método, espectro, frecuencias, puntos de medición, dirección, velocidad de máquina, carga, tendencia y clasificación según criterio aplicable.
+
+**Contexto adicional:** horas de operación, número de arranques, carga, temperatura, lubricación, alineación, tipo de acoplamiento, tipo de rodamiento, velocidad, condiciones ambientales e historial de fallas, cuando estén disponibles.
+
+## 7. Estándares y normas de referencia
+
+Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes oficiales a la fecha de revisión. Son referencias propuestas para modelar el catálogo técnico; **no significan que GECELCA haya adoptado formalmente cada norma ni que cada una aplique a cada motor**. Antes de activar límites deben validarse las ediciones, alcance técnico, licencias y procedimiento interno.
+
+## 8. Arquitectura tecnológica recomendada
+
+- Frontend: React + TypeScript + Vite.
+- Visor PDF: PDF.js, integrado mediante una envoltura React compatible o la API oficial directamente.
+- Visualización de tendencias: Recharts u otra biblioteca de gráficas mantenida, con datos trazables.
+- Backend: Python + FastAPI, con validación Pydantic.
+- Persistencia: SQLAlchemy y migraciones Alembic; SQLite en demo local ligera y PostgreSQL para un entorno multiusuario corporativo aprobado.
+- Lectura: PyMuPDF (PDF), openpyxl (Excel), python-docx (Word), ExifTool (metadatos de imágenes); OCR como módulo opcional.
+- Documentos: adaptador `StorageProvider`; almacenamiento local privado en demo; adaptador Microsoft Graph/SharePoint como futura implementación.
+- IA: adaptador `AIProvider` ejecutado solo en backend; proveedor/proyecto concreto se configura por entorno y no se codifica en la lógica del producto.
+- Seguridad: roles y autorización en backend, secretos en entorno, auditoría de eventos. La identidad corporativa se integrará solo tras aprobación de TI.
+- Pruebas: pytest para backend; Vitest/Testing Library para frontend; pruebas de flujo críticas con Playwright si el tiempo/equipo lo permite.
+
+## 9. Requisitos no funcionales
+- Interfaz en español, usable para personal con poca familiaridad con software especializado.
+- Navegación clara: unidades, inventario, buscador, ficha, pestañas DATA_MOTOR/PRUEBA_MOTOR/tendencias/historial.
+- Importación con previsualización y errores comprensibles; no exigir editar JSON o código al usuario final.
+- Archivo original privado, hash y procedencia; descarga controlada desde backend.
+- Extensibilidad de parámetros, documentos, normas y proveedores.
+- No depender de contenedores o servicios pesados para la demo en un equipo limitado.
+- Respaldo/exportación de datos de demo y documentación de restauración.
+- Evitar afirmaciones de diagnóstico si no hay evidencia suficiente.
+
+## 10. Criterios de aceptación del MVP
+- **CA-01:** se pueden crear/listar/buscar más de 30 motores sin límite artificial.
+- **CA-02:** la importación por plantilla identifica filas válidas, errores y posibles duplicados antes de guardar.
+- **CA-03:** cada motor conserva documentos, alias y estado; un reemplazo no cambia su historial.
+- **CA-04:** PDF se puede abrir con PDF.js, cambiar zoom, páginas y rotación, conservando el original.
+- **CA-05:** se registra una ejecución de prueba con múltiples resultados, unidades originales, fuente y estado de aprobación.
+- **CA-06:** el historial muestra pruebas e intervenciones ordenadas cronológicamente.
+- **CA-07:** al menos un parámetro de ejemplo produce una tendencia contrastada manualmente y muestra procedencia y comparabilidad.
+- **CA-08:** resultados importados por IA/parsers no alimentan tendencias oficiales sin aprobación.
+- **CA-09:** el análisis enlaza a su evidencia y sabe abstenerse si no hay respaldo suficiente.
+- **CA-10:** los archivos JPEG originales no se reescriben; la aplicación distingue imagen común de R-JPEG no decodificado/decodificado.
+- **CA-11:** una regla técnica no puede activarse sin fuente, edición, alcance y aprobador registrados.
+- **CA-12:** se ejecutan pruebas mínimas, se documentan fallos conocidos y se entrega guía de ejecución.
+- **CA-13:** el inventario semilla de Unidad 1 permite previsualizar e importar 23 posiciones, conservando sus claves temporales y marcando los tags oficiales como pendientes.
+- **CA-14:** la interfaz usa Urbanist como fuente principal y Arial exclusivamente para gráficas, con fallbacks legibles.
+- **CA-15:** los temas Automático/Claro/Oscuro funcionan y persisten; los fondos y superficies siguen los valores oficiales de GECELCA Brand Spec 1.0.
+- **CA-16:** la paleta corporativa y semántica usa los HEX definidos en `docs/UI_DESIGN_SYSTEM.md`, incluido `#002F6D`; `#C00000` queda restringido a pérdidas, Tmax y valores críticos.
+- **CA-17:** los logos PNG se muestran con la variante apropiada sin deformación, recoloración, rotación ni sombras cuando se incorporen.
+- **CA-18:** los grafismos oficiales se usan dentro de sus restricciones y no invaden tablas, gráficas ni textos largos.
+- **CA-19:** layout responsive: sidebar 264px desde 901px; barra móvil y menú off-canvas hasta 900px; no hay overflow horizontal de página.
+- **CA-20:** no se importa contenido ajeno de "Medidas de Generación"; la app conserva el alcance de motores de media tensión.
+
+### Estado de implementación (2026-11-02)
+- **Hito 2A — Inventario (FR-01):** implementado y validado; pendiente de aprobación del usuario. Cubre CA-01, CA-02, CA-13 y la parte de alias, estado y reemplazo de CA-03. Evidencia en `docs/validation/PHASE_2_VALIDATION.md`.
+- **Hito 2B — DATA_MOTOR (FR-02):** especificado en `docs/modules/DATA_MOTOR.md`; no implementado.
+- **Hito 2C — Documentos y PDF.js (FR-03, CA-04, CA-10):** especificado en `docs/modules/DOCUMENT_MANAGEMENT.md`; no implementado.
+
+## 11. Supuestos y decisiones pendientes
+- Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado pendiente. Total informado: más de 30; falta conciliación definitiva.
+- El mapa de alias/códigos se construirá inspeccionando informes.
+- La muestra documental y los permisos para datos reales se seleccionarán con autorización.
+- Registrar proveedor/producto/modelo de IA, condiciones de retención, región, exclusiones y alcance real autorizado.
+- Validar con Servicios Técnicos Eléctricos las normas, los criterios y las reglas que podrán configurarse.
+- Validar con el tutor el alcance del prototipo y la evidencia necesaria para sustentar.
+- Incorporar los PNG de marca y verificar las variantes autorizadas para fondos claros/oscuros.
+- Recibir los grafismos oficiales (olas/arcos e isotipo G) del PPTX o como PNG/SVG autorizados; no reconstruirlos sin los originales.

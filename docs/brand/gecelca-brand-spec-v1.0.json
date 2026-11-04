@@ -1,0 +1,77 @@
+{
+  "brand": "GECELCA",
+  "tagline": "Energía que Sostiene lo que Somos",
+  "application": "Gemelo Digital Inteligente de Motores de Media Tensión - Termoguajira",
+  "source": "Brand specification supplied by user on 2026-10-30, based on Presentacion_GECELCA_2026.pptx",
+  "typography": {
+    "ui": "Urbanist",
+    "ui_fallback": "system-ui, -apple-system, Segoe UI, Arial, sans-serif",
+    "charts": "Arial",
+    "font_selection": false
+  },
+  "colors": {
+    "brand_blue": "#0050B6",
+    "brand_green": "#00A54E",
+    "brand_dark_blue": "#002F6D",
+    "brand_light_blue": "#91D9EA",
+    "brand_gray": "#7F7F7F",
+    "brand_light_gray": "#D9D9D9",
+    "black": "#000000",
+    "white": "#FFFFFF",
+    "semantic_critical": "#C00000"
+  },
+  "theme": {
+    "default": "system",
+    "supported": ["system", "light", "dark"],
+    "light": {
+      "background": "#F4F7FB",
+      "surface": "#FFFFFF",
+      "text": "#0B1B2B",
+      "muted_text": "#4A5A6A",
+      "border": "#E1E7EF"
+    },
+    "dark": {
+      "background": "#08101F",
+      "surface": "#101E33",
+      "text": "#EAF1FB",
+      "muted_text": "#9FB2C8",
+      "border": "#1E3049"
+    }
+  },
+  "layout": {
+    "desktop_min_width_px": 901,
+    "desktop_sidebar_width_px": 264,
+    "mobile_tablet_max_width_px": 900,
+    "mobile_sidebar": "off-canvas",
+    "grid_desktop_columns": "2-4",
+    "grid_mobile_columns": 1
+  },
+  "components": {
+    "card_radius_px": 16,
+    "button_radius_px": 12,
+    "chip_radius_px": 100,
+    "table_radius_px": 14,
+    "spacing_unit_px": 4,
+    "min_touch_target_px": 44,
+    "sidebar_gradient": ["#002F6D", "#0050B6"]
+  },
+  "logos": {
+    "assets_directory": "frontend/public/assets/branding/",
+    "required_variants": [
+      "logo_horizontal_azul",
+      "logo_horizontal_blanco",
+      "isotipo_G_color",
+      "isotipo_G_gris",
+      "isotipo_G_sobre_verde",
+      "isotipo_G_sobre_azul"
+    ],
+    "rules": ["preserve_aspect_ratio", "do_not_rotate", "do_not_recolor", "do_not_shadow", "preserve_clear_space"]
+  },
+  "graphics": {
+    "corporate_wave_pattern": true,
+    "maximum_large_graphic_per_screen": 1,
+    "opacity_percent": [12, 18],
+    "never_overlay": ["tables", "charts", "long_text"]
+  },
+  "scope_note": "This is a visual identity specification only. Do not import the unrelated Medidas de Generación app modules or its power-transformer data into the motor digital-twin application."
+}

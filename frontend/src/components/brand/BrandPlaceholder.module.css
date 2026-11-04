@@ -1,0 +1,91 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--brand-white);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.04em;
+}
+
+.copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.name {
+  color: var(--brand-white);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-extrabold);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.context {
+  overflow: hidden;
+  color: var(--sidebar-text-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mobile .mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: var(--text-xs);
+}
+
+.mobile .name {
+  font-size: var(--text-sm);
+}
+
+.mobile .context {
+  font-size: 0.625rem;
+}
+
+.hero {
+  gap: var(--space-4);
+}
+
+.hero .mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 1.125rem;
+}
+
+.hero .name {
+  font-size: var(--text-lg);
+}
+
+.hero .context {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 900px) {
+  .sidebar .context {
+    display: none;
+  }
+}

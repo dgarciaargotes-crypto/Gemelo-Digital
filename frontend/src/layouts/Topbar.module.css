@@ -1,0 +1,138 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--topbar-bg);
+  color: var(--brand-white);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--topbar-height);
+  padding: 0 clamp(16px, 3vw, 32px);
+}
+
+.menuButton {
+  display: none;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  flex: 0 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: var(--radius-button);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--brand-white);
+  font-size: 1.25rem;
+}
+
+.menuButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.menuButton:focus-visible {
+  outline-color: var(--brand-white);
+}
+
+.mobileBrand {
+  display: none;
+  min-width: 0;
+}
+
+.tagline {
+  margin-inline-end: auto;
+  color: var(--brand-white);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: var(--radius-button);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.searchLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search:focus-within {
+  border-color: var(--brand-white);
+}
+
+.searchIcon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--brand-white);
+}
+
+.search input {
+  width: 205px;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--brand-white);
+  font-size: var(--text-xs);
+}
+
+.search input::placeholder {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (max-width: 1200px) {
+  .search {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    position: sticky;
+  }
+
+  .inner {
+    min-height: 60px;
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+  }
+
+  .menuButton {
+    display: grid;
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+    flex: 1;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .actions {
+    margin-inline-start: 0;
+    gap: var(--space-2);
+  }
+}

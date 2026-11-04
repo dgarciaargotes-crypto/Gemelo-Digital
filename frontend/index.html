@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Gemelo Digital Inteligente de Motores de Media Tensión de la Central Termoguajira. Fase 1: base técnica y navegación."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0050B6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#002F6D" />
+    <link rel="icon" href="data:," />
+    <title>Gemelo Digital · Termoguajira</title>
+    <script>
+      // Aplica la preferencia explícita antes del primer pintado para evitar destellos.
+      ;(function () {
+        try {
+          var mode = window.localStorage.getItem('gemelo.theme')
+          if (mode === 'light' || mode === 'dark') {
+            document.documentElement.dataset.theme = mode
+          }
+        } catch (_error) {
+          // Sin acceso a localStorage se usa la preferencia del sistema.
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

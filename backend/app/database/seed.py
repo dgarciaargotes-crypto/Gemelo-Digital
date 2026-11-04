@@ -1,0 +1,232 @@
+"""Semillas explícitas e idempotentes de unidades y del inventario preliminar U1.
+
+La semilla de motores NO se ejecuta automáticamente al arrancar la API. Se
+invoca con `python -m app.database.seed --assets-u1`.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import PROJECT_ROOT, get_settings
+from app.core.errors import ApiError
+from app.core.text import normalize_key
+from app.database.session import build_engine, build_session_factory
+from app.models.asset import Asset
+from app.models.unit import Unit
+from app.schemas.asset import AssetCreate
+from app.services import asset_imports, audit
+from app.services import assets as assets_service
+
+UNIT_SEEDS: tuple[dict[str, str | None], ...] = (
+    {
+        "code": "U1",
+        "name": "Unidad 1",
+        "description": "Unidad generadora 1 de la Central Termoguajira.",
+    },
+    {
+        "code": "U2",
+        "name": "Unidad 2",
+        "description": "Unidad generadora 2 de la Central Termoguajira.",
+    },
+)
+
+U1_SEED_PATH = PROJECT_ROOT / "data" / "seeds" / "unidad_1_motores.csv"
+U1_EXPECTED_ROWS = 23
+
+
+@dataclass
+class SeedResult:
+    created: int = 0
+    skipped: int = 0
+    total: int = 0
+
+
+def seed_units(session: Session) -> int:
+    """Crea las unidades que falten y devuelve cuántas se insertaron."""
+
+    created = 0
+    for data in UNIT_SEEDS:
+        exists = session.scalar(select(Unit).where(Unit.code == data["code"]))
+        if exists is None:
+            session.add(Unit(**data))
+            created += 1
+    session.commit()
+    return created
+
+
+def _payload_from_normalized(values: dict) -> AssetCreate:
+    payload = dict(values)
+    if payload.get("status") is not None:
+        payload["status"] = payload["status"]
+    return AssetCreate(**payload)
+
+
+def seed_u1_assets(session: Session, csv_path: Path | None = None) -> SeedResult:
+    """Carga el listado preliminar de U1 sin duplicar registros.
+
+    La clave `U1-SEED-###` se guarda únicamente como `import_key`; nunca como
+    tag oficial ni alias. Los campos técnicos no suministrados permanecen nulos
+    y la verificación queda pendiente.
+    """
+
+    path = csv_path or U1_SEED_PATH
+    if not path.exists():
+        raise ApiError(
+            404,
+            "seed_file_not_found",
+            f"No se encontró la semilla de U1 en {path.name}.",
+        )
+
+    parsed = asset_imports.parse_tabular_file(path.read_bytes(), path.name)
+    if len(parsed.rows) != U1_EXPECTED_ROWS:
+        raise ApiError(
+            422,
+            "unexpected_seed_size",
+            "La semilla preliminar de U1 debe contener exactamente "
+            f"{U1_EXPECTED_ROWS} motores; el archivo contiene {len(parsed.rows)}. "
+            "Actualice U1_EXPECTED_ROWS solo con un listado validado.",
+        )
+
+    units = {
+        unit.code.upper(): unit for unit in session.scalars(select(Unit)).all()
+    }
+    for code in ("U1", "U2"):
+        if code not in units:
+            raise ApiError(
+                409,
+                "units_not_seeded",
+                "Ejecute primero la semilla de unidades antes de cargar motores.",
+            )
+
+    existing_keys = {
+        row[0]
+        for row in session.execute(
+            select(Asset.import_key).where(Asset.import_key.is_not(None))
+        ).all()
+    }
+
+    result = SeedResult(total=len(parsed.rows))
+    plans: list[tuple[AssetCreate, str]] = []
+    seen_keys: set[str] = set()
+    validation_errors: list[dict] = []
+
+    for raw in parsed.rows:
+        normalized = asset_imports._normalize_row(raw, units)
+        if normalized.errors:
+            validation_errors.append(
+                {"row_number": raw.get("_row_number"), "errors": normalized.errors}
+            )
+            continue
+        import_key = normalize_key(normalized.import_key)
+        if import_key is None:
+            validation_errors.append(
+                {
+                    "row_number": raw.get("_row_number"),
+                    "errors": [
+                        {
+                            "field": "clave_importacion_temporal",
+                            "code": "required",
+                            "message": "La semilla de U1 requiere clave de importación.",
+                        }
+                    ],
+                }
+            )
+            continue
+        if import_key in existing_keys:
+            result.skipped += 1
+            continue
+        if import_key in seen_keys:
+            validation_errors.append(
+                {
+                    "row_number": raw.get("_row_number"),
+                    "errors": [
+                        {
+                            "field": "clave_importacion_temporal",
+                            "code": "duplicate",
+                            "message": "La clave está repetida dentro de la semilla.",
+                        }
+                    ],
+                }
+            )
+            continue
+        seen_keys.add(import_key)
+        plans.append((_payload_from_normalized(normalized.values), import_key))
+
+    if validation_errors:
+        raise ApiError(
+            422,
+            "invalid_seed_rows",
+            "La semilla de U1 contiene filas inválidas; no se insertó ningún registro.",
+            validation_errors,
+        )
+
+    if not plans:
+        return result
+
+    try:
+        for payload, import_key in plans:
+            asset = assets_service._apply_create(  # noqa: SLF001 - una sola transacción
+                session, payload, import_key=import_key
+            )
+            audit.record(
+                session,
+                entity_type="asset",
+                entity_id=asset.id,
+                action="asset_seeded",
+                actor="seed-u1",
+                changes={"import_key": import_key, "source": path.name},
+            )
+            result.created += 1
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
+    return result
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Semillas locales del Gemelo Digital.")
+    parser.add_argument("--units", action="store_true", help="Crear las unidades U1 y U2.")
+    parser.add_argument(
+        "--assets-u1",
+        action="store_true",
+        help="Cargar los 23 motores preliminares de U1 de forma idempotente.",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Ejecutar la semilla de unidades y la de motores U1.",
+    )
+    args = parser.parse_args(argv)
+
+    run_units = args.units or args.all or not (args.assets_u1 and not args.units)
+    run_assets = args.assets_u1 or args.all
+
+    settings = get_settings()
+    engine = build_engine(settings.database_url)
+    session_factory = build_session_factory(engine)
+    try:
+        with session_factory() as session:
+            if run_units:
+                created = seed_units(session)
+                print(f"Semilla de unidades completada. Nuevas unidades: {created}.")
+            if run_assets:
+                result = seed_u1_assets(session)
+                print(
+                    "Semilla preliminar U1 completada. "
+                    f"Total: {result.total}; creados: {result.created}; "
+                    f"omitidos por clave existente: {result.skipped}."
+                )
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    main()
