@@ -61,6 +61,7 @@ Construir incrementalmente un prototipo web para la gestión de condición de lo
 25. Aplicar el menú lateral de 264px y degradado azul oscuro especificado; usar los grafismos corporativos solo cuando estén disponibles los recursos oficiales.
 26. No importar contenido funcional de la aplicación ajena "Medidas de Generación" incluida en el JSON de referencia. El JSON proporciona identidad visual, no reemplaza el alcance del Gemelo Digital.
 27. Mantener arquitectura modular React/TypeScript/Vite + FastAPI; el formato de maqueta HTML autocontenida citado en el JSON no reemplaza la arquitectura del producto. No modificar los documentos originales al aplicar preferencias visuales.
+28. PRUEBA_MOTOR: toda fecha y hora nueva usa `UTCDateTime` (ADR-017); los rangos informativos de un parámetro nunca son criterios de aceptación (ADR-014); una prueba aprobada solo se corrige con una revisión (ADR-015); las unidades se validan y normalizan solo con factores exactos (ADR-016).
 
 ## Requisitos mínimos de calidad
 - Validar tipos, tamaños, MIME, extensión y contenido del archivo.

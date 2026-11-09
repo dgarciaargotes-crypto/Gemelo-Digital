@@ -2,6 +2,24 @@
 
 La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior a dos meses. Se reserva un plan base de seis semanas; ajustar al calendario del tutor. La memoria y los resultados académicos se documentan en paralelo al software.
 
+## Estado real (2026-11-08)
+
+- [x] **Fase 1 — Base técnica:** API, unidades, navegación, marca y temas.
+- [x] **Fase 2, Hito 2A — Inventario (FR-01):** aprobado por el usuario el 2026-11-03.
+- [ ] **Fase 2, Hito 2B — DATA_MOTOR (FR-02):** no implementado. La versión construida antes se deshizo el 2026-11-08 (rama `respaldo/fase3-expediente`).
+- [ ] **Fase 2, Hito 2C — Documentos y PDF.js (FR-03):** no implementado; mismo motivo. Necesario para las evidencias de 3B.
+- [~] **Fase 3 — PRUEBA_MOTOR (FR-04):**
+  - [x] Hito 3A — Núcleo: catálogo, parámetros, ejecuciones, mediciones, unidades, estados, correcciones y revisiones (API).
+  - [ ] Hito 3B — Pruebas eléctricas ONLINE/OFFLINE, formularios y evidencias.
+  - [ ] Hito 3C — Vibraciones y termografías (HIKMICRO M30).
+  - [ ] Hito 3D — Historial técnico, evaluaciones y referencias normativas.
+- [!] **Defectos D1 a D6 de la auditoría del 2026-11-03:** presentes otra vez tras deshacer la Fase 3 anterior; pendientes de decisión.
+- [ ] **Fase 4 — Tendencias y reglas (FR-06, FR-07).**
+- [ ] **Fase 5 — IA acotada (FR-08, FR-09).**
+- [ ] **Fase 6 — Validación, manuales y sustentación.**
+
+Convención: [x] hecho, [ ] pendiente, [~] en curso, [!] bloqueado o con defectos conocidos. El plan por semanas se conserva abajo como referencia de contenido.
+
 ## Semana 1 — Cerrar alcance, fuente de datos y stack
 - Confirmar fecha de entrega, stack, entorno local y criterios del tutor.
 - Identificar proveedor/producto de IA y registrar las condiciones de autorización aplicables.

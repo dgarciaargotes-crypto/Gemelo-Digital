@@ -30,6 +30,8 @@ El modelo debe soportar más de 30 motores y crecer sin cambiar estructura cada 
 - `id`, `document_id`, `provider/parser`, versión de herramienta/modelo, fecha, estado, salida JSON validada, errores, hash del original procesado y métricas de confianza si la herramienta las produce.
 - Mantener las extracciones previas para auditoría; una nueva extracción no sobrescribe la anterior.
 
+> **Implementado en la Fase 3, Hito 3A (2026-11-08):** las secciones 7 a 9 están construidas con los nombres `test_types`, `test_parameter_definitions`, `test_executions` y `test_measurements`. El esquema vigente está en `docs/architecture/TEST_DATA_MODEL.md`.
+
 ### 7. TestType / TestParameterDefinition
 - Tipo: código, nombre, categoría (online, offline, termografía, vibración, complementaria), descripción, estado y método/procedimiento asociado.
 - Parámetro: código, nombre, tipo de dato, unidad canónica opcional, alias conocidos, fases/puntos posibles, reglas de normalización y requisitos de contexto.

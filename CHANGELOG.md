@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v0.7 — 2026-11-08 — Fase 3, Hito 3A: núcleo de PRUEBA_MOTOR
+- **Fase 3 anterior deshecha por decisión del usuario (opción B).** La estabilización, DATA_MOTOR y los documentos con PDF.js quedaron respaldados en la rama `respaldo/fase3-expediente` (commit `341a169`). El código volvió a la línea base `24f842c` y la base local a su respaldo previo a `0004`, sin perder datos. Vuelven a estar presentes los defectos D1 a D6 de la auditoría (ver `docs/validation/PHASE_3_VALIDATION.md` §0).
+- **Catálogo configurable** de tipos de prueba y parámetros: categoría, modalidad ONLINE/OFFLINE/no aplica, validación técnica, versión de configuración, magnitud, unidad, obligatoriedad y contexto (fase, punto, dirección, tiempo). Una técnica nueva no requiere migraciones (ADR-014).
+- **Ejecuciones y mediciones tipadas** con valor y unidad originales, unidad canónica, normalización exacta (ADR-016), procedencia (digitado, transcrito con informe y ubicación), medido frente a calculado y rango solo informativo.
+- **Revisión y trazabilidad:** borrador → pendiente → aprobada o rechazada; correcciones con motivo, responsable y valor anterior; anulación sin borrado; revisiones que sustituyen a una prueba aprobada sin modificarla; nombre del revisor obligatorio y autorrevisión marcada (ADR-015).
+- **Fechas con zona en UTC** en las tablas nuevas (ADR-017). Un motor retirado solo admite pruebas anteriores a su retiro.
+- **API:** 17 rutas nuevas para el catálogo, las unidades, las ejecuciones, las mediciones, la revisión y el historial. Aún sin interfaz gráfica.
+- **Migración** `0004_test_core`; base local migrada con respaldo `gemelo.backup-pre-0004-test-core.db`.
+- **Pruebas:** `test_prueba_motor_core.py` (33) y una comparación de modelos frente a migraciones. Backend 66/66, frontend 26/26.
+- **Documentación:** `docs/modules/PRUEBA_MOTOR.md`, `docs/architecture/TEST_DATA_MODEL.md`, ADR-014 a ADR-017, `docs/validation/PHASE_3_VALIDATION.md`. Reparado `DECISIONS.md` (byte nulo y caracteres de control en ADR-011 a ADR-013).
+
 ## v0.6 — 2026-11-02 — Fase 2, Hito 2A: Inventario de motores
 - **Interfaz del inventario:** `/inventario` con indicadores calculados desde la base, buscador, pestañas por unidad, filtros combinables (estado, verificación, tag, fabricante, ubicación), ordenamiento, paginación y tabla adaptable con «No registrado» explícito.
 - **Ficha del motor:** UUID, tag oficial y clave de importación rotulados por separado; alias con verificación; ciclo de vida con predecesor y sucesor; historial de auditoría; retiro con motivo y confirmación.

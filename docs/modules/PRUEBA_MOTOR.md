@@ -1,0 +1,78 @@
+# Módulo PRUEBA_MOTOR
+
+**Fase:** 3 — Sistema de registro, gestión e historial de pruebas predictivas.
+**Requisitos:** FR-04 y la parte de pruebas de FR-05. **Criterios:** CA-05, CA-06 y CA-08.
+**Estado:** Hito 3A (núcleo) implementado el 2026-11-08. Hitos 3B, 3C y 3D pendientes de autorización.
+
+## 1. Propósito
+
+Cada motor tiene un historial individual con todas las pruebas predictivas y preventivas de su vida útil: eléctricas ONLINE y OFFLINE, vibraciones, termografías y otras técnicas configurables. Cada prueba es una entidad propia, ligada de forma permanente a su motor, con sus mediciones, su procedencia y su estado de revisión.
+
+## 2. Hitos
+
+| Hito | Contenido | Estado |
+|---|---|---|
+| 3A — Núcleo | Catálogo de tipos y parámetros, ejecuciones, mediciones tipadas, unidades, estados, correcciones con historial, revisiones y API | ✅ Implementado |
+| 3B — Pruebas eléctricas | Catálogo ONLINE y OFFLINE, formularios por fase, series de varios puntos, cálculo de PI y DAR, evidencias documentales | Pendiente |
+| 3C — Vibraciones y termografías | Puntos y direcciones, espectros desde CSV, imágenes, lectura de metadatos (HIKMICRO M30), borrador de extracción revisable | Pendiente |
+| 3D — Historial técnico | Vista cronológica, filtros, detalle, evaluaciones técnicas, referencias normativas, distinción visual de estados | Pendiente |
+
+## 3. Conceptos
+
+- **Tipo de prueba** (`test_types`): técnica de ensayo configurable. Tiene código, categoría (eléctrica, vibración, termografía, otra), modalidad (ONLINE, OFFLINE, no aplica), estado, validación técnica y versión de configuración.
+- **Parámetro** (`test_parameter_definitions`): magnitud que se registra en un tipo. Declara tipo de dato, magnitud física, unidad por defecto, obligatoriedad, si admite varias lecturas y qué contexto acepta: fase o devanado, punto de medición, dirección y tiempo de lectura.
+- **Ejecución** (`test_executions`): una prueba real sobre un motor. Incluye fecha y hora con zona, responsable, instrumento, serie, calibración, procedimiento, condiciones de operación, temperatura ambiente, humedad, carga y observaciones.
+- **Medición** (`test_measurements`): un valor tipado con su unidad, contexto, origen y fuente.
+- **Revisión**: versión corregida de una prueba aprobada o rechazada. La anterior se conserva.
+
+## 4. Reglas de integridad (implementadas en 3A)
+
+1. **No se transfieren pruebas.** El motor se fija al crear la prueba; ningún endpoint lo cambia.
+2. **No se elimina nada.** No hay endpoints de borrado. Una medición se anula con motivo y sigue visible.
+3. **Separación de conceptos.** El valor medido, el valor calculado (`value_kind`), el rango informativo (solo advierte) y la evaluación del ingeniero (Hito 3D) se guardan por separado. El sistema no clasifica ni calcula índices de salud.
+4. **Valor original intacto.** Se guardan el texto y la unidad tal como aparecen en la fuente; la unidad canónica y el valor normalizado son adicionales (ADR-016).
+5. **Procedencia.** Cada medición indica su origen: digitada, transcrita de informe, extraída de metadatos, extraída por parser o calculada. Un dato transcrito exige la referencia del informe y admite su ubicación (página, tabla, hoja).
+6. **Estados.** Borrador → pendiente de revisión → aprobada o rechazada; «sustituida» cuando una revisión aprobada la reemplaza (ADR-015).
+7. **Sin cambios silenciosos.** Solo un borrador se edita. Cada corrección guarda valor anterior, valor nuevo, motivo, responsable y fecha. Una prueba aprobada se corrige mediante una revisión.
+8. **Aprobación sin roles.** El nombre del revisor es obligatorio. Si coincide con el autor se marca como autorrevisión.
+9. **Oficialidad.** Solo una prueba aprobada y no sustituida es oficial (`is_official`); las tendencias futuras usarán solo esas.
+10. **Motor retirado.** Conserva su historial y admite pruebas ejecutadas antes de su retiro.
+11. **Concurrencia.** Cada cambio exige la versión vigente (`row_version`).
+
+## 5. API (Hito 3A)
+
+| Método y ruta | Uso |
+|---|---|
+| `GET /api/v1/test-types` | Listar el catálogo; filtros `category`, `modality`, `status` |
+| `POST /api/v1/test-types` | Crear un tipo con sus parámetros |
+| `GET`, `PATCH /api/v1/test-types/{id}` | Consultar o editar nombre, modalidad, descripción, estado y validación |
+| `POST /api/v1/test-types/{id}/parameters` | Agregar un parámetro |
+| `PATCH /api/v1/test-parameters/{id}` | Editar un parámetro, sin cambiar código, tipo de dato ni magnitud |
+| `GET /api/v1/measurement-units` | Magnitudes y unidades admitidas |
+| `GET /api/v1/assets/{id}/test-executions` | Historial del motor; filtros por categoría, modalidad, tipo, estado (varios), rango de fechas y responsable; orden ascendente o descendente; paginación |
+| `POST /api/v1/assets/{id}/test-executions` | Registrar una prueba en borrador |
+| `GET`, `PATCH /api/v1/test-executions/{id}` | Detalle con mediciones y revisiones; editar los datos de un borrador |
+| `POST /api/v1/test-executions/{id}/measurements` | Registrar una o varias mediciones |
+| `PATCH /api/v1/test-measurements/{id}` | Corregir con motivo y responsable |
+| `POST /api/v1/test-measurements/{id}/void` | Anular con motivo |
+| `POST /api/v1/test-executions/{id}/submit` | Enviar a revisión |
+| `POST /api/v1/test-executions/{id}/return-to-draft` | Devolver a borrador con motivo |
+| `POST /api/v1/test-executions/{id}/approve` | Aprobar con nombre del revisor |
+| `POST /api/v1/test-executions/{id}/reject` | Rechazar con revisor y motivo |
+| `POST /api/v1/test-executions/{id}/revisions` | Crear una revisión de una prueba aprobada o rechazada |
+| `GET /api/v1/test-executions/{id}/history` | Eventos de auditoría y cambios de mediciones |
+
+## 6. Limitaciones conocidas del Hito 3A
+
+- No hay interfaz gráfica todavía: formularios y vistas llegan en 3B a 3D.
+- El catálogo está vacío en la base local; el catálogo eléctrico inicial se carga en 3B.
+- Las evidencias documentales (`TestEvidence`) requieren la gestión documental, que no existe tras deshacer la Fase 3 anterior. Se reconstruye dentro del Hito 3B.
+- Sin usuarios ni roles: la autoaprobación se marca pero no se impide.
+- La prohibición de transferir pruebas se aplica en la API, no con un disparador SQL.
+
+## 7. Documentos relacionados
+
+- Modelo de datos: `docs/architecture/TEST_DATA_MODEL.md`.
+- Decisiones: ADR-014 a ADR-017.
+- Validación: `docs/validation/PHASE_3_VALIDATION.md`.
+- Pendientes en hitos posteriores: `ELECTRICAL_TESTS.md` (3B), `VIBRATION_TESTS.md` y `THERMOGRAPHY_TESTS.md` (3C), `NORMATIVE_REFERENCE_MODEL.md` (3D).

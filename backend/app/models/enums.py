@@ -44,3 +44,84 @@ class ImportRowStatus(StrEnum):
 ASSET_STATUS_VALUES = tuple(status.value for status in AssetStatus)
 VERIFICATION_STATUS_VALUES = tuple(status.value for status in VerificationStatus)
 ALIAS_STATUS_VALUES = tuple(status.value for status in AliasStatus)
+
+
+# --- PRUEBA_MOTOR (Fase 3) ---------------------------------------------------
+
+
+class TestCategory(StrEnum):
+    ELECTRICAL = "electrical"
+    VIBRATION = "vibration"
+    THERMOGRAPHY = "thermography"
+    OTHER = "other"
+
+
+class TestModality(StrEnum):
+    ONLINE = "online"
+    OFFLINE = "offline"
+    NOT_APPLICABLE = "not_applicable"
+
+
+class CatalogStatus(StrEnum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CatalogValidation(StrEnum):
+    """Validación técnica de una entrada del catálogo por la planta."""
+
+    PENDING = "pending"
+    VALIDATED = "validated"
+
+
+class ParameterDataType(StrEnum):
+    DECIMAL = "decimal"
+    INTEGER = "integer"
+    TEXT = "text"
+    ENUM = "enum"
+    BOOLEAN = "boolean"
+    DATE = "date"
+
+
+class ValueKind(StrEnum):
+    MEASURED = "measured"
+    CALCULATED = "calculated"
+
+
+class ExecutionStatus(StrEnum):
+    DRAFT = "draft"
+    PENDING_REVIEW = "pending_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    SUPERSEDED = "superseded"
+
+
+class MeasurementOrigin(StrEnum):
+    MANUAL_ENTRY = "manual_entry"
+    TRANSCRIBED_REPORT = "transcribed_report"
+    EXTRACTED_METADATA = "extracted_metadata"
+    EXTRACTED_PARSER = "extracted_parser"
+    CALCULATED = "calculated"
+
+
+class MeasurementStatus(StrEnum):
+    ACTIVE = "active"
+    VOIDED = "voided"
+
+
+class MeasurementDirection(StrEnum):
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    AXIAL = "axial"
+
+
+TEST_CATEGORY_VALUES = tuple(item.value for item in TestCategory)
+TEST_MODALITY_VALUES = tuple(item.value for item in TestModality)
+CATALOG_STATUS_VALUES = tuple(item.value for item in CatalogStatus)
+CATALOG_VALIDATION_VALUES = tuple(item.value for item in CatalogValidation)
+PARAMETER_DATA_TYPE_VALUES = tuple(item.value for item in ParameterDataType)
+VALUE_KIND_VALUES = tuple(item.value for item in ValueKind)
+EXECUTION_STATUS_VALUES = tuple(item.value for item in ExecutionStatus)
+MEASUREMENT_ORIGIN_VALUES = tuple(item.value for item in MeasurementOrigin)
+MEASUREMENT_STATUS_VALUES = tuple(item.value for item in MeasurementStatus)
+MEASUREMENT_DIRECTION_VALUES = tuple(item.value for item in MeasurementDirection)

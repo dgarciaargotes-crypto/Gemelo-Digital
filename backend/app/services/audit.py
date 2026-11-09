@@ -49,3 +49,16 @@ def list_for_entity(
         ).all()
     )
     return items, int(total or 0)
+
+
+def list_events(
+    session: Session, *, entity_type: str, entity_id: str, limit: int = 500
+) -> list[AuditEvent]:
+    return list(
+        session.scalars(
+            select(AuditEvent)
+            .where(AuditEvent.entity_type == entity_type, AuditEvent.entity_id == entity_id)
+            .order_by(AuditEvent.occurred_at, AuditEvent.id)
+            .limit(limit)
+        ).all()
+    )

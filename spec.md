@@ -1,7 +1,7 @@
 # Especificación del producto (SPEC)
 
 - **Proyecto:** Diseño de un gemelo digital inteligente para la gestión de condición de los motores de media tensión de la Central Termoguajira.
-- **Versión:** 0.5 — identidad visual GECELCA Brand Spec 1.0.
+- **Versión:** 0.7 — Fase 3, PRUEBA_MOTOR (Hito 3A). Identidad visual GECELCA Brand Spec 1.0.
 - **Estado:** especificación base propuesta; requiere aprobación del tutor y validación técnica/corporativa cuando corresponda.
 - **Entregable de grado:** prototipo web funcional con intención de uso futuro en GECELCA.
 - **Plazo:** menos de dos meses; fecha exacta pendiente.
@@ -197,6 +197,12 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **Hito 2A — Inventario (FR-01):** implementado y validado; pendiente de aprobación del usuario. Cubre CA-01, CA-02, CA-13 y la parte de alias, estado y reemplazo de CA-03. Evidencia en `docs/validation/PHASE_2_VALIDATION.md`.
 - **Hito 2B — DATA_MOTOR (FR-02):** especificado en `docs/modules/DATA_MOTOR.md`; no implementado.
 - **Hito 2C — Documentos y PDF.js (FR-03, CA-04, CA-10):** especificado en `docs/modules/DOCUMENT_MANAGEMENT.md`; no implementado.
+
+### Estado de implementación (2026-11-08)
+- La Fase 3 anterior (estabilización, 2B y 2C) se deshizo por decisión del usuario; está respaldada en la rama `respaldo/fase3-expediente`. 2B y 2C vuelven a estar **no implementados**.
+- **Fase 3 — PRUEBA_MOTOR (FR-04):** Hito 3A (núcleo) implementado y validado; 3B, 3C y 3D pendientes de autorización. Evidencia en `docs/validation/PHASE_3_VALIDATION.md`.
+- CA-05: cubierto en la API (ejecución con múltiples resultados, unidades originales, fuente y estado de aprobación); falta la interfaz y la evidencia documental (3B).
+- CA-08: preparado (`is_official` solo en pruebas aprobadas); se verificará cuando existan tendencias.
 
 ## 11. Supuestos y decisiones pendientes
 - Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado pendiente. Total informado: más de 30; falta conciliación definitiva.
