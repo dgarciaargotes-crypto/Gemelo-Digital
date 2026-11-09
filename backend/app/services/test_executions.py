@@ -23,6 +23,7 @@ from app.core import units
 from app.core.errors import ApiError
 from app.core.text import normalize_key, normalize_search
 from app.models.asset import Asset
+from app.models.document import Document
 from app.models.enums import (
     AssetStatus,
     CatalogStatus,
@@ -32,11 +33,14 @@ from app.models.enums import (
     TestCategory,
 )
 from app.models.test import (
+    TestEvidence,
     TestExecution,
     TestMeasurement,
     TestMeasurementHistory,
     TestMeasurementInput,
     TestParameterDefinition,
+    TestSeries,
+    TestSeriesPoint,
     TestType,
     new_uuid,
 )
@@ -92,6 +96,7 @@ MEASUREMENT_SNAPSHOT = (
     "origin",
     "source_reference",
     "source_locator",
+    "source_document_version_id",
     "notes",
     "status",
     "void_reason",
@@ -301,6 +306,11 @@ def missing_required(execution: TestExecution) -> list[str]:
         for measurement in execution.measurements
         if measurement.status == MeasurementStatus.ACTIVE.value
     }
+    present |= {
+        series.parameter_definition_id
+        for series in execution.series
+        if series.status == MeasurementStatus.ACTIVE.value
+    }
     return [
         parameter.code
         for parameter in execution.test_type.parameters
@@ -340,6 +350,7 @@ def submit(session: Session, execution_id: str, version: int, *, actor: str) -> 
     _check_version(execution, version)
     _require_status(execution, ExecutionStatus.DRAFT, action="enviar a revisión")
     active = [m for m in execution.measurements if m.status == MeasurementStatus.ACTIVE.value]
+    active += [s for s in execution.series if s.status == MeasurementStatus.ACTIVE.value]
     if not active:
         raise ApiError(422, "no_measurements", "Registre al menos una medición antes de enviar.")
     missing = missing_required(execution)
@@ -458,6 +469,76 @@ def _successor(session: Session, execution_id: str) -> TestExecution | None:
     return session.scalar(select(TestExecution).where(TestExecution.supersedes_id == execution_id))
 
 
+def _copy_evidence_and_series(
+    session: Session, original: TestExecution, revision: TestExecution, *, actor: str
+) -> None:
+    for link in original.evidence:
+        if link.status != MeasurementStatus.ACTIVE.value:
+            continue
+        session.add(
+            TestEvidence(
+                execution_id=revision.id,
+                document_id=link.document_id,
+                document_version_id=link.document_version_id,
+                role=link.role,
+                description=link.description,
+                created_by=actor,
+            )
+        )
+    for series in original.series:
+        if series.status != MeasurementStatus.ACTIVE.value:
+            continue
+        copy = TestSeries(
+            execution_id=revision.id,
+            parameter_definition_id=series.parameter_definition_id,
+            label=series.label,
+            phase=series.phase,
+            measurement_point=series.measurement_point,
+            direction=series.direction,
+            x_unit=series.x_unit,
+            y_unit=series.y_unit,
+            point_count=series.point_count,
+            origin=series.origin,
+            source_reference=series.source_reference,
+            source_locator=series.source_locator,
+            source_document_version_id=series.source_document_version_id,
+            notes=series.notes,
+            sequence=series.sequence,
+            created_by=actor,
+        )
+        session.add(copy)
+        session.flush()
+        for point in series.points:
+            session.add(
+                TestSeriesPoint(
+                    series_id=copy.id,
+                    position=point.position,
+                    x_value=point.x_value,
+                    y_value=point.y_value,
+                    x_raw=point.x_raw,
+                    y_raw=point.y_raw,
+                    elapsed_seconds=point.elapsed_seconds,
+                )
+            )
+
+
+def resolve_source_document(
+    session: Session, execution: TestExecution, document_id: str | None
+) -> str | None:
+    """Versión vigente de un documento del mismo motor, para citarla como fuente."""
+
+    if document_id is None:
+        return None
+    document = session.get(Document, document_id)
+    if document is None or document.asset_id != execution.asset_id:
+        raise ApiError(
+            422,
+            "invalid_source_document",
+            "El documento de origen no existe o pertenece a otro motor.",
+        )
+    return document.current_version.id
+
+
 def create_revision(
     session: Session, execution_id: str, payload: RevisionCreate, *, actor: str
 ) -> TestExecution:
@@ -528,6 +609,7 @@ def create_revision(
                 actor=actor,
             )
         )
+    _copy_evidence_and_series(session, original, revision, actor=actor)
     original.row_version += 1
     audit.record(
         session,
@@ -783,6 +865,12 @@ def add_measurements(
     created: list[TestMeasurement] = []
     for item in items:
         parameter = _parameter_by_code(execution, item.parameter_code)
+        if parameter.series_x_quantity is not None:
+            raise ApiError(
+                422,
+                "series_parameter",
+                f"{parameter.code} se registra como serie de puntos, no como valor suelto.",
+            )
         if parameter.value_kind == "calculated" and item.origin.value == "manual_entry":
             # Un valor calculado solo entra transcrito de un informe; los
             # cálculos propios del sistema llevan fórmula y entradas (ADR-014).
@@ -809,6 +897,9 @@ def add_measurements(
             origin=item.origin.value,
             source_reference=item.source_reference,
             source_locator=item.source_locator,
+            source_document_version_id=resolve_source_document(
+                session, execution, item.source_document_id
+            ),
             notes=item.notes,
             sequence=next_sequence,
             created_by=actor,
@@ -860,6 +951,7 @@ def correct_measurement(
         raise ApiError(
             409, "calculated_measurement", "Un valor calculado se corrige desde sus entradas."
         )
+    _ensure_not_used_by_calculation(session, measurement)
     parameter = measurement.parameter
     fields = payload.model_fields_set - {"version", "reason", "responsible_name"}
     if not fields:
@@ -897,7 +989,16 @@ def correct_measurement(
     for field in ("measured_at", "source_reference", "source_locator", "notes"):
         if field in fields:
             setattr(measurement, field, getattr(payload, field))
-    if measurement.origin == "transcribed_report" and not measurement.source_reference:
+    if "source_document_id" in fields:
+        measurement.source_document_version_id = resolve_source_document(
+            session, execution, payload.source_document_id
+        )
+    if (
+        measurement.origin == "transcribed_report"
+        and not measurement.source_reference
+        and not measurement.source_document_version_id
+    ):
+        session.rollback()
         raise ApiError(422, "source_required", "Un dato transcrito debe indicar su informe.")
 
     after = _snapshot(measurement)
@@ -941,15 +1042,7 @@ def _current_value(measurement: TestMeasurement) -> Any:
     return None
 
 
-def void_measurement(
-    session: Session, measurement_id: str, payload: MeasurementVoid, *, actor: str
-) -> TestExecution:
-    measurement = _get_measurement(session, measurement_id)
-    execution = measurement.execution
-    _check_version(execution, payload.version)
-    _require_status(execution, ExecutionStatus.DRAFT, action="anular mediciones de")
-    if measurement.status != MeasurementStatus.ACTIVE.value:
-        raise ApiError(409, "measurement_voided", "La medición ya está anulada.")
+def _ensure_not_used_by_calculation(session: Session, measurement: TestMeasurement) -> None:
     used_by = session.scalar(
         select(TestMeasurementInput.calculated_measurement_id)
         .join(TestMeasurement, TestMeasurement.id == TestMeasurementInput.calculated_measurement_id)
@@ -962,6 +1055,18 @@ def void_measurement(
         raise ApiError(
             409, "measurement_in_use", "Un valor calculado usa esta medición: anúlelo primero."
         )
+
+
+def void_measurement(
+    session: Session, measurement_id: str, payload: MeasurementVoid, *, actor: str
+) -> TestExecution:
+    measurement = _get_measurement(session, measurement_id)
+    execution = measurement.execution
+    _check_version(execution, payload.version)
+    _require_status(execution, ExecutionStatus.DRAFT, action="anular mediciones de")
+    if measurement.status != MeasurementStatus.ACTIVE.value:
+        raise ApiError(409, "measurement_voided", "La medición ya está anulada.")
+    _ensure_not_used_by_calculation(session, measurement)
     measurement.status = MeasurementStatus.VOIDED.value
     measurement.void_reason = payload.reason
     measurement.row_version += 1

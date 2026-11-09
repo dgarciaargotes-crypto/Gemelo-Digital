@@ -1,7 +1,7 @@
 # Módulo DOCUMENT_MANAGEMENT — Biblioteca documental y visor PDF.js (Hito 2C)
 
-**Estado:** **especificación de un hito futuro. No implementado.** No existen tablas, almacenamiento, endpoints ni visor.
-**Última actualización:** 2026-11-02.
+**Estado:** **implementado** el 2026-11-08 dentro del Hito 3B. Se recuperó de la rama `respaldo/fase3-expediente` sin el enlace con DATA_MOTOR, y se añadieron categorías para evidencias de prueba (ADR-018). Límite: 200 MB por archivo.
+**Última actualización:** 2026-11-08.
 **Depende de:** `ASSET_MANAGEMENT` (UUID) y, para vincular la fuente de los valores de la ficha, `DATA_MOTOR` (2B).
 **Inicio:** solo con autorización explícita, después de 2B.
 

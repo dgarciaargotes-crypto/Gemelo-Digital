@@ -32,6 +32,7 @@ from app.database.types import UTCDateTime
 from app.models.enums import (
     CATALOG_STATUS_VALUES,
     CATALOG_VALIDATION_VALUES,
+    EVIDENCE_ROLE_VALUES,
     EXECUTION_STATUS_VALUES,
     MEASUREMENT_DIRECTION_VALUES,
     MEASUREMENT_ORIGIN_VALUES,
@@ -114,6 +115,10 @@ class TestParameterDefinition(Base):
             "(data_type IN ('decimal', 'integer')) = (quantity IS NOT NULL)",
             name="numeric_has_quantity",
         ),
+        CheckConstraint(
+            "series_x_quantity IS NULL OR data_type = 'decimal'",
+            name="series_is_decimal",
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
@@ -134,6 +139,11 @@ class TestParameterDefinition(Base):
     uses_point: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     uses_direction: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     uses_elapsed_time: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Parámetro de serie (Hito 3B): se registra como tabla de puntos x-y, p. ej.
+    # step voltage (tensión → resistencia) o tip-up (tensión → tan δ).
+    series_x_quantity: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    series_x_label: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    series_x_default_unit: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Rango informativo: solo advierte de posibles errores de captura.
     # Nunca es un criterio de aceptación (ADR-014).
     informative_min: Mapped[Decimal | None] = mapped_column(Numeric(30, 12), nullable=True)
@@ -235,6 +245,20 @@ class TestExecution(Base):
         order_by=lambda: [TestMeasurement.sequence, TestMeasurement.created_at],
         lazy="selectin",
     )
+    evidence = relationship(
+        "TestEvidence",
+        back_populates="execution",
+        cascade="save-update, merge",
+        order_by=lambda: [TestEvidence.created_at, TestEvidence.id],
+        lazy="selectin",
+    )
+    series = relationship(
+        "TestSeries",
+        back_populates="execution",
+        cascade="save-update, merge",
+        order_by=lambda: [TestSeries.sequence, TestSeries.created_at],
+        lazy="selectin",
+    )
 
 
 class TestMeasurement(Base):
@@ -290,6 +314,10 @@ class TestMeasurement(Base):
     origin: Mapped[str] = mapped_column(String(30), nullable=False, default="manual_entry")
     source_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
     source_locator: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Versión exacta del documento original del que se tomó el dato (Hito 3B).
+    source_document_version_id: Mapped[str | None] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
     formula: Mapped[str | None] = mapped_column(Text, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     out_of_informative_range: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
@@ -306,6 +334,7 @@ class TestMeasurement(Base):
 
     execution = relationship("TestExecution", back_populates="measurements")
     parameter = relationship("TestParameterDefinition", lazy="joined")
+    source_document_version = relationship("DocumentVersion", lazy="joined")
     inputs = relationship(
         "TestMeasurementInput",
         foreign_keys="TestMeasurementInput.calculated_measurement_id",
@@ -361,3 +390,117 @@ class TestMeasurementHistory(Base):
     responsible_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
     actor: Mapped[str] = mapped_column(String(120), nullable=False)
     changed_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)
+
+
+class TestEvidence(Base):
+    """Documento original que respalda una prueba (Hito 3B).
+
+    Enlaza una versión concreta de un documento del mismo motor: el archivo no
+    se duplica y la evidencia no cambia si después se carga otra versión.
+    """
+
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "test_evidence"
+    __table_args__ = (
+        CheckConstraint(_in("role", EVIDENCE_ROLE_VALUES), name="role"),
+        CheckConstraint(_in("status", MEASUREMENT_STATUS_VALUES), name="status"),
+        Index("ix_test_evidence_execution", "execution_id"),
+        Index("ix_test_evidence_document", "document_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    execution_id: Mapped[str] = mapped_column(
+        ForeignKey("test_executions.id", ondelete="RESTRICT"), nullable=False
+    )
+    document_id: Mapped[str] = mapped_column(
+        ForeignKey("documents.id", ondelete="RESTRICT"), nullable=False
+    )
+    document_version_id: Mapped[str] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    void_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)
+
+    execution = relationship("TestExecution", back_populates="evidence")
+    document = relationship("Document", lazy="joined")
+    document_version = relationship("DocumentVersion", lazy="joined")
+
+
+class TestSeries(Base):
+    """Tabla de puntos x-y de una ejecución (step voltage, tip-up, espectros)."""
+
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "test_series"
+    __table_args__ = (
+        CheckConstraint(_in("origin", MEASUREMENT_ORIGIN_VALUES), name="origin"),
+        CheckConstraint(_in("status", MEASUREMENT_STATUS_VALUES), name="status"),
+        CheckConstraint(
+            _in("direction", MEASUREMENT_DIRECTION_VALUES, nullable=True), name="direction"
+        ),
+        CheckConstraint("point_count > 0", name="point_count_positive"),
+        Index("ix_test_series_execution", "execution_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    execution_id: Mapped[str] = mapped_column(
+        ForeignKey("test_executions.id", ondelete="RESTRICT"), nullable=False
+    )
+    parameter_definition_id: Mapped[str] = mapped_column(
+        ForeignKey("test_parameter_definitions.id", ondelete="RESTRICT"), nullable=False
+    )
+    label: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    phase: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    measurement_point: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    direction: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    x_unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    y_unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    point_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    origin: Mapped[str] = mapped_column(String(30), nullable=False, default="manual_entry")
+    source_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_locator: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_document_version_id: Mapped[str | None] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    void_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)
+
+    execution = relationship("TestExecution", back_populates="series")
+    parameter = relationship("TestParameterDefinition", lazy="joined")
+    source_document_version = relationship("DocumentVersion", lazy="joined")
+    points = relationship(
+        "TestSeriesPoint",
+        cascade="save-update, merge",
+        order_by=lambda: TestSeriesPoint.position,
+        lazy="select",
+    )
+
+
+class TestSeriesPoint(Base):
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "test_series_points"
+    __table_args__ = (
+        UniqueConstraint("series_id", "position", name="uq_test_series_points_position"),
+        CheckConstraint("position > 0", name="position_positive"),
+        CheckConstraint(
+            "elapsed_seconds IS NULL OR elapsed_seconds >= 0", name="elapsed_non_negative"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    series_id: Mapped[str] = mapped_column(
+        ForeignKey("test_series.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    x_value: Mapped[Decimal] = mapped_column(Numeric(30, 12), nullable=False)
+    y_value: Mapped[Decimal] = mapped_column(Numeric(30, 12), nullable=False)
+    x_raw: Mapped[str] = mapped_column(String(60), nullable=False)
+    y_raw: Mapped[str] = mapped_column(String(60), nullable=False)
+    elapsed_seconds: Mapped[Decimal | None] = mapped_column(Numeric(14, 3), nullable=True)

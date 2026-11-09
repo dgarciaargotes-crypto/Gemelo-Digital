@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "runtime" / "gemelo.db"
 DEFAULT_DATABASE_URL = f"sqlite:///{DEFAULT_DATABASE_PATH.as_posix()}"
+DEFAULT_STORAGE_ROOT = PROJECT_ROOT / "data" / "storage"
 
 
 class Settings(BaseSettings):
@@ -28,6 +29,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     import_max_bytes: int = 10 * 1024 * 1024
     import_max_rows: int = 5000
+    storage_root: Path = DEFAULT_STORAGE_ROOT
+    # Límite por archivo decidido por el usuario el 2026-11-03.
+    document_max_bytes: int = 200 * 1024 * 1024
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

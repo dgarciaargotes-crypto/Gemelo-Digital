@@ -124,6 +124,35 @@ def _check_code_free(session: Session, type_id: str, code: str) -> None:
         raise ApiError(409, "parameter_code_taken", f"El parámetro {code} ya existe en este tipo.")
 
 
+def _validate_series_axis(payload: ParameterCreate) -> str | None:
+    """Un parámetro de serie es decimal, medido y declara la magnitud del eje x."""
+
+    if payload.series_x_quantity is None:
+        if payload.series_x_label or payload.series_x_default_unit:
+            raise ApiError(
+                422, "series_axis_required", "Indique la magnitud del eje x de la serie."
+            )
+        return None
+    if payload.data_type != ParameterDataType.DECIMAL:
+        raise ApiError(422, "series_not_decimal", "Una serie solo admite valores decimales.")
+    if payload.value_kind.value != "measured":
+        raise ApiError(422, "series_not_measured", "Una serie registra valores medidos.")
+    if not units.is_known_quantity(payload.series_x_quantity):
+        raise ApiError(
+            422, "unknown_quantity", f"La magnitud «{payload.series_x_quantity}» no existe."
+        )
+    if payload.series_x_default_unit is None:
+        return None
+    unit = units.resolve_unit(payload.series_x_quantity, payload.series_x_default_unit)
+    if unit is None:
+        raise ApiError(
+            422,
+            "invalid_unit",
+            f"La unidad «{payload.series_x_default_unit}» no corresponde al eje x.",
+        )
+    return unit.symbol
+
+
 def _build_parameter(type_id: str, payload: ParameterCreate) -> TestParameterDefinition:
     canonical = _validate_parameter_shape(
         data_type=payload.data_type.value,
@@ -133,7 +162,11 @@ def _build_parameter(type_id: str, payload: ParameterCreate) -> TestParameterDef
         informative_min=payload.informative_min,
         informative_max=payload.informative_max,
     )
+    series_unit = _validate_series_axis(payload)
     return TestParameterDefinition(
+        series_x_quantity=payload.series_x_quantity,
+        series_x_label=payload.series_x_label,
+        series_x_default_unit=series_unit,
         test_type_id=type_id,
         code=payload.code,
         name=payload.name,

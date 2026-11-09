@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.core.text import clean_text, normalize_key, normalize_search
-from app.models.asset import Asset
+from app.models.asset import Asset, AssetAlias
 from app.models.enums import AssetStatus
 from app.models.import_batch import ImportBatch, ImportRow
 from app.models.unit import Unit
@@ -166,6 +166,8 @@ class DuplicateContext:
     import_keys: dict[str, str]
     plant_tags: dict[str, str]
     serials: dict[tuple[str, str, str], str]
+    # Alias y claves de importación de motores no retirados: un tag no puede repetirlos.
+    other_identifiers: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -491,6 +493,24 @@ def _load_duplicate_context(session: Session) -> DuplicateContext:
             )
         ).all()
     }
+    other_identifiers = {
+        row[1]: row[0]
+        for row in session.execute(
+            select(Asset.id, Asset.import_key).where(
+                Asset.import_key.is_not(None), Asset.retired_at.is_(None)
+            )
+        ).all()
+    }
+    other_identifiers.update(
+        {
+            row[1]: row[0]
+            for row in session.execute(
+                select(Asset.id, AssetAlias.normalized_value)
+                .join(AssetAlias, AssetAlias.asset_id == Asset.id)
+                .where(Asset.retired_at.is_(None), AssetAlias.status != "rejected")
+            ).all()
+        }
+    )
     serials: dict[tuple[str, str, str], str] = {}
     for asset_id, manufacturer, model, serial in session.execute(
         select(Asset.id, Asset.manufacturer, Asset.model, Asset.serial_number).where(
@@ -506,7 +526,11 @@ def _load_duplicate_context(session: Session) -> DuplicateContext:
         )
         serials[key] = asset_id
     return DuplicateContext(
-        units=units, import_keys=import_keys, plant_tags=plant_tags, serials=serials
+        units=units,
+        import_keys=import_keys,
+        plant_tags=plant_tags,
+        serials=serials,
+        other_identifiers=other_identifiers,
     )
 
 
@@ -537,6 +561,12 @@ def _duplicate_for(
     if plant_tag_key:
         if plant_tag_key in context.plant_tags:
             return "plant_tag_db", context.plant_tags[plant_tag_key], "tag oficial de planta"
+        if plant_tag_key in context.other_identifiers:
+            return (
+                "plant_tag_alias_db",
+                context.other_identifiers[plant_tag_key],
+                "alias o clave de importación de otro motor",
+            )
         if plant_tag_key in seen_plant_tags:
             return "plant_tag_file", None, "tag oficial repetido en el archivo"
     serial_key = _serial_key(normalized)

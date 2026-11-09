@@ -1,7 +1,7 @@
 # Especificación del producto (SPEC)
 
 - **Proyecto:** Diseño de un gemelo digital inteligente para la gestión de condición de los motores de media tensión de la Central Termoguajira.
-- **Versión:** 0.7 — Fase 3, PRUEBA_MOTOR (Hito 3A). Identidad visual GECELCA Brand Spec 1.0.
+- **Versión:** 0.8 — Fase 3, PRUEBA_MOTOR (hitos 3A y 3B). Identidad visual GECELCA Brand Spec 1.0.
 - **Estado:** especificación base propuesta; requiere aprobación del tutor y validación técnica/corporativa cuando corresponda.
 - **Entregable de grado:** prototipo web funcional con intención de uso futuro en GECELCA.
 - **Plazo:** menos de dos meses; fecha exacta pendiente.
@@ -200,8 +200,9 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 
 ### Estado de implementación (2026-11-08)
 - La Fase 3 anterior (estabilización, 2B y 2C) se deshizo por decisión del usuario; está respaldada en la rama `respaldo/fase3-expediente`. 2B y 2C vuelven a estar **no implementados**.
-- **Fase 3 — PRUEBA_MOTOR (FR-04):** Hito 3A (núcleo) implementado y validado; 3B, 3C y 3D pendientes de autorización. Evidencia en `docs/validation/PHASE_3_VALIDATION.md`.
-- CA-05: cubierto en la API (ejecución con múltiples resultados, unidades originales, fuente y estado de aprobación); falta la interfaz y la evidencia documental (3B).
+- **Fase 3 — PRUEBA_MOTOR (FR-04):** hitos 3A (núcleo) y 3B (pruebas eléctricas, evidencias e interfaz) implementados y validados; 3C y 3D pendientes de autorización. Evidencia en `docs/validation/PHASE_3_VALIDATION.md`.
+- **FR-03 (documentos y PDF.js):** recuperado e implementado en 3B. CA-04 cumplido; CA-10 sigue parcial hasta 3C. **FR-02 (DATA_MOTOR extensible):** no implementado.
+- CA-05: cumplido para pruebas eléctricas, en la API y la interfaz: múltiples resultados, unidades originales, fuente documental y estado de aprobación.
 - CA-08: preparado (`is_official` solo en pruebas aprobadas); se verificará cuando existan tendencias.
 
 ## 11. Supuestos y decisiones pendientes

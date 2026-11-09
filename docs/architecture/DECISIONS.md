@@ -19,6 +19,7 @@ Las decisiones aprobadas por el usuario se registran aquí y, cuando requieren d
 | ADR-015 | Estados de revisión, correcciones y revisiones inmutables | Aceptada | 2026-11-08 |
 | ADR-016 | Registro de magnitudes y unidades con conversiones exactas | Aceptada | 2026-11-08 |
 | ADR-017 | Fechas en UTC con zona en las tablas de PRUEBA_MOTOR | Aceptada | 2026-11-08 |
+| ADR-018 | Evidencias sobre la biblioteca documental, series de puntos y cálculos PI/DAR | Aceptada | 2026-11-08 |
 
 ## ADR-006 — Identidad de activo
 

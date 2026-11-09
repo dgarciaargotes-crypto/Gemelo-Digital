@@ -62,6 +62,8 @@ Construir incrementalmente un prototipo web para la gestión de condición de lo
 26. No importar contenido funcional de la aplicación ajena "Medidas de Generación" incluida en el JSON de referencia. El JSON proporciona identidad visual, no reemplaza el alcance del Gemelo Digital.
 27. Mantener arquitectura modular React/TypeScript/Vite + FastAPI; el formato de maqueta HTML autocontenida citado en el JSON no reemplaza la arquitectura del producto. No modificar los documentos originales al aplicar preferencias visuales.
 28. PRUEBA_MOTOR: toda fecha y hora nueva usa `UTCDateTime` (ADR-017); los rangos informativos de un parámetro nunca son criterios de aceptación (ADR-014); una prueba aprobada solo se corrige con una revisión (ADR-015); las unidades se validan y normalizan solo con factores exactos (ADR-016).
+29. Una evidencia de prueba cita una versión exacta de un documento del mismo motor; nunca copia ni modifica el archivo (ADR-018). PI y DAR solo se calculan con lecturas registradas, y el DAR exige los tiempos del procedimiento.
+30. Probar los flujos nuevos también con `npm run test:e2e:real`: la suite simulada no detecta cambios de contrato.
 
 ## Requisitos mínimos de calidad
 - Validar tipos, tamaños, MIME, extensión y contenido del archivo.

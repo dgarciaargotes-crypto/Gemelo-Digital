@@ -85,6 +85,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   asset_created_as_replacement: 'Creado como reemplazo',
   alias_created: 'Alias agregado',
   alias_status_changed: 'Estado de alias cambiado',
+  document_uploaded: 'Documento cargado',
+  document_version_added: 'Nueva versión de documento',
+  document_archived: 'Documento archivado',
+  document_restored: 'Documento restaurado',
 }
 
 export interface TechnicalField {

@@ -1,4 +1,5 @@
 import { CheckIcon, ExternalLinkIcon } from '../components/icons/Icons'
+import { LinkButton } from '../components/ui/LinkButton'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Panel } from '../components/ui/Panel'
 import { SystemStatusCard } from '../components/ui/SystemStatusCard'
@@ -31,8 +32,9 @@ const ACCESSIBILITY_ITEMS = [
 ]
 
 const PHASE_SCOPE = [
-  'Incluido: navegación base, catálogo de Unidades 1 y 2, temas persistentes y estado real de la API.',
-  'No incluido: inventario, DATA_MOTOR, PRUEBA_MOTOR, documentos, tendencias, IA y autenticación.',
+  'Incluido: inventario de motores, documentos originales con PDF.js y PRUEBA_MOTOR (catálogo, registro, mediciones, series, evidencias y revisión).',
+  'En construcción: vibraciones y termografías (Hito 3C) e historial técnico con evaluaciones y normas (Hito 3D).',
+  'No incluido: ficha técnica extensible DATA_MOTOR, tendencias, IA y autenticación.',
 ]
 
 export function SettingsPage() {
@@ -80,6 +82,15 @@ export function SettingsPage() {
       </Panel>
 
       <Panel
+        title="Catálogo de pruebas"
+        description="Tipos de prueba y parámetros de PRUEBA_MOTOR. Se amplía sin cambiar el software."
+      >
+        <LinkButton to="/configuracion/pruebas" variant="secondary">
+          Administrar catálogo de pruebas
+        </LinkButton>
+      </Panel>
+
+      <Panel
         title="Accesibilidad y comportamiento"
         description="Reglas aplicadas en esta base y verificables con las pruebas del proyecto."
       >
@@ -97,7 +108,7 @@ export function SettingsPage() {
       </Panel>
 
       <Panel
-        title="Alcance de la Fase 1"
+        title="Alcance actual"
         description="Límites explícitos para evitar presentar módulos o datos que aún no existen."
       >
         <ul className={styles.scopeList}>

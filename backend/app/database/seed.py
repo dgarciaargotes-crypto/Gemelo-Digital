@@ -17,6 +17,7 @@ from app.core.config import PROJECT_ROOT, get_settings
 from app.core.errors import ApiError
 from app.core.text import normalize_key
 from app.database.session import build_engine, build_session_factory
+from app.database.test_catalog_seed import seed_electrical_catalog
 from app.models.asset import Asset
 from app.models.unit import Unit
 from app.schemas.asset import AssetCreate
@@ -93,9 +94,7 @@ def seed_u1_assets(session: Session, csv_path: Path | None = None) -> SeedResult
             "Actualice U1_EXPECTED_ROWS solo con un listado validado.",
         )
 
-    units = {
-        unit.code.upper(): unit for unit in session.scalars(select(Unit)).all()
-    }
+    units = {unit.code.upper(): unit for unit in session.scalars(select(Unit)).all()}
     for code in ("U1", "U2"):
         if code not in units:
             raise ApiError(
@@ -200,14 +199,23 @@ def main(argv: list[str] | None = None) -> None:
         help="Cargar los 23 motores preliminares de U1 de forma idempotente.",
     )
     parser.add_argument(
+        "--test-catalog",
+        action="store_true",
+        help="Cargar el catálogo eléctrico inicial de PRUEBA_MOTOR (validación pendiente).",
+    )
+    parser.add_argument(
         "--all",
         action="store_true",
-        help="Ejecutar la semilla de unidades y la de motores U1.",
+        help="Ejecutar las semillas de unidades, motores U1 y catálogo de pruebas.",
     )
     args = parser.parse_args(argv)
 
-    run_units = args.units or args.all or not (args.assets_u1 and not args.units)
+    only_catalog = args.test_catalog and not (args.units or args.assets_u1 or args.all)
+    run_units = not only_catalog and (
+        args.units or args.all or not (args.assets_u1 and not args.units)
+    )
     run_assets = args.assets_u1 or args.all
+    run_catalog = args.test_catalog or args.all
 
     settings = get_settings()
     engine = build_engine(settings.database_url)
@@ -223,6 +231,13 @@ def main(argv: list[str] | None = None) -> None:
                     "Semilla preliminar U1 completada. "
                     f"Total: {result.total}; creados: {result.created}; "
                     f"omitidos por clave existente: {result.skipped}."
+                )
+            if run_catalog:
+                summary = seed_electrical_catalog(session)
+                print(
+                    "Catálogo eléctrico de PRUEBA_MOTOR. "
+                    f"Creados: {', '.join(summary.created) or 'ninguno'}; "
+                    f"ya existentes: {', '.join(summary.skipped) or 'ninguno'}."
                 )
     finally:
         engine.dispose()

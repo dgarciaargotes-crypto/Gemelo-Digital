@@ -1,6 +1,6 @@
 # Modelo de datos de PRUEBA_MOTOR
 
-**Migración:** `0004_test_core` (Hito 3A, 2026-11-08). **Decisiones:** ADR-014 a ADR-017.
+**Migraciones:** `0004_test_core` (Hito 3A) y `0005_documents_evidence` (Hito 3B), 2026-11-08. **Decisiones:** ADR-014 a ADR-018.
 Las fechas usan `UTCDateTime`: se guardan en UTC y se devuelven con zona.
 
 ## 1. Diagrama
@@ -15,6 +15,13 @@ erDiagram
     TEST_EXECUTION |o--o| TEST_EXECUTION : "sustituye (supersedes_id)"
     TEST_MEASUREMENT ||--o{ TEST_MEASUREMENT_INPUT : "calculado desde"
     TEST_MEASUREMENT ||--o{ TEST_MEASUREMENT_HISTORY : registra
+    TEST_EXECUTION ||--o{ TEST_EVIDENCE : respalda
+    DOCUMENT_VERSION ||--o{ TEST_EVIDENCE : "versión citada"
+    DOCUMENT_VERSION |o--o{ TEST_MEASUREMENT : "fuente"
+    TEST_EXECUTION ||--o{ TEST_SERIES : contiene
+    TEST_SERIES ||--o{ TEST_SERIES_POINT : puntos
+    ASSET ||--o{ DOCUMENT : biblioteca
+    DOCUMENT ||--o{ DOCUMENT_VERSION : versiones
 ```
 
 ## 2. `test_types`
@@ -85,12 +92,23 @@ Enlaza un valor calculado con cada medición usada (`role`, por ejemplo `ir_1min
 
 Una fila por alta (`created`), copia en revisión (`copied`), corrección (`corrected`) o anulación (`voided`). Guarda `previous_values` y `new_values` (solo los campos que cambiaron), `reason`, `responsible_name`, `actor` y `changed_at`. Los eventos de la ejecución van en `audit_events` con `entity_type = test_execution`, y los del catálogo con `entity_type = test_type`.
 
-## 8. Previsto en hitos siguientes
+## 8. Hito 3B (`0005_documents_evidence`)
+
+- **`documents` y `document_versions`:** biblioteca del motor, recuperada del respaldo. Las versiones son inmutables, con SHA-256, clave opaca y borrado `RESTRICT`. Se añaden las categorías `test_report`, `test_data`, `thermogram` y `chart`.
+- **`test_parameter_definitions`:** nuevas columnas `series_x_quantity`, `series_x_label` y `series_x_default_unit`. Una serie solo admite valores decimales (restricción SQL).
+- **`test_measurements.source_document_version_id`:** FK `RESTRICT` a la versión exacta de la fuente.
+- **`test_evidence`:**
+  - columnas `execution_id`, `document_id`, `document_version_id`, `role` (`report`, `data`, `photo`, `thermogram`, `chart`, `other`), `description`, `status` (`active` o `voided`), `void_reason`, `created_by` y `created_at`;
+  - el servicio exige que el documento sea del mismo motor y esté activo, y que no esté citado dos veces.
+- **`test_series`:**
+  - columnas `execution_id`, `parameter_definition_id`, `label`, `phase`, `measurement_point`, `direction`, `x_unit`, `y_unit` y `point_count`;
+  - procedencia (`origin`, referencia, ubicación y versión de documento), `status` y `void_reason`.
+- **`test_series_points`:** `series_id`, `position` (única por serie), `x_value`, `y_value`, el texto original `x_raw` y `y_raw`, y `elapsed_seconds` opcional.
+
+## 9. Previsto en hitos siguientes
 
 | Entidad | Hito | Propósito |
 |---|---|---|
-| `test_series`, `test_series_points` | 3B / 3C | Step voltage, tip-up, espectros |
-| `test_evidence` | 3B | Prueba ↔ documento original, sin duplicar archivos y del mismo motor |
 | `thermal_image_analyses` | 3C | Metadatos, estado de extracción y puntos T1…Tn |
 | `test_evaluations`, `evaluation_classifications` | 3D | Evaluación técnica con clasificación configurable |
 | `normative_references` | 3D | Organismo, código, edición, alcance, cláusula, fuente y estado |

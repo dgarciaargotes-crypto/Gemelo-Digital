@@ -12,7 +12,9 @@ from app.api.v1.router import router as api_v1_router
 from app.api.v1.routes import health
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
+from app.core.limits import UploadSizeLimitMiddleware
 from app.database.session import build_engine, build_session_factory
+from app.storage.local import LocalPrivateStorage
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,9 +34,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=settings.app_version,
         description=(
             "API local del prototipo académico de gestión de condición de motores "
-            "de media tensión de Termoguajira. Fase 2A: inventario de motores, "
-            "identidad, ciclo de vida e importación controlada. Sin pruebas, "
-            "documentos ni IA en esta fase."
+            "de media tensión de Termoguajira: inventario de motores, documentos "
+            "originales inmutables y PRUEBA_MOTOR (catálogo, ejecuciones, mediciones, "
+            "evidencias y revisión). Sin tendencias ni IA en esta fase."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -51,12 +53,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "name": "Importación de inventario",
                 "description": "Previsualización y confirmación transaccional de CSV o XLSX.",
             },
+            {
+                "name": "Documentos",
+                "description": "Originales inmutables, versiones y descarga verificada.",
+            },
         ],
     )
 
     application.state.settings = settings
     application.state.engine = engine
     application.state.session_factory = session_factory
+    application.state.storage = LocalPrivateStorage(settings.storage_root)
 
     application.add_middleware(
         CORSMiddleware,
@@ -65,6 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
         allow_headers=["*"],
     )
+
+    application.add_middleware(UploadSizeLimitMiddleware, max_bytes=settings.document_max_bytes)
 
     register_exception_handlers(application)
     application.include_router(health.router)

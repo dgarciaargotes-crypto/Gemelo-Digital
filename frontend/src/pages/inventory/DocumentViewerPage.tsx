@@ -1,0 +1,177 @@
+import { Suspense, lazy } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+
+import { Alert } from '../../components/ui/Alert'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Panel } from '../../components/ui/Panel'
+import { StatusPill } from '../../components/ui/StatusPill'
+import { assetsApi } from '../../features/assets/api'
+import { NOT_REGISTERED, formatShortDate } from '../../features/assets/labels'
+import { useResource } from '../../features/assets/useResource'
+import { documentsApi } from '../../features/documents/api'
+import {
+  DOCUMENT_CATEGORY_LABELS,
+  formatBytes,
+  formatDocumentDate,
+} from '../../features/documents/labels'
+import type { DocumentVersion } from '../../features/documents/types'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { NotFoundPage } from '../NotFoundPage'
+import styles from '../../features/documents/Documents.module.css'
+import inventory from './InventoryPages.module.css'
+
+// PDF.js solo se descarga cuando realmente se abre un PDF.
+const PdfViewer = lazy(() =>
+  import('../../features/documents/PdfViewer').then((module) => ({ default: module.PdfViewer })),
+)
+
+function Preview({ documentId, version }: { documentId: string; version: DocumentVersion }) {
+  const url = documentsApi.contentUrl(documentId, version.version_number, 'inline')
+  if (version.mime_type === 'application/pdf') {
+    return (
+      <Suspense fallback={<p className={inventory.loading}>Cargando visor…</p>}>
+        <PdfViewer url={url} title={version.original_filename} />
+      </Suspense>
+    )
+  }
+  if (version.mime_type.startsWith('image/')) {
+    return (
+      <div className={styles.viewer}>
+        <div className={styles.stage} tabIndex={0} aria-label="Vista de la imagen">
+          <img className={styles.image} src={url} alt={version.original_filename} />
+        </div>
+      </div>
+    )
+  }
+  return (
+    <Alert tone="info" title="Sin vista previa para este formato">
+      Los archivos DOCX, XLSX y CSV no se abren en la aplicación por seguridad. Consulte sus
+      metadatos y descargue el original.
+    </Alert>
+  )
+}
+
+export function DocumentViewerPage() {
+  const { assetId = '', documentId = '' } = useParams()
+  const [params] = useSearchParams()
+  const document = useResource((signal) => documentsApi.get(documentId, signal), documentId)
+  const asset = useResource((signal) => assetsApi.get(assetId, signal), assetId)
+  const data = document.data
+  useDocumentTitle(data?.title ?? 'Documento')
+
+  if (document.error && !data && document.error.includes('no existe')) return <NotFoundPage />
+  if (data && data.asset_id !== assetId) return <NotFoundPage />
+
+  const requested = Number.parseInt(params.get('version') ?? '', 10)
+  const version =
+    data?.versions.find((item) => item.version_number === requested) ?? data?.current_version
+  const isCurrent = version?.id === data?.current_version.id
+
+  return (
+    <div className={inventory.page}>
+      <PageHeader
+        eyebrow="Documento"
+        title={data?.title ?? 'Documento'}
+        description={data ? DOCUMENT_CATEGORY_LABELS[data.category] : undefined}
+        breadcrumbs={[
+          { label: 'Inicio', to: '/' },
+          { label: 'Inventario', to: '/inventario' },
+          {
+            label: asset.data?.name ?? 'Motor',
+            to: `/inventario/${assetId}?tab=documentos`,
+          },
+          { label: data?.title ?? 'Documento' },
+        ]}
+      />
+      {document.error ? (
+        <Alert tone="error" title="No fue posible cargar el documento">
+          {document.error}
+        </Alert>
+      ) : null}
+      {!data && document.loading ? <p className={inventory.loading}>Cargando documento…</p> : null}
+      {data && version ? (
+        <>
+          <div className={inventory.chips}>
+            <StatusPill tone="info">Versión {version.version_number}</StatusPill>
+            {isCurrent ? null : <StatusPill tone="neutral">Versión anterior</StatusPill>}
+            {data.status === 'archived' ? <StatusPill tone="neutral">Archivado</StatusPill> : null}
+          </div>
+          <div className={styles.viewerLayout}>
+            <Preview key={version.id} documentId={data.id} version={version} />
+            <div className={inventory.stack}>
+              <Panel title="Metadatos">
+                <dl className={styles.details}>
+                  <div>
+                    <dt>Archivo original</dt>
+                    <dd>{version.original_filename}</dd>
+                  </div>
+                  <div>
+                    <dt>Tipo</dt>
+                    <dd>{version.mime_type}</dd>
+                  </div>
+                  <div>
+                    <dt>Tamaño</dt>
+                    <dd>{formatBytes(version.size_bytes)}</dd>
+                  </div>
+                  <div>
+                    <dt>Fecha del documento</dt>
+                    <dd>{formatDocumentDate(data.document_date) ?? NOT_REGISTERED}</dd>
+                  </div>
+                  <div>
+                    <dt>Cargado</dt>
+                    <dd>
+                      {formatShortDate(version.uploaded_at)} · {version.uploaded_by}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>SHA-256</dt>
+                    <dd className={styles.hash}>{version.sha256}</dd>
+                  </div>
+                  {version.notes ? (
+                    <div>
+                      <dt>Notas</dt>
+                      <dd>{version.notes}</dd>
+                    </div>
+                  ) : null}
+                  {version.mime_type === 'image/jpeg' ? (
+                    <div>
+                      <dt>Análisis radiométrico</dt>
+                      <dd>No evaluado. No se asume temperatura por píxel.</dd>
+                    </div>
+                  ) : null}
+                </dl>
+                <div className={inventory.panelActions}>
+                  <a
+                    className={styles.textAction}
+                    href={documentsApi.contentUrl(data.id, version.version_number)}
+                    download={version.original_filename}
+                  >
+                    Descargar original
+                  </a>
+                </div>
+              </Panel>
+              <Panel title="Versiones">
+                <ol className={styles.versionList}>
+                  {[...data.versions].reverse().map((item) => (
+                    <li key={item.id} className={styles.versionItem}>
+                      <Link
+                        className={styles.versionLink}
+                        to={`?version=${item.version_number}`}
+                        aria-current={item.id === version.id ? 'page' : undefined}
+                      >
+                        Versión {item.version_number}
+                      </Link>
+                      <p className={styles.meta}>
+                        {item.original_filename} · {formatShortDate(item.uploaded_at)}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}

@@ -1,6 +1,6 @@
 # Validación de la Fase 3 — PRUEBA_MOTOR
 
-**Alcance de este informe:** Hito 3A, núcleo de pruebas.
+**Alcance de este informe:** Hito 3A (núcleo de pruebas) y Hito 3B (pruebas eléctricas). El Hito 3B está en la sección 7.
 **Fecha de ejecución:** 2026-11-08.
 **Entorno:** Windows 11 · Python 3.14.3 · Node 26.13.
 
@@ -114,3 +114,76 @@ Migrada de `0003_normalize_keys` a `0004_test_core`, con respaldo previo `data/r
 4. La prohibición de transferir pruebas está en la API, no en un disparador SQL.
 5. `audit_events` sigue con el tipo de fecha de la Fase 2; la API de pruebas la devuelve con zona UTC explícita.
 6. Las E2E de navegador no cambian porque no hay pantallas nuevas.
+
+---
+
+## 7. Hito 3B — Pruebas eléctricas
+
+**Fecha:** 2026-11-08. **Autorización:** «Autorizo todo» del usuario, que cubre el Hito 3B, recuperar la gestión documental del respaldo, corregir D1 a D6 y el commit del Hito 3A (`d2d3f62`).
+
+### 7.1 Resumen
+
+| Suite | Resultado |
+|---|---|
+| Backend (`pytest`) | **137 aprobadas / 0 fallidas**: 66 de 3A, 8 de estabilización y 42 de documentos recuperadas, y 21 nuevas de pruebas eléctricas |
+| Modelos frente a migraciones (`0005`) e ida y vuelta | Sin diferencias; correcto |
+| `ruff check` | Sin hallazgos |
+| Vitest | **30 aprobadas** (4 nuevas) |
+| E2E con API simulada | **31 aprobadas** |
+| E2E contra backend real (`npm run test:e2e:real`) | **11 aprobadas**: 6 de inventario y documentos, 5 de PRUEBA_MOTOR, con axe sin violaciones |
+| ESLint, `tsc -b`, Prettier | Sin hallazgos |
+| `npm audit --omit=dev` | 0 vulnerabilidades |
+| Revisión visual | Página de prueba en claro, oscuro y móvil de 390 px, sin desbordamiento horizontal |
+
+### 7.2 Criterios de la sección 13 cubiertos en 3B
+
+| # | Requisito | Prueba |
+|---|---|---|
+| 5 | Valores por fase | `test_pi_is_calculated_with_formula_and_original_values`; E2E «registra un PI…» |
+| 7 | Adjuntar múltiples documentos | `test_uploads_several_evidences_into_the_asset_library`, `test_links_existing_document_without_duplicating_it` |
+| 11 | Rechazar datos incompatibles | `test_rejects_disallowed_evidence_files` (415), `test_evidence_must_belong_to_the_same_asset`, `test_series_validates_units_points_and_parameter_kind` |
+| 12 | Validar unidades | Series con ejes validados; PD en pC o mV |
+| 13 y 14 | Aprobar y rechazar | E2E con autorrevisión marcada y con revisor distinto |
+| 15 | Corregir conservando historial | `test_calculation_protects_its_inputs`, `test_revision_keeps_evidence_and_series`; E2E «una corrección conserva el valor anterior…» |
+| 19 | Relaciones tras reiniciar | `test_electrical_records_persist_after_restart` (evidencias, series y hash) |
+| 20 | Integridad de evidencias | `test_evidence_integrity_is_verified`: correcto, original alterado (`hash_mismatch`) y ausente (`missing`) |
+
+Los puntos 6, 8, 9 y 10 (vibraciones y termografía) corresponden al Hito 3C.
+
+### 7.3 Otras comprobaciones
+
+- Catálogo: 11 tipos, todos «pendiente», sin rangos ni límites, con carga idempotente.
+- PI con unidades mixtas: 3,1 GΩ / 1500 MΩ = 2,066667, con la fórmula y los valores originales.
+- PI con datos incompletos: no se calcula. PI con otros tiempos: se rechaza.
+- DAR: sin tiempos o con tiempos invertidos se rechaza; 1000/800 = 1,25.
+- Un cálculo vigente bloquea la corrección de sus entradas. Al anularlo, la entrada se corrige y el valor se recalcula.
+- Resistencia corregida separada de la medida, y Tip-Up transcrito.
+- Serie MCSA de 2000 puntos.
+- Una revisión copia las evidencias (misma versión) y las series (identificadores nuevos).
+- Evidencia en una prueba aprobada: 409.
+- Fecha 23:30 −05:00 mostrada como el 10 de enero en hora de Colombia.
+- D1 a D5: `tests/test_stabilization.py` (8 pruebas). D6: suite `tests/real`.
+
+### 7.4 Base local
+
+- Respaldo previo: `data/runtime/gemelo.backup-pre-0005-evidence.db`.
+- Migrada a `0005_documents_evidence`, con el catálogo cargado mediante `python -m app.database.seed --test-catalog`.
+- Resultado: 23 motores, 11 tipos de prueba, 51 parámetros, 0 validados, y 0 ejecuciones y documentos.
+
+### 7.5 Defectos encontrados durante el hito
+
+| # | Defecto | Solución |
+|---|---|---|
+| F5 | La E2E de corrección enviaba una medición antes de que terminara la anterior: el backend respondió 409 por versión, que es el comportamiento correcto | La prueba espera la confirmación de cada medición |
+| F6 | El historial mostraba «Datos 0» en pruebas que solo tienen series | `series_count` en el resumen; la interfaz suma mediciones y series |
+| F7 | Pie, menú, inicio y configuración seguían diciendo «Fase 2 · Hito 2A» o «documentos pendientes» | Textos actualizados |
+| F8 | `tsconfig.json` ya incumplía Prettier en la línea base | Formateado |
+
+### 7.6 Limitaciones
+
+1. Validación técnica pendiente de todo el catálogo eléctrico. No hay procedimientos reales de planta.
+2. Sin usuarios ni roles: la autorrevisión se marca pero no se impide.
+3. La corrección por temperatura y el Tip-Up no se calculan; se registran transcritos.
+4. La gráfica representa una sola serie; las tendencias entre pruebas son de la Fase 4.
+5. DATA_MOTOR extensible (FR-02) sigue sin implementar.
+6. La búsqueda del visor PDF resalta el fragmento completo de texto, no solo el término (heredado del respaldo).

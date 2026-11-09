@@ -5,10 +5,11 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Index, Integer, String
+from sqlalchemy import JSON, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
+from app.database.types import UTCDateTime
 
 
 def utc_now() -> datetime:
@@ -25,6 +26,6 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(60), nullable=False)
     actor: Mapped[str] = mapped_column(String(120), nullable=False, default="demo-local")
     occurred_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+        UTCDateTime, nullable=False, default=utc_now, index=True
     )
     changes: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)

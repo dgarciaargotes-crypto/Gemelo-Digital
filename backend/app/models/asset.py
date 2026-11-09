@@ -8,7 +8,6 @@ from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -21,6 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.database.types import UTCDateTime
 from app.models.enums import (
     ALIAS_STATUS_VALUES,
     ASSET_STATUS_VALUES,
@@ -119,16 +119,16 @@ class Asset(Base):
     verification_status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending"
     )
-    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retired_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     retirement_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     search_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
     row_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        UTCDateTime, nullable=False, default=utc_now
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+        UTCDateTime, nullable=False, default=utc_now, onupdate=utc_now
     )
 
     unit = relationship("Unit", lazy="joined")
@@ -162,9 +162,9 @@ class AssetAlias(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
     verified_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        UTCDateTime, nullable=False, default=utc_now
     )
 
     asset = relationship("Asset", back_populates="aliases")
@@ -190,12 +190,12 @@ class AssetReplacement(Base):
         ForeignKey("assets.id", ondelete="RESTRICT"), nullable=False
     )
     replaced_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        UTCDateTime, nullable=False, default=utc_now
     )
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by: Mapped[str] = mapped_column(String(120), nullable=False, default="demo-local")
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        UTCDateTime, nullable=False, default=utc_now
     )
 
     predecessor = relationship("Asset", foreign_keys=[predecessor_asset_id], lazy="joined")

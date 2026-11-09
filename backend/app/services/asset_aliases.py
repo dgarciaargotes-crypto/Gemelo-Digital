@@ -115,6 +115,8 @@ def update_alias(
     if payload.source is not None:
         alias.source = payload.source
     alias.status = payload.status
+    # El texto de búsqueda se recalcula con una consulta y la sesión no autoenvía.
+    session.flush()
     assets_service.refresh_search_text(session, asset)
     audit.record(
         session,

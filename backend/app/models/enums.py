@@ -46,6 +46,32 @@ VERIFICATION_STATUS_VALUES = tuple(status.value for status in VerificationStatus
 ALIAS_STATUS_VALUES = tuple(status.value for status in AliasStatus)
 
 
+class DocumentCategory(StrEnum):
+    NAMEPLATE = "nameplate"
+    DATASHEET = "datasheet"
+    MANUAL = "manual"
+    DIMENSIONAL_DRAWING = "dimensional_drawing"
+    ELECTRICAL_DRAWING = "electrical_drawing"
+    SCHEMATIC = "schematic"
+    PHOTO = "photo"
+    TECHNICAL_REPORT = "technical_report"
+    # Categorías de evidencia de pruebas (Fase 3, Hito 3B).
+    TEST_REPORT = "test_report"
+    TEST_DATA = "test_data"
+    THERMOGRAM = "thermogram"
+    CHART = "chart"
+    OTHER = "other"
+
+
+class DocumentStatus(StrEnum):
+    ACTIVE = "active"
+    ARCHIVED = "archived"
+
+
+DOCUMENT_CATEGORY_VALUES = tuple(item.value for item in DocumentCategory)
+DOCUMENT_STATUS_VALUES = tuple(item.value for item in DocumentStatus)
+
+
 # --- PRUEBA_MOTOR (Fase 3) ---------------------------------------------------
 
 
@@ -115,6 +141,15 @@ class MeasurementDirection(StrEnum):
     AXIAL = "axial"
 
 
+class EvidenceRole(StrEnum):
+    REPORT = "report"
+    DATA = "data"
+    PHOTO = "photo"
+    THERMOGRAM = "thermogram"
+    CHART = "chart"
+    OTHER = "other"
+
+
 TEST_CATEGORY_VALUES = tuple(item.value for item in TestCategory)
 TEST_MODALITY_VALUES = tuple(item.value for item in TestModality)
 CATALOG_STATUS_VALUES = tuple(item.value for item in CatalogStatus)
@@ -125,3 +160,4 @@ EXECUTION_STATUS_VALUES = tuple(item.value for item in ExecutionStatus)
 MEASUREMENT_ORIGIN_VALUES = tuple(item.value for item in MeasurementOrigin)
 MEASUREMENT_STATUS_VALUES = tuple(item.value for item in MeasurementStatus)
 MEASUREMENT_DIRECTION_VALUES = tuple(item.value for item in MeasurementDirection)
+EVIDENCE_ROLE_VALUES = tuple(item.value for item in EvidenceRole)

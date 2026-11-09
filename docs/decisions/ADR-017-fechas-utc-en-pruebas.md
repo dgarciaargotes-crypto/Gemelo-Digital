@@ -13,7 +13,7 @@ SQLite descarta la zona horaria. Las tablas de la Fase 2 devuelven fechas sin zo
 1. Las columnas de fecha y hora de las tablas nuevas usan `UTCDateTime` (`backend/app/database/types.py`): rechaza fechas sin zona, guarda en UTC y devuelve siempre con zona.
 2. La API exige zona horaria en `executed_at` y `measured_at`; «2026-11-01T09:15:00-05:00» se guarda como 14:15 UTC.
 3. Los eventos de `audit_events` de una prueba se devuelven con zona UTC explícita.
-4. Esta decisión no modifica las tablas de la Fase 2. Corregir D3 en ellas queda pendiente de una decisión del usuario.
+4. Actualización del 2026-11-08 (Hito 3B): el usuario autorizó corregir D3 también en las tablas de la Fase 2. `assets`, `asset_aliases`, `asset_replacements`, `audit_events` e `import_batches` usan ahora `UTCDateTime`. El tipo no cambia el esquema, así que no hay migración, y los valores existentes, guardados en UTC, se leen como UTC.
 
 ## Consecuencias
 

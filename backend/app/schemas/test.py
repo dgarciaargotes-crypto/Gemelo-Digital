@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -13,6 +13,7 @@ from app.core.text import clean_text
 from app.models.enums import (
     CatalogStatus,
     CatalogValidation,
+    EvidenceRole,
     ExecutionStatus,
     MeasurementDirection,
     MeasurementOrigin,
@@ -86,6 +87,10 @@ class ParameterCreate(ParameterBase):
     data_type: ParameterDataType
     quantity: str | None = Field(default=None, max_length=40)
     value_kind: ValueKind = ValueKind.MEASURED
+    # Parámetro de serie: eje x de la tabla de puntos (el eje y es `quantity`).
+    series_x_quantity: str | None = Field(default=None, max_length=40)
+    series_x_label: str | None = Field(default=None, max_length=120)
+    series_x_default_unit: str | None = Field(default=None, max_length=20)
 
     @field_validator("code")
     @classmethod
@@ -143,6 +148,9 @@ class ParameterRead(BaseModel):
     technical_reference: str | None
     display_order: int
     status: str
+    series_x_quantity: str | None
+    series_x_label: str | None
+    series_x_default_unit: str | None
 
 
 class TestTypeCreate(StrictModel):
@@ -360,6 +368,7 @@ class MeasurementCreate(StrictModel):
     origin: MeasurementOrigin = MeasurementOrigin.MANUAL_ENTRY
     source_reference: str | None = Field(default=None, max_length=255)
     source_locator: str | None = Field(default=None, max_length=255)
+    source_document_id: str | None = Field(default=None, max_length=36)
     notes: str | None = Field(default=None, max_length=4000)
 
     @field_validator("parameter_code")
@@ -392,7 +401,11 @@ class MeasurementCreate(StrictModel):
             raise ValueError(
                 "Por este medio solo se registran datos digitados o transcritos de un informe."
             )
-        if self.origin == MeasurementOrigin.TRANSCRIBED_REPORT and not self.source_reference:
+        if (
+            self.origin == MeasurementOrigin.TRANSCRIBED_REPORT
+            and not self.source_reference
+            and not self.source_document_id
+        ):
             raise ValueError("Un dato transcrito debe indicar el informe de origen.")
         return self
 
@@ -416,6 +429,7 @@ class MeasurementCorrection(StrictModel):
     measured_at: datetime | None = None
     source_reference: str | None = Field(default=None, max_length=255)
     source_locator: str | None = Field(default=None, max_length=255)
+    source_document_id: str | None = Field(default=None, max_length=36)
     notes: str | None = Field(default=None, max_length=4000)
 
     @field_validator(
@@ -460,6 +474,14 @@ class MeasurementInputRead(BaseModel):
     input_measurement_id: str
 
 
+class SourceDocumentRead(BaseModel):
+    document_id: str
+    version_id: str
+    version_number: int
+    title: str
+    original_filename: str
+
+
 class MeasurementRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -485,6 +507,7 @@ class MeasurementRead(BaseModel):
     origin: str
     source_reference: str | None
     source_locator: str | None
+    source_document: SourceDocumentRead | None
     formula: str | None
     inputs: list[MeasurementInputRead]
     notes: str | None
@@ -495,6 +518,156 @@ class MeasurementRead(BaseModel):
     created_by: str
     created_at: datetime
     updated_at: datetime
+
+
+class EvidenceLink(StrictModel):
+    version: int = Field(ge=1, description="Versión vigente de la ejecución")
+    document_id: str = Field(min_length=1, max_length=36)
+    version_number: int | None = Field(default=None, ge=1)
+    role: EvidenceRole
+    description: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("description")
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _clean_optional(value)
+
+
+class EvidenceRead(BaseModel):
+    id: str
+    document_id: str
+    document_title: str
+    document_category: str
+    document_status: str
+    version_id: str
+    version_number: int
+    original_filename: str
+    mime_type: str
+    size_bytes: int
+    sha256: str
+    role: str
+    description: str | None
+    status: str
+    void_reason: str | None
+    created_by: str
+    created_at: datetime
+
+
+class EvidenceCheck(BaseModel):
+    evidence_id: str
+    document_id: str
+    version_number: int
+    ok: bool
+    code: str
+    message: str
+
+
+class EvidenceVerification(BaseModel):
+    all_ok: bool
+    checked: int
+    items: list[EvidenceCheck]
+
+
+class SeriesPointIn(StrictModel):
+    x: Decimal | int | float | str
+    y: Decimal | int | float | str
+    elapsed_seconds: Decimal | None = Field(default=None, ge=0, le=10_000_000)
+
+
+class SeriesCreate(StrictModel):
+    version: int = Field(ge=1, description="Versión vigente de la ejecución")
+    parameter_code: str = Field(min_length=1, max_length=60)
+    label: str | None = Field(default=None, max_length=160)
+    phase: str | None = Field(default=None, max_length=60)
+    measurement_point: str | None = Field(default=None, max_length=120)
+    direction: MeasurementDirection | None = None
+    x_unit: str = Field(min_length=1, max_length=30)
+    y_unit: str = Field(min_length=1, max_length=30)
+    origin: MeasurementOrigin = MeasurementOrigin.MANUAL_ENTRY
+    source_reference: str | None = Field(default=None, max_length=255)
+    source_locator: str | None = Field(default=None, max_length=255)
+    source_document_id: str | None = Field(default=None, max_length=36)
+    notes: str | None = Field(default=None, max_length=4000)
+    points: list[SeriesPointIn] = Field(min_length=1, max_length=20_000)
+
+    @field_validator("parameter_code")
+    @classmethod
+    def _code(cls, value: str) -> str:
+        return _code(value)
+
+    @field_validator(
+        "label", "phase", "measurement_point", "source_reference", "source_locator", "notes"
+    )
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _clean_optional(value)
+
+    @model_validator(mode="after")
+    def _origin_allowed(self) -> SeriesCreate:
+        allowed = {MeasurementOrigin.MANUAL_ENTRY, MeasurementOrigin.TRANSCRIBED_REPORT}
+        if self.origin not in allowed:
+            raise ValueError(
+                "Por este medio solo se registran datos digitados o transcritos de un informe."
+            )
+        if (
+            self.origin == MeasurementOrigin.TRANSCRIBED_REPORT
+            and not self.source_reference
+            and not self.source_document_id
+        ):
+            raise ValueError("Una serie transcrita debe indicar el informe de origen.")
+        return self
+
+
+class SeriesPointRead(BaseModel):
+    position: int
+    x: Decimal
+    y: Decimal
+    x_raw: str
+    y_raw: str
+    elapsed_seconds: Decimal | None
+
+
+class SeriesRead(BaseModel):
+    id: str
+    execution_id: str
+    parameter_code: str
+    parameter_name: str
+    x_label: str | None
+    x_quantity: str
+    y_quantity: str
+    label: str | None
+    phase: str | None
+    measurement_point: str | None
+    direction: str | None
+    x_unit: str
+    y_unit: str
+    point_count: int
+    origin: str
+    source_reference: str | None
+    source_locator: str | None
+    source_document: SourceDocumentRead | None
+    notes: str | None
+    status: str
+    void_reason: str | None
+    created_by: str
+    created_at: datetime
+
+
+class SeriesDetail(SeriesRead):
+    points: list[SeriesPointRead]
+
+
+class CalculationRequest(StrictModel):
+    version: int = Field(ge=1, description="Versión vigente de la ejecución")
+    calculation: Literal["PI", "DAR"]
+    phase: str | None = Field(default=None, max_length=60)
+    numerator_seconds: Decimal | None = Field(default=None, gt=0, le=100_000)
+    denominator_seconds: Decimal | None = Field(default=None, gt=0, le=100_000)
+
+    @field_validator("phase")
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _clean_optional(value)
 
 
 class TestTypeBrief(BaseModel):
@@ -535,6 +708,7 @@ class ExecutionSummary(BaseModel):
     reviewer_name: str | None
     self_review: bool
     measurement_count: int
+    series_count: int
     is_official: bool
     created_at: datetime
     updated_at: datetime
@@ -567,6 +741,8 @@ class ExecutionDetail(ExecutionSummary):
     row_version: int
     missing_required: list[str]
     measurements: list[MeasurementRead]
+    evidence: list[EvidenceRead]
+    series: list[SeriesRead]
     revisions: list[RevisionLink]
 
 

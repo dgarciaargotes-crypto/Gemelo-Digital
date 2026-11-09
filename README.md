@@ -40,6 +40,31 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 13. `docs/validation/VALIDATION_PLAN.md`: plan de pruebas.
 14. `docs/decisions/`: decisiones arquitectónicas (ADR).
 
+## Ejecución y pruebas locales
+
+Backend (carpeta `backend`):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.database.seed --all     # unidades, motores U1 y catálogo de pruebas
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Frontend (carpeta `frontend`):
+
+```powershell
+npm ci
+npm run dev              # http://localhost:5173 (copia antes los recursos de PDF.js)
+npm test                 # Vitest
+npm run test:e2e         # Playwright con API simulada
+npm run test:e2e:real    # Playwright contra el backend real, con base y almacenamiento temporales
+```
+
+`python -m app.database.seed --test-catalog` carga solo el catálogo eléctrico de PRUEBA_MOTOR. La carga es idempotente y deja el catálogo con validación técnica pendiente.
+
 ## Enfoque de desarrollo SDD
 
 1. Leer `AGENTS.md`, `spec.md` y los documentos pertinentes antes de codificar.

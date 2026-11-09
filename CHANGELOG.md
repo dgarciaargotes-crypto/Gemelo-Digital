@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v0.8 — 2026-11-08 — Fase 3, Hito 3B: pruebas eléctricas
+- **Recuperado del respaldo**, con autorización del usuario:
+  - correcciones D1 a D5: un motor retirado ya no se reactiva, un tag no repite alias ajenos, las horas salen en UTC con zona, los alias rechazados salen de la búsqueda y `%` y `_` dejan de funcionar como comodines;
+  - gestión documental con PDF.js y límite de 200 MB;
+  - suite E2E contra el backend real (D6).
+
+  No se recuperó DATA_MOTOR.
+- **Catálogo eléctrico inicial:** 8 tipos OFFLINE y 3 ONLINE con 51 parámetros, sin límites y con validación técnica pendiente (`docs/modules/ELECTRICAL_TESTS.md`).
+- **Cálculo de PI y DAR** con fórmula, valores originales y entradas protegidas. El DAR exige los tiempos del procedimiento.
+- **Series de puntos** (step voltage, tip-up, espectro MCSA) con gráfica SVG.
+- **Evidencias:** carga o cita de originales del mismo motor por versión exacta, verificación de SHA-256 y fuente documental por medición (ADR-018).
+- **Interfaz:**
+  - pestaña PRUEBA_MOTOR en la ficha del motor;
+  - página de la prueba con mediciones, cálculo, series, evidencias, revisión y trazabilidad;
+  - catálogo en Configuración.
+
+  Los estados se distinguen sin usar el rojo crítico, y la autorrevisión se muestra como etiqueta.
+- **Migración** `0005_documents_evidence`; base local migrada con respaldo `gemelo.backup-pre-0005-evidence.db` y catálogo cargado.
+- **Pruebas:** backend 137/137, Vitest 30/30, E2E simuladas 31/31, E2E reales 11/11 y 0 vulnerabilidades de producción.
+
 ## v0.7 — 2026-11-08 — Fase 3, Hito 3A: núcleo de PRUEBA_MOTOR
 - **Fase 3 anterior deshecha por decisión del usuario (opción B).** La estabilización, DATA_MOTOR y los documentos con PDF.js quedaron respaldados en la rama `respaldo/fase3-expediente` (commit `341a169`). El código volvió a la línea base `24f842c` y la base local a su respaldo previo a `0004`, sin perder datos. Vuelven a estar presentes los defectos D1 a D6 de la auditoría (ver `docs/validation/PHASE_3_VALIDATION.md` §0).
 - **Catálogo configurable** de tipos de prueba y parámetros: categoría, modalidad ONLINE/OFFLINE/no aplica, validación técnica, versión de configuración, magnitud, unidad, obligatoriedad y contexto (fase, punto, dirección, tiempo). Una técnica nueva no requiere migraciones (ADR-014).

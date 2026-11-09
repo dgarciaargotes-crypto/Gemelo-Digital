@@ -8,6 +8,7 @@ import tseslint from 'typescript-eslint'
 export default [
   {
     ignores: [
+      'public/pdfjs',
       'dist',
       'coverage',
       'node_modules',

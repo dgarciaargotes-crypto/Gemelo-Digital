@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -69,6 +69,15 @@ def get_asset_or_404(session: Session, asset_id: str) -> Asset:
     return asset
 
 
+def ensure_not_retired(asset: Asset) -> None:
+    if asset.retired_at is not None or asset.status == AssetStatus.RETIRED.value:
+        raise ApiError(
+            409,
+            "asset_retired",
+            "El motor está retirado: su registro se conserva y no admite cambios.",
+        )
+
+
 def get_unit(session: Session, code: str) -> Unit:
     unit = session.scalar(select(Unit).where(Unit.code == code.upper()))
     if unit is None:
@@ -79,7 +88,9 @@ def get_unit(session: Session, code: str) -> Unit:
 def _alias_values(session: Session, asset_id: str) -> list[str]:
     return list(
         session.scalars(
-            select(AssetAlias.value).where(AssetAlias.asset_id == asset_id)
+            select(AssetAlias.value).where(
+                AssetAlias.asset_id == asset_id, AssetAlias.status != "rejected"
+            )
         ).all()
     )
 
@@ -125,6 +136,14 @@ def _check_plant_tag_conflict(
             409,
             "duplicate_plant_tag",
             "Ya existe un motor no retirado con ese tag oficial de planta.",
+        )
+    conflict = alias_conflict(session, plant_tag_key, exclude_asset_id=exclude_asset_id)
+    if conflict is not None:
+        raise ApiError(
+            409,
+            "plant_tag_ambiguous",
+            "El tag coincide con un alias o una clave de importación de otro motor no retirado.",
+            [{"asset_id": conflict.id, "asset_name": conflict.name}],
         )
 
 
@@ -267,6 +286,7 @@ def update_asset(
             "version_conflict",
             "El motor fue modificado por otra operación. Recargue la ficha e intente de nuevo.",
         )
+    ensure_not_retired(asset)
 
     before = {field: _as_audit_value(getattr(asset, field)) for field in AUDIT_FIELDS}
     data = payload.model_fields_set
@@ -479,7 +499,7 @@ def list_assets(
 
     conditions = []
     if q and q.strip():
-        conditions.append(Asset.search_text.contains(normalize_search(q)))
+        conditions.append(Asset.search_text.contains(normalize_search(q), autoescape=True))
     if unit:
         conditions.append(func.upper(Unit.code) == unit.upper())
     if status:
@@ -498,11 +518,13 @@ def list_assets(
             )
         conditions.append(Asset.verification_status == verification_status)
     if manufacturer:
-        conditions.append(Asset.manufacturer.ilike(f"%{manufacturer.strip()}%"))
+        conditions.append(Asset.manufacturer.icontains(manufacturer.strip(), autoescape=True))
     if location:
-        conditions.append(Asset.location.ilike(f"%{location.strip()}%"))
+        conditions.append(Asset.location.icontains(location.strip(), autoescape=True))
     if equipment_family:
-        conditions.append(Asset.equipment_family.ilike(f"%{equipment_family.strip()}%"))
+        conditions.append(
+            Asset.equipment_family.icontains(equipment_family.strip(), autoescape=True)
+        )
     if has_plant_tag is True:
         conditions.append(Asset.plant_tag_key.is_not(None))
     elif has_plant_tag is False:
@@ -591,7 +613,10 @@ def alias_conflict(
             or_(
                 Asset.plant_tag_key == normalized_value,
                 Asset.import_key == normalized_value,
-                AssetAlias.normalized_value == normalized_value,
+                and_(
+                    AssetAlias.normalized_value == normalized_value,
+                    AssetAlias.status != "rejected",
+                ),
             ),
         )
     )

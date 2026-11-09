@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -9,6 +9,7 @@ import { LinkButton } from '../../components/ui/LinkButton'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
 import { StatusPill } from '../../components/ui/StatusPill'
+import { Tabs } from '../../components/ui/Tabs'
 import { ApiRequestError, assetsApi } from '../../features/assets/api'
 import {
   ALIAS_STATUS_LABELS,
@@ -26,10 +27,18 @@ import {
 } from '../../features/assets/labels'
 import type { AssetAlias, AssetDetail, AuditEvent } from '../../features/assets/types'
 import { useResource } from '../../features/assets/useResource'
+import { DocumentLibrary } from '../../features/documents/DocumentLibrary'
+import { TestHistory } from '../../features/tests/TestHistory'
 import { getErrorMessage } from '../../services/api'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './InventoryPages.module.css'
+
+const TABS = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'pruebas', label: 'PRUEBA_MOTOR' },
+  { id: 'documentos', label: 'Documentos' },
+]
 
 function Value({
   value,
@@ -68,6 +77,9 @@ function auditDetail(event: AuditEvent): string | null {
   }
   if (event.action === 'asset_retired' && typeof changes.reason === 'string') {
     return `Motivo: ${changes.reason}`
+  }
+  if (event.action.startsWith('document_') && typeof changes.title === 'string') {
+    return `${changes.title}${typeof changes.version === 'number' ? ` · versión ${changes.version}` : ''}`
   }
   if (event.action.startsWith('alias') && typeof changes.value === 'string') {
     return `Alias: ${changes.value}`
@@ -292,6 +304,7 @@ export function AssetDetailPage() {
   const { assetId = '' } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [version, setVersion] = useState(0)
   const [retireOpen, setRetireOpen] = useState(false)
   const [flash, setFlash] = useState<string | null>(
@@ -303,6 +316,12 @@ export function AssetDetailPage() {
 
   const refresh = () => setVersion((value) => value + 1)
   const data = asset.data
+  const requestedTab = params.get('tab')
+  const tab = TABS.some((item) => item.id === requestedTab) ? (requestedTab as string) : 'resumen'
+
+  function selectTab(id: string) {
+    setParams(id === 'resumen' ? {} : { tab: id }, { replace: true })
+  }
 
   if (asset.error && !data && asset.error.includes('no existe')) return <NotFoundPage />
 
@@ -385,176 +404,184 @@ export function AssetDetailPage() {
             </Alert>
           ) : null}
 
-          <div className={styles.columns}>
-            <div className={styles.stack}>
-              <Panel title="Identificación">
-                <dl className={styles.details}>
-                  <div className={styles.wide}>
-                    <dt>ID interno (permanente)</dt>
-                    <dd className={styles.mono}>{data.id}</dd>
-                  </div>
-                  <div>
-                    <dt>Tag oficial de planta</dt>
-                    <dd>
-                      <Value value={data.plant_tag} mono />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Clave temporal de importación</dt>
-                    <dd>
-                      <Value value={data.import_key} mono />
-                      {data.import_key ? (
-                        <span className={styles.itemMeta}> No es un tag oficial.</span>
-                      ) : null}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Unidad</dt>
-                    <dd>{data.unit.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Familia de equipo</dt>
-                    <dd>
-                      <Value value={data.equipment_family} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Ubicación</dt>
-                    <dd>
-                      <Value value={data.location} />
-                    </dd>
-                  </div>
-                  <div className={styles.wide}>
-                    <dt>Descripción</dt>
-                    <dd>
-                      <Value value={data.description} />
-                    </dd>
-                  </div>
-                  <div className={styles.wide}>
-                    <dt>Observaciones</dt>
-                    <dd>
-                      <Value value={data.notes} />
-                    </dd>
-                  </div>
-                </dl>
-              </Panel>
+          <Tabs label="Secciones de la ficha" tabs={TABS} active={tab} onChange={selectTab}>
+            {tab === 'pruebas' ? <TestHistory asset={data} /> : null}
+            {tab === 'documentos' ? <DocumentLibrary asset={data} onChanged={refresh} /> : null}
+            {tab === 'resumen' ? (
+              <div className={styles.columns}>
+                <div className={styles.stack}>
+                  <Panel title="Identificación">
+                    <dl className={styles.details}>
+                      <div className={styles.wide}>
+                        <dt>ID interno (permanente)</dt>
+                        <dd className={styles.mono}>{data.id}</dd>
+                      </div>
+                      <div>
+                        <dt>Tag oficial de planta</dt>
+                        <dd>
+                          <Value value={data.plant_tag} mono />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Clave temporal de importación</dt>
+                        <dd>
+                          <Value value={data.import_key} mono />
+                          {data.import_key ? (
+                            <span className={styles.itemMeta}> No es un tag oficial.</span>
+                          ) : null}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Unidad</dt>
+                        <dd>{data.unit.name}</dd>
+                      </div>
+                      <div>
+                        <dt>Familia de equipo</dt>
+                        <dd>
+                          <Value value={data.equipment_family} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Ubicación</dt>
+                        <dd>
+                          <Value value={data.location} />
+                        </dd>
+                      </div>
+                      <div className={styles.wide}>
+                        <dt>Descripción</dt>
+                        <dd>
+                          <Value value={data.description} />
+                        </dd>
+                      </div>
+                      <div className={styles.wide}>
+                        <dt>Observaciones</dt>
+                        <dd>
+                          <Value value={data.notes} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </Panel>
 
-              <Panel title="Fabricante">
-                <dl className={styles.details}>
-                  <div>
-                    <dt>Fabricante</dt>
-                    <dd>
-                      <Value value={data.manufacturer} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Modelo</dt>
-                    <dd>
-                      <Value value={data.model} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Número de serie</dt>
-                    <dd>
-                      <Value value={data.serial_number} mono />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Año de fabricación</dt>
-                    <dd>
-                      <Value value={data.manufacturing_year?.toString() ?? null} />
-                    </dd>
-                  </div>
-                </dl>
-              </Panel>
+                  <Panel title="Fabricante">
+                    <dl className={styles.details}>
+                      <div>
+                        <dt>Fabricante</dt>
+                        <dd>
+                          <Value value={data.manufacturer} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Modelo</dt>
+                        <dd>
+                          <Value value={data.model} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Número de serie</dt>
+                        <dd>
+                          <Value value={data.serial_number} mono />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Año de fabricación</dt>
+                        <dd>
+                          <Value value={data.manufacturing_year?.toString() ?? null} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </Panel>
 
-              <Panel
-                title="Información técnica inicial"
-                description="Datos base opcionales. La ficha técnica completa (DATA_MOTOR) corresponde al Hito 2B."
-              >
-                <dl className={styles.details}>
-                  {TECHNICAL_FIELDS.map((field) => (
-                    <div key={field.key}>
-                      <dt>{field.label}</dt>
-                      <dd>
-                        <Value
-                          value={data[field.key]}
-                          unit={field.key === 'power_factor' ? undefined : field.unit}
-                        />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Panel>
+                  <Panel
+                    title="Información técnica inicial"
+                    description="Datos base del inventario. Los demás datos de placa, con su fuente, están en la pestaña Ficha técnica."
+                  >
+                    <dl className={styles.details}>
+                      {TECHNICAL_FIELDS.map((field) => (
+                        <div key={field.key}>
+                          <dt>{field.label}</dt>
+                          <dd>
+                            <Value
+                              value={data[field.key]}
+                              unit={field.key === 'power_factor' ? undefined : field.unit}
+                            />
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </Panel>
 
-              <AliasPanel asset={data} onChanged={refresh} />
-            </div>
+                  <AliasPanel asset={data} onChanged={refresh} />
+                </div>
 
-            <div className={styles.stack}>
-              <Panel title="Ciclo de vida">
-                <dl className={styles.details}>
-                  <div className={styles.wide}>
-                    <dt>Registrado</dt>
-                    <dd>{formatShortDate(data.created_at)}</dd>
-                  </div>
-                  <div className={styles.wide}>
-                    <dt>Última actualización</dt>
-                    <dd>{formatShortDate(data.updated_at)}</dd>
-                  </div>
-                  <div className={styles.wide}>
-                    <dt>Reemplaza a</dt>
-                    <dd>
-                      {data.predecessor ? (
-                        <Link to={`/inventario/${data.predecessor.id}`}>
-                          {data.predecessor.name}
-                        </Link>
-                      ) : (
-                        <span className={styles.missing}>Sin predecesor</span>
-                      )}
-                    </dd>
-                  </div>
-                  <div className={styles.wide}>
-                    <dt>Reemplazado por</dt>
-                    <dd>
-                      {data.successor ? (
-                        <Link to={`/inventario/${data.successor.id}`}>{data.successor.name}</Link>
-                      ) : (
-                        <span className={styles.missing}>Sin sucesor</span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </Panel>
+                <div className={styles.stack}>
+                  <Panel title="Ciclo de vida">
+                    <dl className={styles.details}>
+                      <div className={styles.wide}>
+                        <dt>Registrado</dt>
+                        <dd>{formatShortDate(data.created_at)}</dd>
+                      </div>
+                      <div className={styles.wide}>
+                        <dt>Última actualización</dt>
+                        <dd>{formatShortDate(data.updated_at)}</dd>
+                      </div>
+                      <div className={styles.wide}>
+                        <dt>Reemplaza a</dt>
+                        <dd>
+                          {data.predecessor ? (
+                            <Link to={`/inventario/${data.predecessor.id}`}>
+                              {data.predecessor.name}
+                            </Link>
+                          ) : (
+                            <span className={styles.missing}>Sin predecesor</span>
+                          )}
+                        </dd>
+                      </div>
+                      <div className={styles.wide}>
+                        <dt>Reemplazado por</dt>
+                        <dd>
+                          {data.successor ? (
+                            <Link to={`/inventario/${data.successor.id}`}>
+                              {data.successor.name}
+                            </Link>
+                          ) : (
+                            <span className={styles.missing}>Sin sucesor</span>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                  </Panel>
 
-              <Panel
-                title="Historial del activo"
-                description="Operaciones registradas para este motor únicamente."
-              >
-                {audit.error ? (
-                  <Alert tone="error" title="Historial no disponible">
-                    {audit.error}
-                  </Alert>
-                ) : null}
-                {audit.data ? (
-                  <ol className={styles.timeline}>
-                    {audit.data.items.map((event) => (
-                      <li key={event.id}>
-                        <p className={styles.itemTitle}>
-                          {AUDIT_ACTION_LABELS[event.action] ?? event.action}
-                        </p>
-                        <p className={styles.itemMeta}>
-                          {formatShortDate(event.occurred_at)} · {event.actor}
-                        </p>
-                        {auditDetail(event) ? (
-                          <p className={styles.note}>{auditDetail(event)}</p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ol>
-                ) : null}
-              </Panel>
-            </div>
-          </div>
+                  <Panel
+                    title="Historial del activo"
+                    description="Operaciones registradas para este motor únicamente."
+                  >
+                    {audit.error ? (
+                      <Alert tone="error" title="Historial no disponible">
+                        {audit.error}
+                      </Alert>
+                    ) : null}
+                    {audit.data ? (
+                      <ol className={styles.timeline}>
+                        {audit.data.items.map((event) => (
+                          <li key={event.id}>
+                            <p className={styles.itemTitle}>
+                              {AUDIT_ACTION_LABELS[event.action] ?? event.action}
+                            </p>
+                            <p className={styles.itemMeta}>
+                              {formatShortDate(event.occurred_at)} · {event.actor}
+                            </p>
+                            {auditDetail(event) ? (
+                              <p className={styles.note}>{auditDetail(event)}</p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                  </Panel>
+                </div>
+              </div>
+            ) : null}
+          </Tabs>
 
           <RetireDialog
             asset={data}

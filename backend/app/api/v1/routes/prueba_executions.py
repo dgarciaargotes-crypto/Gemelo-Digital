@@ -6,17 +6,30 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.security import Actor, get_actor
 from app.database.session import get_db
-from app.models.enums import ExecutionStatus, MeasurementStatus, TestCategory, TestModality
-from app.models.test import TestExecution, TestMeasurement
+from app.models.document import DocumentVersion
+from app.models.enums import (
+    DocumentCategory,
+    EvidenceRole,
+    ExecutionStatus,
+    MeasurementStatus,
+    TestCategory,
+    TestModality,
+)
+from app.models.test import TestEvidence, TestExecution, TestMeasurement, TestSeries
 from app.schemas.test import (
     ApproveRequest,
     AssetBrief,
     AuditEventRead,
+    CalculationRequest,
+    EvidenceCheck,
+    EvidenceLink,
+    EvidenceRead,
+    EvidenceVerification,
     ExecutionCreate,
     ExecutionDetail,
     ExecutionHistory,
@@ -33,9 +46,15 @@ from app.schemas.test import (
     RejectRequest,
     RevisionCreate,
     RevisionLink,
+    SeriesCreate,
+    SeriesDetail,
+    SeriesPointRead,
+    SeriesRead,
+    SourceDocumentRead,
     TestTypeBrief,
     VersionOnly,
 )
+from app.services import test_evidence as evidence_service
 from app.services import test_executions as service
 
 router = APIRouter(tags=["PRUEBA_MOTOR · Ejecuciones"])
@@ -60,6 +79,70 @@ def _value(measurement: TestMeasurement) -> Any:
     if measurement.value_date is not None:
         return measurement.value_date.isoformat()
     return measurement.value_text
+
+
+def _source(version: DocumentVersion | None) -> SourceDocumentRead | None:
+    if version is None:
+        return None
+    return SourceDocumentRead(
+        document_id=version.document_id,
+        version_id=version.id,
+        version_number=version.version_number,
+        title=version.document.title,
+        original_filename=version.original_filename,
+    )
+
+
+def _evidence(item: TestEvidence) -> EvidenceRead:
+    version = item.document_version
+    return EvidenceRead(
+        id=item.id,
+        document_id=item.document_id,
+        document_title=item.document.title,
+        document_category=item.document.category,
+        document_status=item.document.status,
+        version_id=version.id,
+        version_number=version.version_number,
+        original_filename=version.original_filename,
+        mime_type=version.mime_type,
+        size_bytes=version.size_bytes,
+        sha256=version.sha256,
+        role=item.role,
+        description=item.description,
+        status=item.status,
+        void_reason=item.void_reason,
+        created_by=item.created_by,
+        created_at=item.created_at,
+    )
+
+
+def _series_fields(series: TestSeries) -> dict[str, Any]:
+    parameter = series.parameter
+    return {
+        "id": series.id,
+        "execution_id": series.execution_id,
+        "parameter_code": parameter.code,
+        "parameter_name": parameter.name,
+        "x_label": parameter.series_x_label,
+        "x_quantity": parameter.series_x_quantity,
+        "y_quantity": parameter.quantity,
+        "label": series.label,
+        "phase": series.phase,
+        "measurement_point": series.measurement_point,
+        "direction": series.direction,
+        "x_unit": series.x_unit,
+        "y_unit": series.y_unit,
+        "point_count": series.point_count,
+        "origin": series.origin,
+        "source_reference": series.source_reference,
+        "source_locator": series.source_locator,
+        "source_document": _source(series.source_document_version),
+        "notes": series.notes,
+        "status": series.status,
+        "void_reason": series.void_reason,
+        "created_by": series.created_by,
+        "created_at": series.created_at,
+    }
 
 
 def _measurement(measurement: TestMeasurement) -> MeasurementRead:
@@ -87,6 +170,7 @@ def _measurement(measurement: TestMeasurement) -> MeasurementRead:
         origin=measurement.origin,
         source_reference=measurement.source_reference,
         source_locator=measurement.source_locator,
+        source_document=_source(measurement.source_document_version),
         formula=measurement.formula,
         inputs=[MeasurementInputRead.model_validate(link) for link in measurement.inputs],
         notes=measurement.notes,
@@ -115,6 +199,9 @@ def _summary_fields(execution: TestExecution) -> dict[str, Any]:
         "reviewer_name": execution.reviewer_name,
         "self_review": execution.self_review,
         "measurement_count": len(active),
+        "series_count": sum(
+            1 for s in execution.series if s.status == MeasurementStatus.ACTIVE.value
+        ),
         # Solo una prueba aprobada y no sustituida alimentará tendencias oficiales.
         "is_official": execution.status == ExecutionStatus.APPROVED.value,
         "created_at": execution.created_at,
@@ -154,6 +241,8 @@ def _detail(db: Session, execution: TestExecution) -> ExecutionDetail:
         row_version=execution.row_version,
         missing_required=service.missing_required(execution),
         measurements=[_measurement(m) for m in execution.measurements],
+        evidence=[_evidence(item) for item in execution.evidence],
+        series=[SeriesRead(**_series_fields(item)) for item in execution.series],
         revisions=[
             RevisionLink(
                 id=item.id,
@@ -350,4 +439,152 @@ def execution_history(execution_id: str, db: DbSession) -> ExecutionHistory:
     return ExecutionHistory(
         events=[AuditEventRead.model_validate(event) for event in events],
         measurement_changes=[MeasurementHistoryRead.model_validate(item) for item in changes],
+    )
+
+
+# --- Evidencias (Hito 3B) -------------------------------------------------------
+
+
+@router.post(
+    "/test-executions/{execution_id}/evidence",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Citar como evidencia un documento ya cargado del mismo motor",
+)
+def link_evidence(
+    execution_id: str, payload: EvidenceLink, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db, evidence_service.link_evidence(db, execution_id, payload, actor=actor.identifier)
+    )
+
+
+@router.post(
+    "/test-executions/{execution_id}/evidence/upload",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Cargar un original en la biblioteca del motor y citarlo como evidencia",
+)
+def upload_evidence(
+    execution_id: str,
+    request: Request,
+    db: DbSession,
+    actor: ActorInfo,
+    file: Annotated[UploadFile, File(description="Archivo original")],
+    version: Annotated[int, Form(ge=1)],
+    role: Annotated[EvidenceRole, Form()],
+    category: Annotated[DocumentCategory, Form()] = DocumentCategory.TEST_REPORT,
+    title: Annotated[str | None, Form(max_length=255)] = None,
+    description: Annotated[str | None, Form(max_length=2000)] = None,
+) -> ExecutionDetail:
+    execution, _warnings = evidence_service.upload_evidence(
+        db,
+        request.app.state.storage,
+        execution_id,
+        version=version,
+        stream=file.file,
+        filename=file.filename,
+        category=category.value,
+        title=title,
+        role=role.value,
+        description=description,
+        actor=actor.identifier,
+        max_bytes=request.app.state.settings.document_max_bytes,
+    )
+    return _detail(db, execution)
+
+
+@router.post(
+    "/test-evidence/{evidence_id}/void",
+    response_model=ExecutionDetail,
+    summary="Retirar una evidencia de un borrador (queda registrada como anulada)",
+)
+def void_evidence(
+    evidence_id: str, payload: MeasurementVoid, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db, evidence_service.void_evidence(db, evidence_id, payload, actor=actor.identifier)
+    )
+
+
+@router.get(
+    "/test-executions/{execution_id}/evidence/verify",
+    response_model=EvidenceVerification,
+    summary="Verificar el hash de cada original citado como evidencia",
+)
+def verify_evidence(execution_id: str, request: Request, db: DbSession) -> EvidenceVerification:
+    items = [
+        EvidenceCheck(**item)
+        for item in evidence_service.verify_evidence(db, request.app.state.storage, execution_id)
+    ]
+    return EvidenceVerification(
+        all_ok=all(item.ok for item in items), checked=len(items), items=items
+    )
+
+
+# --- Series (Hito 3B) -------------------------------------------------------------
+
+
+@router.post(
+    "/test-executions/{execution_id}/series",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Registrar una serie de puntos (step voltage, tip-up, espectro)",
+)
+def add_series(
+    execution_id: str, payload: SeriesCreate, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db, evidence_service.add_series(db, execution_id, payload, actor=actor.identifier)
+    )
+
+
+@router.get(
+    "/test-series/{series_id}",
+    response_model=SeriesDetail,
+    summary="Consultar una serie con todos sus puntos",
+)
+def get_series(series_id: str, db: DbSession) -> SeriesDetail:
+    series = evidence_service.get_series(db, series_id)
+    return SeriesDetail(
+        **_series_fields(series),
+        points=[
+            SeriesPointRead(
+                position=point.position,
+                x=_number(point.x_value),
+                y=_number(point.y_value),
+                x_raw=point.x_raw,
+                y_raw=point.y_raw,
+                elapsed_seconds=_number(point.elapsed_seconds),
+            )
+            for point in series.points
+        ],
+    )
+
+
+@router.post(
+    "/test-series/{series_id}/void",
+    response_model=ExecutionDetail,
+    summary="Anular una serie de un borrador con motivo",
+)
+def void_series(
+    series_id: str, payload: MeasurementVoid, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(db, evidence_service.void_series(db, series_id, payload, actor=actor.identifier))
+
+
+# --- Cálculos (Hito 3B) -----------------------------------------------------------
+
+
+@router.post(
+    "/test-executions/{execution_id}/calculations",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Calcular PI o DAR a partir de lecturas de IR registradas",
+)
+def calculate(
+    execution_id: str, payload: CalculationRequest, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db, evidence_service.calculate(db, execution_id, payload, actor=actor.identifier)
     )

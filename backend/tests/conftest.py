@@ -24,6 +24,7 @@ def app(tmp_path):
         database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         environment="test",
         cors_origins="http://localhost:5173",
+        storage_root=tmp_path / "storage",
     )
     application = create_app(settings)
     Base.metadata.create_all(application.state.engine)

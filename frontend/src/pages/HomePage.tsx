@@ -143,7 +143,7 @@ export function HomePage() {
       <div className={styles.twoColumn}>
         <Panel
           title="Alcance disponible"
-          description="Fase 1 (base técnica) y Hito 2A (inventario de motores). Aún no hay mediciones ni documentos."
+          description="Inventario de motores, documentos originales y PRUEBA_MOTOR (Fase 3, hitos 3A y 3B). Sin tendencias ni IA todavía."
         >
           <ul className={styles.checkList}>
             <li>
@@ -167,6 +167,23 @@ export function HomePage() {
                 <span>
                   Alta, edición, búsqueda, filtros, retiro, reemplazo e importación CSV/XLSX con
                   previsualización.
+                </span>
+              </div>
+            </li>
+            <li>
+              <CheckIcon aria-hidden="true" />
+              <div>
+                <strong>Documentos</strong>
+                <span>Originales inmutables con hash, versiones y visor PDF.js.</span>
+              </div>
+            </li>
+            <li>
+              <CheckIcon aria-hidden="true" />
+              <div>
+                <strong>PRUEBA_MOTOR</strong>
+                <span>
+                  Pruebas eléctricas con mediciones, series, cálculo de PI y DAR, evidencias y
+                  revisión con trazabilidad.
                 </span>
               </div>
             </li>
@@ -201,8 +218,8 @@ export function HomePage() {
       >
         <div className={styles.pendingGrid}>
           <PendingModuleCard
-            title="Documentos"
-            description="Originales privados, metadatos, hash y visor PDF.js con descarga controlada."
+            title="Vibraciones y termografías"
+            description="Puntos y direcciones de vibración, espectros e imágenes HIKMICRO con metadatos revisables."
             icon={<DocumentIcon />}
           />
           <PendingModuleCard
@@ -211,8 +228,8 @@ export function HomePage() {
             icon={<UnitIcon />}
           />
           <PendingModuleCard
-            title="PRUEBA_MOTOR"
-            description="Ejecuciones, mediciones, procedencia, estados de revisión y adjuntos."
+            title="Historial técnico"
+            description="Vista cronológica, evaluaciones técnicas y referencias normativas por prueba."
             icon={<CheckIcon />}
           />
         </div>

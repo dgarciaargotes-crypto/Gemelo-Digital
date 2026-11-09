@@ -2,7 +2,7 @@
 
 **Fase:** 3 — Sistema de registro, gestión e historial de pruebas predictivas.
 **Requisitos:** FR-04 y la parte de pruebas de FR-05. **Criterios:** CA-05, CA-06 y CA-08.
-**Estado:** Hito 3A (núcleo) implementado el 2026-11-08. Hitos 3B, 3C y 3D pendientes de autorización.
+**Estado:** Hitos 3A (núcleo) y 3B (pruebas eléctricas) implementados el 2026-11-08. Hitos 3C y 3D pendientes de autorización.
 
 ## 1. Propósito
 
@@ -13,7 +13,7 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 | Hito | Contenido | Estado |
 |---|---|---|
 | 3A — Núcleo | Catálogo de tipos y parámetros, ejecuciones, mediciones tipadas, unidades, estados, correcciones con historial, revisiones y API | ✅ Implementado |
-| 3B — Pruebas eléctricas | Catálogo ONLINE y OFFLINE, formularios por fase, series de varios puntos, cálculo de PI y DAR, evidencias documentales | Pendiente |
+| 3B — Pruebas eléctricas | Catálogo ONLINE y OFFLINE, formularios por fase, series de varios puntos, cálculo de PI y DAR, evidencias documentales, interfaz | ✅ Implementado (ver `ELECTRICAL_TESTS.md`) |
 | 3C — Vibraciones y termografías | Puntos y direcciones, espectros desde CSV, imágenes, lectura de metadatos (HIKMICRO M30), borrador de extracción revisable | Pendiente |
 | 3D — Historial técnico | Vista cronológica, filtros, detalle, evaluaciones técnicas, referencias normativas, distinción visual de estados | Pendiente |
 
@@ -61,12 +61,32 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 | `POST /api/v1/test-executions/{id}/reject` | Rechazar con revisor y motivo |
 | `POST /api/v1/test-executions/{id}/revisions` | Crear una revisión de una prueba aprobada o rechazada |
 | `GET /api/v1/test-executions/{id}/history` | Eventos de auditoría y cambios de mediciones |
+| `POST /api/v1/test-executions/{id}/evidence` | Citar un documento del mismo motor (versión exacta) — 3B |
+| `POST /api/v1/test-executions/{id}/evidence/upload` | Cargar un original a la biblioteca del motor y citarlo — 3B |
+| `POST /api/v1/test-evidence/{id}/void` | Retirar una evidencia de un borrador con motivo — 3B |
+| `GET /api/v1/test-executions/{id}/evidence/verify` | Recalcular el SHA-256 de cada original citado — 3B |
+| `POST /api/v1/test-executions/{id}/series` | Registrar una serie de puntos — 3B |
+| `GET /api/v1/test-series/{id}`, `POST …/void` | Consultar una serie con sus puntos; anularla — 3B |
+| `POST /api/v1/test-executions/{id}/calculations` | Calcular PI o DAR desde lecturas registradas — 3B |
 
-## 6. Limitaciones conocidas del Hito 3A
+### Interfaz (3B)
 
-- No hay interfaz gráfica todavía: formularios y vistas llegan en 3B a 3D.
-- El catálogo está vacío en la base local; el catálogo eléctrico inicial se carga en 3B.
-- Las evidencias documentales (`TestEvidence`) requieren la gestión documental, que no existe tras deshacer la Fase 3 anterior. Se reconstruye dentro del Hito 3B.
+- Pestaña **PRUEBA_MOTOR** en la ficha del motor (`/inventario/{id}?tab=pruebas`): lista cronológica con filtros de categoría, modalidad, estado y orden, y registro de pruebas nuevas.
+- Página de la prueba (`/inventario/{id}/pruebas/{prueba}`) con estos paneles:
+  - datos generales;
+  - mediciones por parámetro, con corrección y anulación;
+  - cálculo de PI o DAR;
+  - series con gráfica;
+  - evidencias con verificación de integridad;
+  - revisión;
+  - trazabilidad.
+- **Configuración → Catálogo de pruebas** (`/configuracion/pruebas`): crear tipos y parámetros, y marcar la validación técnica o el estado.
+- Los estados se distinguen por nombre y color: borrador y rechazada en gris, pendiente en azul, aprobada en verde. Nunca se usa el rojo `#C00000`, reservado a pérdidas y valores críticos. La autorrevisión se muestra como etiqueta.
+
+## 6. Limitaciones conocidas
+
+- Vibraciones y termografías llegan en 3C, y las evaluaciones técnicas y referencias normativas en 3D.
+- El catálogo eléctrico está cargado con validación técnica pendiente.
 - Sin usuarios ni roles: la autoaprobación se marca pero no se impide.
 - La prohibición de transferir pruebas se aplica en la API, no con un disparador SQL.
 
