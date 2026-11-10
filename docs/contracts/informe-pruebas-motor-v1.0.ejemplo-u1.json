@@ -1,0 +1,1684 @@
+{
+  "schema": "gecelca.informe-pruebas-motor/1.0",
+  "document": {
+    "title": "Resultados Motor Pulverizador de Carbón A - U1",
+    "section": "8.1",
+    "client": "GECELCA S.A. E.S.P.",
+    "format": {
+      "page": "letter",
+      "orientation": "portrait",
+      "pages": [
+        11,
+        12,
+        13
+      ]
+    },
+    "source_files": [
+      "INF-PRUEBAS_ON-OFF-LINE_DE_MOTORES_MT_U1-TGUAJIRA-2026.pdf",
+      "Presentacion_GECELCA_2026.pptx"
+    ]
+  },
+  "theme": {
+    "brand": "GECELCA",
+    "slogan": "Energía que Sostiene lo que Somos",
+    "fonts": {
+      "text": "Urbanist",
+      "charts": "Arial",
+      "fallback": "Arial, Helvetica, sans-serif",
+      "sizes_pt": {
+        "title_main": 32,
+        "title_secondary": 24,
+        "body_max": 18,
+        "body_min": 12
+      }
+    },
+    "colors": {
+      "blue": "#0050B6",
+      "green": "#00A54E",
+      "navy": "#002F6D",
+      "sky": "#91D9EA",
+      "gray": "#7F7F7F",
+      "gray_light": "#D9D9D9",
+      "black": "#000000",
+      "white": "#FFFFFF"
+    },
+    "status_colors": {
+      "NORMAL": {
+        "bg": "#00A54E",
+        "fg": "#FFFFFF"
+      },
+      "OBSERVACION": {
+        "bg": "#0050B6",
+        "fg": "#FFFFFF"
+      },
+      "PRECAUCION": {
+        "bg": "#002F6D",
+        "fg": "#FFFFFF"
+      },
+      "SEVERO": {
+        "bg": "#C00000",
+        "fg": "#FFFFFF"
+      },
+      "NO APLICA": {
+        "bg": "#D9D9D9",
+        "fg": "#404040"
+      },
+      "NO TEST": {
+        "bg": "#D9D9D9",
+        "fg": "#404040"
+      }
+    },
+    "chart_rules": {
+      "font": "Arial",
+      "palette_order": [
+        "#0050B6",
+        "#00A54E",
+        "#002F6D",
+        "#91D9EA",
+        "#7F7F7F",
+        "#D9D9D9"
+      ],
+      "limit_line": "#C00000",
+      "note": "Colores corporativos; paleta completa si hay más de 6 series",
+      "org_colors": {
+        "GSS": "sky",
+        "EMT": "navy",
+        "T.Remel sin Rotor": "gray",
+        "GEW": "blue"
+      }
+    },
+    "assets": {
+      "header_band": "banda_gecelca.png",
+      "logo_color": "logo_color.png",
+      "logo_white": "logo_blanco.png",
+      "isotype": "isotipo_azul.png"
+    },
+    "page_chrome": {
+      "header": "header_band",
+      "footer": "Página {number}"
+    }
+  },
+  "pages": [
+    {
+      "number": 11,
+      "id": "p11",
+      "components": [
+        {
+          "type": "title_bar",
+          "text": "8.1. RESULTADOS MOTOR PULVERIZADOR DE CARBON A - U1"
+        },
+        {
+          "type": "info_grid",
+          "columns": 3,
+          "items": [
+            {
+              "label": "CLIENTE",
+              "value": "GECELCA S.A. E.S.P."
+            },
+            {
+              "label": "FECHA DE PRUEBAS OFF-LINE",
+              "value": "6/10/2026"
+            },
+            {
+              "label": "PROCESO",
+              "value": "CALDERA U1"
+            },
+            {
+              "label": "LUGAR DE PROYECTO",
+              "value": "CENTRAL TERMICA TERMOGUAJIRA"
+            },
+            {
+              "label": "FECHA DE PRUEBAS ON-LINE",
+              "value": "N/A"
+            },
+            null,
+            {
+              "label": "ID EQUIPO",
+              "value": "MOTOR PULVERIZADOR DE CARBON A - U1"
+            },
+            {
+              "label": "NIVEL DE TENSION DEL MOTOR (V)",
+              "value": "6600"
+            }
+          ]
+        },
+        {
+          "type": "panel_row",
+          "widths": [
+            1.15,
+            0.85,
+            1.25
+          ],
+          "panels": [
+            {
+              "type": "nameplate",
+              "title": "DATOS DE PLACA DEL MOTOR",
+              "columns": 2,
+              "items": [
+                [
+                  "FABRICANTE",
+                  "MITSUBISHI"
+                ],
+                [
+                  "CLASE AISLAMIENTO",
+                  "B"
+                ],
+                [
+                  "SERIAL",
+                  "4H1040Y0504"
+                ],
+                [
+                  "FRAME",
+                  "400 LL"
+                ],
+                [
+                  "TENSIÓN V",
+                  "6600"
+                ],
+                [
+                  "No POLOS",
+                  "8"
+                ],
+                [
+                  "POTENCIA (KW)",
+                  "190"
+                ],
+                [
+                  "FRECUENCIA (Hz)",
+                  "60"
+                ],
+                [
+                  "CORRIENTE (A)",
+                  "24"
+                ],
+                [
+                  "ID CELDA",
+                  "S/D"
+                ],
+                [
+                  "R.P.M",
+                  "885"
+                ],
+                null,
+                [
+                  "FACTOR DE POTENCIA",
+                  "S/D"
+                ],
+                null,
+                [
+                  "EFICIENCIA",
+                  "S/D"
+                ],
+                null,
+                [
+                  "FACTOR DE SERVICIO",
+                  "1,0"
+                ],
+                null
+              ]
+            },
+            {
+              "type": "connection_diagram",
+              "title": "LUGAR DE CONECCION",
+              "kind": "single_line_3ph",
+              "load": "M",
+              "elements": [
+                "Celda 6,6 kV",
+                "Interruptor",
+                "Cable de potencia",
+                "Motor"
+              ],
+              "points": [
+                {
+                  "id": 0,
+                  "mode": "OFF-LINE",
+                  "label": "Punto 0",
+                  "test_date_label": "Fecha Test",
+                  "test_date": "6/10/2026",
+                  "position": "top"
+                },
+                {
+                  "id": 11,
+                  "mode": "ON-LINE",
+                  "label": "Punto 11",
+                  "test_date_label": "Fecha Test",
+                  "test_date": "N/A",
+                  "position": "bottom"
+                }
+              ]
+            },
+            {
+              "type": "global_condition",
+              "title": "CONDICIÓN GLOBAL DEL MOTOR",
+              "indicator_title": "INDICADOR DE CONDICIÓN",
+              "active": "OBSERVACION",
+              "rule": "Peor estado entre los ensayos aplicables",
+              "levels": [
+                {
+                  "key": "NORMAL",
+                  "text": "MOTORES EN CONDICIONES NORMALES (NO REQUIEREN INTERVENCIÓN)"
+                },
+                {
+                  "key": "OBSERVACION",
+                  "text": "MOTORES EN ESTADO DE OBSERVACION (AUMENTAR FRECUENCIAS DE PRUEBAS)"
+                },
+                {
+                  "key": "PRECAUCION",
+                  "text": "MOTORES EN CONDICIONES DE PRECAUCIÓN (REQUIEREN INTERVENCIÓN PLANEADA)"
+                },
+                {
+                  "key": "SEVERO",
+                  "text": "MOTORES EN CONDICIONES SEVERAS (REQUIEREN INTERVENCIÓN PRIORITARIA)"
+                },
+                {
+                  "key": "NO TEST",
+                  "text": "MOTORES NO INTERVENIDOS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section_label",
+          "text": "MODOS DE ENSAYOS"
+        },
+        {
+          "type": "test_modes",
+          "modes": [
+            {
+              "id": "8.1.1",
+              "title": "8.1.1. MODO OFF-LINE",
+              "mode": "OFF-LINE",
+              "accent": "green",
+              "columns": [
+                "ZONA DE FALLA",
+                "ENSAYO TIPO ENSAYO",
+                "RESULTADOS",
+                "CONDICIÓN POR ENSAYO"
+              ],
+              "zones": [
+                {
+                  "zone": "AISLAMIENTO",
+                  "rows": [
+                    {
+                      "test": "Designacion de Fases / Cofiguracion de Prueba",
+                      "result": "L1-L2-L3 Vs GND",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Factor de Potencia / Tangente Delta (Max 1.5 %)",
+                      "result": "1,05",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "\"Tip-Up\" por Fases (Max. 1,0%)",
+                      "result": "0,80",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Capacitancia por Fases (pF)",
+                      "result": "116608,6",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "R. Aislamiento. (MΩ) 1min / Fases Vs T",
+                      "result": "85,7",
+                      "status": "OBSERVACION",
+                      "highlight": true
+                    },
+                    {
+                      "test": "Índice de Polarización - IP (I.P Max ≥2.0)",
+                      "result": "1,02",
+                      "status": "OBSERVACION",
+                      "highlight": true
+                    },
+                    {
+                      "test": "Step Voltage / Fases Vs T",
+                      "result": null,
+                      "status": "OBSERVACION"
+                    },
+                    {
+                      "test": "Capacitancia a Tierra Ph´s to Ground",
+                      "result": "119 nF",
+                      "status": "NORMAL"
+                    }
+                  ]
+                },
+                {
+                  "zone": "DEVANADOS",
+                  "rows": [
+                    {
+                      "test": "Desbalance Inductivo (%) Max 7%",
+                      "result": "0,04",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Desbalance resistivo (%) Max 3%",
+                      "result": "0,02",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Rotor Influence Check (RIC)",
+                      "result": "-",
+                      "status": "NO APLICA"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "8.1.2",
+              "title": "8.1.2. MODO ON-LINE",
+              "mode": "ON-LINE",
+              "accent": "navy",
+              "columns": [
+                "ZONA DE FALLA",
+                "ENSAYO TIPO ENSAYO",
+                "RESULTADOS",
+                "CONDICIÓN POR ENSAYO"
+              ],
+              "zones": [
+                {
+                  "zone": "CIRCUITO DE POTENCIA",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "% Desbalance de Tensión (Max. 5%)",
+                      "result": null
+                    },
+                    {
+                      "test": "% Desbalance de Corriente (Max. 7%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "CALIDAD DE POTENCIA",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Voltaje THD Ph-Ph (Max. 5%)",
+                      "result": null
+                    },
+                    {
+                      "test": "Current THD (Max. 7%)",
+                      "result": null
+                    },
+                    {
+                      "test": "Cos Ø f.d.p (%)",
+                      "result": null
+                    },
+                    {
+                      "test": "HVF (%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "ESTATOR",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Desbalance Impedancia (Max. 7%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "EVALUACIÓN DEL ROTOR",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Fp Amplitude (Niveles dB ≥54)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "AIR GAP (Excentricidad)",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Pico 1 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 2 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 3 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 4 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text_panels",
+          "columns": 2,
+          "panels": [
+            {
+              "id": "8.1.3",
+              "title": "8.1.3. CONCLUSIONES - MODO OFF-LINE",
+              "paragraphs": [
+                "De los valores obtenidos de la prueba OFF-LINE de Factor de Potencia / Tangente Delta y Tip-Up, lo resultados obtenidos actualmente se consideran satisfactorios. Ver Anexo 1.1. del presente Informe.\nValores en la grafica de tendencias, se consideran estables. Anexo 1.2. del presente Informe.",
+                "Los resultados optenidos en las pruebas OFF-LINE de resistencia de aislamiento en D.C. (Step Voltage) y los optenidos de resistencia de aislamiento al minuto se encuentran por debajo del límite recomendado (Valor mínimo: 100 MΩ ) lo cual se considera insatisfactorio, sin embargo, como tambien el valor obtenido de Índice de Polarización (I.P), lo que podría estar asociado a una presencia de contaminación o humedad al interior de los devanado.Ver Anexo 1.3., 1.4., y 1.4.1. del presente Informe.",
+                "Valores obtenidos en las pruebas OFF-LINE de Resistencia de Devanados e Inductancia se consideran satisfactorios, descartando la existencia de conexiones defectuosas que puedan afectar la integridad de los devanados del Motor bajo pruebas. Ver Anexo 1.5., 1.6. del presente Informe."
+              ]
+            },
+            {
+              "id": "8.1.4",
+              "title": "8.1.4. CONCLUSIONES - MODO ON-LINE",
+              "paragraphs": [
+                "Ensayos On-Line no realizados, equipo des energizado al momento de las pruebas."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text_panels",
+          "columns": 1,
+          "panels": [
+            {
+              "id": "8.1.5",
+              "title": "8.1.5. RECOMENDACIONES GENERALES OFF/ON-LINE MOTOR",
+              "paragraphs": [
+                "Se recomienda realizar inspeccion fisica del equipo y verificar las condicines que esten afectando los resultados de resistencia de aislamiento (IR) al Minuto y de Indice de polarizacion (IP).",
+                "Se recomienda ejecutar este mismo paquete de pruebas OFF-LINE dentro de un tiempo no mayor a un (1) año, con el fin de verificar el comportamiento de los resultados obtenidos actualmente en las graficas de tendencias.",
+                "En lo posible, gestionar la posibilidad de medir los datos de las pruebas ON-LINE en futuras ocasiones."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "p12",
+      "components": [
+        {
+          "type": "annex_header",
+          "title": "ANEXO 1.",
+          "subtitle": "RESULTADOS DE ENSAYOS EN MODO (OFF-LINE)",
+          "fields": [
+            [
+              "FECHA DE PRUEBAS OFF-LINE",
+              "6/10/2026"
+            ],
+            [
+              "EQUIPO",
+              "MOTOR PULVERIZADOR DE CARBON A - U1"
+            ]
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.1",
+          "title": "Anexo 1.1 FACTOR DE POTENCIA/TANGENTE DELTA \"TIP-UP\"",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "data_table",
+              "columns": [
+                {
+                  "key": "eng",
+                  "label": "ENG"
+                },
+                {
+                  "key": "modo",
+                  "label": "MODO"
+                },
+                {
+                  "key": "kv",
+                  "label": "TEST (Kv)",
+                  "align": "right"
+                },
+                {
+                  "key": "ma",
+                  "label": "mA",
+                  "align": "right"
+                },
+                {
+                  "key": "w",
+                  "label": "Wastt",
+                  "align": "right"
+                },
+                {
+                  "key": "cap",
+                  "label": "Cap (pF)",
+                  "align": "right"
+                },
+                {
+                  "key": "pf",
+                  "label": "% PF",
+                  "align": "right"
+                },
+                {
+                  "key": "tipup",
+                  "label": "Tip-Up",
+                  "align": "center"
+                }
+              ],
+              "rows": [
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "1,00",
+                  "ma": "439,35",
+                  "w": "45,77",
+                  "cap": "116.571,60",
+                  "pf": "1,04"
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "2,00",
+                  "ma": "439,65",
+                  "w": "46,28",
+                  "cap": "116.608,60",
+                  "pf": "1,05",
+                  "bold": true
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "3,00",
+                  "ma": "440,48",
+                  "w": "56,08",
+                  "cap": "116.874,80",
+                  "pf": "1,27"
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "4,00",
+                  "ma": "443,84",
+                  "w": "81,61",
+                  "cap": "117.695,30",
+                  "pf": "1,84"
+                }
+              ],
+              "merged_cells": [
+                {
+                  "column": "tipup",
+                  "rowspan": 4,
+                  "value": "0,80",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALSIS RESULTADOS FACTOR DE POTENCIA/TANGENTE DELTA - \"TIP-UP\"",
+              "standard": "Norma aplicable: IEEE Std 286 / Equipo empleado: Doble M4000. / Tensión de ensayo: 1.0, 2.0, 3.0 y 4.0 kV @ 60 Hz.",
+              "paragraphs": [
+                "El valor de factor de potencia/tangente delta, obtenido en el aislamiento del motor de media tensión en el modo (GST-Ground), se encuentra por debajo del valor máximo recomendado para este tipo de máquina en servicio (Factor de Potencia @2.0kV - Recomendado 1.5%) , lo que se considera satisfactorio. Ver grafica 1 y 2 en la Sección 1.2. (Sección de análisis de tendencias).",
+                "Los valores de factor de potencia obtenidos respecto a la tensión de ensayo “Tip-Up” (PF@ 4kV - PF@ 1kV ≤ 1%) se considera satisfactorio, ya que el valor obtenido presenta un comportamiento por dedejo de lo recomendado. Ver grafica 3 en la Sección 1.2. (Sección de análisis de tendencias).",
+                "Al comparar los promedios de las diferencias porcentuales de los valores de capacitancia (pF) en cada escalón de tensión de pruebas 1, 2, 3 y 4 kV,  dichas diferencias son mínimas (≤ 3,0%), lo que se considera satisfactorio; los valores obtenidos servirán de referencia para futuros análisis, Ver grafica 4 en la Sección 1.2. (Sección de análisis de tendencias)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.2",
+          "title": "Anexo 1.2. ANALSIS DE TENDENCIAS - FACTOR DE POTENCIA/TANGENTE DELTA \"TIP-UP\"",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "chart_grid",
+              "columns": 2,
+              "charts": [
+                {
+                  "id": "grafica_1",
+                  "name": "Grafica 1",
+                  "title": "Camparativo Entre Fases Factor de Potencia…",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tensión Aplicada (kV)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 4,
+                    "step": 1,
+                    "title": "% PF",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        1.04,
+                        1.05,
+                        1.27,
+                        1.84
+                      ],
+                      "color": "blue",
+                      "labels": true,
+                      "bold_index": [
+                        1
+                      ]
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.5,
+                      "label": "Limite Ideal Max 1.5%"
+                    }
+                  ]
+                },
+                {
+                  "id": "grafica_2",
+                  "name": "Grafica 2.",
+                  "title": "Comparativo valor histórico FP% @2 kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 4,
+                    "step": 1,
+                    "title": "% PF",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "FP% @2 kV",
+                      "values": [
+                        1.27,
+                        0.91,
+                        0.73,
+                        0.85,
+                        0.81,
+                        0.94,
+                        1.0,
+                        0.86,
+                        0.92,
+                        1.05
+                      ],
+                      "color": "sky",
+                      "labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.5,
+                      "label": "ideal"
+                    }
+                  ],
+                  "source_note": "En el PDF la última barra (6/10/2026) muestra 1,04 %, que corresponde al escalón de 1 kV; se corrigió a 1,05 %, el valor a 2 kV de la tabla 1.1, por decisión del usuario del 2026-11-09."
+                },
+                {
+                  "id": "grafica_3",
+                  "name": "Grafica 3",
+                  "title": "\"Tip-Up\" %PF@4.0kV - %PF@1.0kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 3.0,
+                    "step": 0.5,
+                    "title": "% \"Tip-Up\"",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "Tip-Up",
+                      "values": [
+                        0.92,
+                        1.39,
+                        0.9,
+                        0.85,
+                        0.8,
+                        0.82,
+                        0.8,
+                        0.78,
+                        0.77,
+                        0.8
+                      ],
+                      "color": "gray_light",
+                      "labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.0,
+                      "label": "Tip-Up Max…"
+                    }
+                  ]
+                },
+                {
+                  "id": "grafica_4",
+                  "name": "Grafica 4.",
+                  "title": "Comparativo Valor Histico Capacitancia (pF) a 2.0 kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 280000,
+                    "step": 40000,
+                    "title": "Capacitancia (pF) a 2 kV",
+                    "decimals": 0
+                  },
+                  "series": [
+                    {
+                      "name": "Capacitancia (pF)",
+                      "values": [
+                        117162.0,
+                        114217.0,
+                        117494.0,
+                        116143.0,
+                        116143.0,
+                        116527.0,
+                        116750.9,
+                        116105.6,
+                        116305.6,
+                        116571.6
+                      ],
+                      "color": "sky",
+                      "labels": true,
+                      "rotate_labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "source_note": "En el PDF la última barra (6/10/2026) muestra 116.571,60 pF, que corresponde al escalón de 1 kV de la tabla 1.1; a 2 kV la tabla indica 116.608,60 pF."
+                }
+              ]
+            },
+            {
+              "type": "analysis_list",
+              "items": [
+                {
+                  "title": "ANALSIS DE TENDENCIA - FACTOR DE POTENCIA/TANGENTE DELTA A 2.0 kV.",
+                  "text": "De acuerdo a el comportamiento del valor de Factor de Potencia (Valor evaluativo 2.0 kV), en la grafica de tendencia, este presenta estabilidad de acuerdo los valores obtenidos en años anteriores, lo que es satisfactorio. Ver grafica 2."
+                },
+                {
+                  "title": "ANALSIS DE TENDENCIA - \"Tip-Up\" (4 kV/1kV)",
+                  "text": "El comportamiento de los valores obtenidos de \"Tip-Up\" en la grafica de tendencia se considera satisfactorio, ya que el valor actual no presenta variación significativa con relación a los resultados obtenidos en años anteriores. Ver grafica 3."
+                },
+                {
+                  "title": "ANALSIS DE TENDENCIA - CAPACITANCIAS - (Pf) a 2kV.",
+                  "text": "Valores de Capacitancia - (pF), obtenidos hasta el momento en la grafica de tendencia, se consideran igualmente satisfactorio. Ver grafica 4."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "p13",
+      "components": [
+        {
+          "type": "annex_section",
+          "id": "1.3",
+          "title": "Anexo 1.3. RESISTENCIA DE AISLAMIENTO A PASOS DE TENSION (STEP VOLTAGE)",
+          "status": "OBSERVACION",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "split",
+              "widths": [
+                0.9,
+                1.05,
+                1.05
+              ],
+              "children": [
+                {
+                  "type": "data_table",
+                  "caption": "Fases L1-L2-L3 Vs Tierra / (MΩ)",
+                  "columns": [
+                    {
+                      "key": "min",
+                      "label": "Tiempo Minutos (Min)",
+                      "align": "center"
+                    },
+                    {
+                      "key": "v",
+                      "label": "Nivel de Tensión (V)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "mohm",
+                      "label": "Aislamiento (MΩ)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "ua",
+                      "label": "I de Fuga (µA)",
+                      "align": "right"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "min": "1",
+                      "v": "1000",
+                      "mohm": "152",
+                      "ua": "6,579"
+                    },
+                    {
+                      "min": "2",
+                      "v": "2000",
+                      "mohm": "158",
+                      "ua": "12,658"
+                    },
+                    {
+                      "min": "3",
+                      "v": "3000",
+                      "mohm": "161",
+                      "ua": "18,634"
+                    },
+                    {
+                      "min": "4",
+                      "v": "4000",
+                      "mohm": "157",
+                      "ua": "25,478"
+                    },
+                    {
+                      "min": "5",
+                      "v": "5000",
+                      "mohm": "152",
+                      "ua": "32,895"
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_5",
+                  "name": "Grafica 5.",
+                  "title": "Resistencia de Aislamiento (MΩ) S.V.",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tiempo (min)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 200,
+                    "step": 50,
+                    "title": "Resistencia (MΩ)",
+                    "decimals": 0
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        152,
+                        158,
+                        161,
+                        157,
+                        152
+                      ],
+                      "color": "blue",
+                      "labels": false
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_6",
+                  "name": "Grafica 6.",
+                  "title": "Corrientes de Fuga (µA) S.V.",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tiempo (min)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 40,
+                    "step": 20,
+                    "title": "Corriente (mA)",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        6.579,
+                        12.658,
+                        18.634,
+                        25.478,
+                        32.895
+                      ],
+                      "color": "blue",
+                      "labels": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALISIS DE RESULTADOS - ENSAYO DE (STEP VOLTAGE)",
+              "standard": "Norma aplicable: IEEE Std 43, Equipo empleado: Megger S1-1568 / Tensiónes de ensayos: 1, 2, 3, 4 y 5 kV DC.",
+              "paragraphs": [
+                "La tendencia en los valores de resistencia de aislamiento y corrientes de fuga obtenidos en el ensayo con tensión escalonada para las fases L1-L2-L3 respecto a tierra (GND), pesenta un comportamiento , lo quepuede considerarse Satisfactorio. (Ver grafica 5 y 6)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.4",
+          "title": "Anexo 1.4. RESISTENCIA DE AISLAMIENTO E INDICE DE POLARIZACION (IP)",
+          "status": "OBSERVACION",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "fc": "0,54",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "split",
+              "widths": [
+                0.75,
+                1.3,
+                1.3
+              ],
+              "children": [
+                {
+                  "type": "data_table",
+                  "caption": "Fases L1-L2-L3 Vs Tierra",
+                  "compact": true,
+                  "columns": [
+                    {
+                      "key": "t",
+                      "label": "Tiempo Minutos",
+                      "align": "center"
+                    },
+                    {
+                      "key": "m",
+                      "label": "Medido (MΩ)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "c",
+                      "label": "Corregidos a Temp. 40 °C",
+                      "align": "right"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "t": "15 seg",
+                      "m": "152,0",
+                      "c": "81,5"
+                    },
+                    {
+                      "t": "30 seg",
+                      "m": "155,0",
+                      "c": "83,1"
+                    },
+                    {
+                      "t": "1",
+                      "m": "160,0",
+                      "c": "85,7"
+                    },
+                    {
+                      "t": "2",
+                      "m": "162,0",
+                      "c": "86,8"
+                    },
+                    {
+                      "t": "3",
+                      "m": "158,0",
+                      "c": "84,7"
+                    },
+                    {
+                      "t": "4",
+                      "m": "155,0",
+                      "c": "83,1"
+                    },
+                    {
+                      "t": "5",
+                      "m": "145,0",
+                      "c": "77,7"
+                    },
+                    {
+                      "t": "6",
+                      "m": "143,0",
+                      "c": "76,6"
+                    },
+                    {
+                      "t": "7",
+                      "m": "149,0",
+                      "c": "79,8"
+                    },
+                    {
+                      "t": "8",
+                      "m": "152,0",
+                      "c": "81,5"
+                    },
+                    {
+                      "t": "9",
+                      "m": "160,0",
+                      "c": "85,7"
+                    },
+                    {
+                      "t": "10",
+                      "m": "163,0",
+                      "c": "87,3"
+                    },
+                    {
+                      "t": "DAR / PI",
+                      "m": "1,03",
+                      "c": "1,02",
+                      "bold": true
+                    },
+                    {
+                      "t": "(V D.C.) Test",
+                      "m": "5000",
+                      "c": "",
+                      "span_last": true
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_7",
+                  "name": "Grafica 7.",
+                  "title": "Medidas de Resistencia de Aislamiento (MΩ / 10 Min)",
+                  "kind": "line",
+                  "smooth": true,
+                  "x": {
+                    "title": "Tiempo (Seg)",
+                    "labels": [
+                      "15",
+                      "30",
+                      "60",
+                      "120",
+                      "180",
+                      "240",
+                      "300",
+                      "360",
+                      "420",
+                      "480",
+                      "540",
+                      "600"
+                    ]
+                  },
+                  "y": {
+                    "min": 70,
+                    "max": 90,
+                    "step": 2,
+                    "title": "Resistencia(MΩ)",
+                    "decimals": 1
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        81.5,
+                        83.1,
+                        85.7,
+                        86.8,
+                        84.7,
+                        83.1,
+                        77.7,
+                        76.6,
+                        79.8,
+                        81.5,
+                        85.7,
+                        87.3
+                      ],
+                      "color": "navy",
+                      "labels": false
+                    }
+                  ],
+                  "source_note": "La serie graficada coincide con los valores corregidos a 40 °C de la tabla."
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_7_1",
+                  "name": "Grafica 7.1.",
+                  "title": "Comparativo Historico Indice de Polarizacion I.P.",
+                  "kind": "line",
+                  "smooth": true,
+                  "subtitle": "Camparativo Historico Indice de Polarizacion (IP) L1-L2-L2 Vs GND",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "AÑO 2018",
+                      "AÑO FEB 2020",
+                      "AÑO DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "03/07/2025",
+                      "06/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS",
+                      "GSS",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ],
+                    "rotate": true
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 5,
+                    "step": 0.5,
+                    "title": "Historico IP",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "Valor I.P.",
+                      "values": [
+                        1.28,
+                        1.0,
+                        1.6,
+                        2.1,
+                        1.86,
+                        0.95,
+                        1.76,
+                        1.18,
+                        1.18,
+                        1.02
+                      ],
+                      "color": "navy",
+                      "labels": true,
+                      "bold_index": [
+                        9
+                      ]
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 2.0,
+                      "label": "Valor Minimo Recomendable"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALISIS DE RESULTADOS - ENSAYO DE RESISTENCIA DE AISLAMIENTO E INDICE DE POLARIZACION (IP)",
+              "standard": "Norma aplicable: IEEE Std 43, Equipo empleado: Megger S1-1568 / Tensión de ensayo: 5 kV DC.",
+              "paragraphs": [
+                "El valor de resistencia de aislamiento obtenido al minuto se encuentran por debajo del límite recomendado (Valor mínimo: 100 MΩ ) lo cual se considera insatisfactorio, como tambien el valor obtenido de Índice de Polarización (I.P), lo que podría estar asociado a una ligera presencia de contaminación al interior de los devanados debido al área en la que opera este motor. Valor actual de I.P. en la grafica de tendencia permanece por debajo del valor recomendado.",
+                "Los valores obtenidos actualmente se tendrán como base para futuros análisis de pruebas Off-line."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.4.1",
+          "title": "Anexo 1.4.1. CAPACITANCIA A TIERRA (CTG) Ph L1-L2-L3 to Ground.",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "key_value_analysis",
+              "key_label": "Valor - pF Ph 1 to Ground",
+              "value": "119 nF",
+              "analysis_label": "ANALISIS DE RESULTADOS:",
+              "analysis": "Valor obtenido de capacitancia a tierra (CTG) presentan un comportamiento normal, lo que evidencia en buen conexionado del Motor al sistema de pues a tierra."
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "widths": [
+            1,
+            1
+          ],
+          "children": [
+            {
+              "type": "annex_section",
+              "id": "1.5",
+              "title": "Anexo 1.5. MEDIAS DE RESISTENCIA DE DEVANDOS (Ph-Ph)",
+              "status": "NORMAL",
+              "children": [
+                {
+                  "type": "phase_table",
+                  "unit": "mΩ",
+                  "temp_label": "T. Dev - °C",
+                  "temp": "31,0",
+                  "phases": [
+                    {
+                      "label": "Fase L1 - L2",
+                      "measured": "2.799,00",
+                      "at20": "2.683,03"
+                    },
+                    {
+                      "label": "Fase L2 - L3",
+                      "measured": "2.798,00",
+                      "at20": "2.682,08"
+                    },
+                    {
+                      "label": "Fase L3 - L1",
+                      "measured": "2.798,00",
+                      "at20": "2.682,08"
+                    }
+                  ],
+                  "delta_pct": "0,02"
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_8",
+                  "name": "Grafica 8.",
+                  "title": "Comparativo Historico Resistencia de Devados Entre Fases y % Desbalances",
+                  "kind": "grouped_bar",
+                  "x": {
+                    "phases": [
+                      "L1-L2",
+                      "L2-L3",
+                      "L3-L1"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 6000,
+                    "step": 1000,
+                    "title": "mΩ",
+                    "decimals": 0
+                  },
+                  "groups": [
+                    {
+                      "label": "15/09/2010",
+                      "org": "GSS",
+                      "delta_pct": "0.13",
+                      "values": [
+                        2714.0,
+                        2715.0,
+                        2713.0
+                      ]
+                    },
+                    {
+                      "label": "29/07/2015",
+                      "org": "GSS",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2618.0,
+                        2619.0,
+                        2617.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO 2018",
+                      "org": "EMT",
+                      "delta_pct": "0.06",
+                      "values": [
+                        2675.0,
+                        2673.0,
+                        2676.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO FEB 2020",
+                      "org": "T.Remel sin Rotor",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2714.0,
+                        2712.0,
+                        2713.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO DIC 2020",
+                      "org": null,
+                      "delta_pct": "0.06",
+                      "values": [
+                        2701.0,
+                        2702.0,
+                        2699.0
+                      ]
+                    },
+                    {
+                      "label": "24/07/2021",
+                      "org": "EMT",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2700.0,
+                        2699.0,
+                        2698.0
+                      ]
+                    },
+                    {
+                      "label": "25/06/2023",
+                      "org": "GEW",
+                      "delta_pct": "0.24",
+                      "values": [
+                        2984.12,
+                        2996.4,
+                        2993.56
+                      ]
+                    },
+                    {
+                      "label": "18/06/2024",
+                      "org": "GEW",
+                      "delta_pct": "0.05",
+                      "values": [
+                        2641.32,
+                        2641.32,
+                        2643.21
+                      ]
+                    },
+                    {
+                      "label": "03/07/2025",
+                      "org": "GEW",
+                      "delta_pct": "0.02",
+                      "values": [
+                        2652.19,
+                        2652.19,
+                        2653.14
+                      ]
+                    },
+                    {
+                      "label": "06/10/2026",
+                      "org": "GEW",
+                      "delta_pct": "0.02",
+                      "values": [
+                        2683.03,
+                        2682.08,
+                        2682.08
+                      ]
+                    }
+                  ],
+                  "decimals": 2,
+                  "color_by": "org"
+                },
+                {
+                  "type": "analysis",
+                  "standard": "Norma aplicable IEEE Std 115; IEEE Std 62.2",
+                  "paragraphs": [
+                    "La diferencia porcentual entre el valor de resistencia óhmica promedio y el obtenido en cada fase se encuentran  dentro del límite aceptable (Valor máximo: 3,0 %), lo que es satisfactorio.",
+                    "Comportamiento de los valores en la grafica de tendencia se consideran satisfactorio."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "annex_section",
+              "id": "1.6",
+              "title": "Anexo 1.6. MEDIAS DE INDUCTANCIAS (mH - Ph-Ph)",
+              "status": "NORMAL",
+              "children": [
+                {
+                  "type": "phase_table",
+                  "unit": "mH",
+                  "single_value": true,
+                  "phases": [
+                    {
+                      "label": "Fase L1 - L2",
+                      "value": "174,20"
+                    },
+                    {
+                      "label": "Fase L2 - L3",
+                      "value": "174,10"
+                    },
+                    {
+                      "label": "Fase L3 - L1",
+                      "value": "174,20"
+                    }
+                  ],
+                  "delta_pct": "0,04"
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_9",
+                  "name": "Grafica 9.",
+                  "title": "Camparativo Historico Valores de Inductancia entre Fases L1-L2-L3 y (% Desb.)",
+                  "kind": "grouped_bar",
+                  "x": {
+                    "phases": [
+                      "L1-L2",
+                      "L2-L3",
+                      "L3-L1"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 400,
+                    "step": 100,
+                    "title": "mH",
+                    "decimals": 0
+                  },
+                  "groups": [
+                    {
+                      "label": "15/09/2010",
+                      "org": "GSS",
+                      "delta_pct": "0.152",
+                      "values": [
+                        175.5,
+                        175.5,
+                        175.1
+                      ]
+                    },
+                    {
+                      "label": "29/07/2015",
+                      "org": "GSS",
+                      "delta_pct": "0.27",
+                      "values": [
+                        174.8,
+                        174.1,
+                        174.8
+                      ]
+                    },
+                    {
+                      "label": "AÑO 2018",
+                      "org": "EMT",
+                      "delta_pct": "0.200",
+                      "values": [
+                        175.0,
+                        175.7,
+                        175.5
+                      ]
+                    },
+                    {
+                      "label": "AÑO FEB 2020",
+                      "org": "T.Remel sin Rotor",
+                      "delta_pct": "0.380",
+                      "values": [
+                        176.0,
+                        177.0,
+                        177.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO DIC 2020",
+                      "org": null,
+                      "delta_pct": "0.08",
+                      "values": [
+                        174.7,
+                        174.6,
+                        174.4
+                      ]
+                    },
+                    {
+                      "label": "24/07/2021",
+                      "org": "EMT",
+                      "delta_pct": "0.060",
+                      "values": [
+                        175.33,
+                        175.19,
+                        175.34
+                      ]
+                    },
+                    {
+                      "label": "25/06/2023",
+                      "org": "GEW",
+                      "delta_pct": "0.061",
+                      "values": [
+                        175.3,
+                        175.1,
+                        174.8
+                      ]
+                    },
+                    {
+                      "label": "18/06/2024",
+                      "org": "GEW",
+                      "delta_pct": "0.403",
+                      "values": [
+                        174.2,
+                        174.1,
+                        173.1
+                      ]
+                    },
+                    {
+                      "label": "03/07/2025",
+                      "org": "GEW",
+                      "delta_pct": "0.038",
+                      "values": [
+                        174.1,
+                        174.0,
+                        174.0
+                      ]
+                    },
+                    {
+                      "label": "06/10/2026",
+                      "org": "GEW",
+                      "delta_pct": "0.038",
+                      "values": [
+                        174.2,
+                        174.1,
+                        174.2
+                      ]
+                    }
+                  ],
+                  "decimals": 2,
+                  "color_by": "org"
+                },
+                {
+                  "type": "analysis",
+                  "standard": "Norma aplicable IEEE Std 115; IEEE Std 62.2",
+                  "paragraphs": [
+                    "El porcentaje de desbalance inductivo obtenido entre las tres fases del estator se encuentra por debajo del limite máximo aceptable, descartando la presencia de corto entre espiras en el devanado, como también la baja influencia del rotor, lo que se considera satisfactorio. (Valor máximo: 7 %)."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # Especificación del producto (SPEC)
 
 - **Proyecto:** Diseño de un gemelo digital inteligente para la gestión de condición de los motores de media tensión de la Central Termoguajira.
-- **Versión:** 0.10 — Navegación por unidad y motor, DATA_MOTOR y carga por arrastre (hitos 2B y 2D), sobre PRUEBA_MOTOR (3A a 3C). Identidad visual GECELCA Brand Spec 1.0.
+- **Versión:** 0.12 — Precisa FR-14 (borrador editable, condición calculada por reglas, parámetros del contrato, paleta GECELCA y guía visual) y amplía la Unidad 2 a 19 motores. La v0.11 añadió FR-14 y el inventario de la Unidad 2, sobre la navegación por unidad y motor (2B y 2D) y PRUEBA_MOTOR (3A a 3C). Identidad visual GECELCA Brand Spec 1.0.
 - **Estado:** especificación base propuesta; requiere aprobación del tutor y validación técnica/corporativa cuando corresponda.
 - **Entregable de grado:** prototipo web funcional con intención de uso futuro en GECELCA.
 - **Plazo:** menos de dos meses; fecha exacta pendiente.
-- **Activos:** más de 30 motores entre las unidades 1 y 2. Se recibió un listado preliminar de 23 motores para U1; la lista U2 y la conciliación total siguen pendientes. El sistema no tendrá un límite fijo.
+- **Activos:** inventario inicial de 42 motores, 23 en la Unidad 1 y 19 en la Unidad 2 (listados semilla del usuario, sin verificar contra planta). El sistema no tendrá un límite fijo.
 
 ## 1. Problema y oportunidad
 La información de los motores está dispersa en PDF, Word, Excel, imágenes y posiblemente archivos JPEG radiométricos de cámaras termográficas. La falta de una identidad de activo uniforme y una base histórica estructurada dificulta consultar la ficha técnica, comparar pruebas en el tiempo, encontrar intervenciones y sustentar decisiones de mantenimiento.
@@ -82,6 +82,7 @@ En modo local de demostración se permite autenticación de desarrollo clarament
 - Gestionar norma, edición/año, tema, prueba relacionada, alcance, estado de aplicabilidad, fuente/licencia, cláusula/tabla, unidad, regla/umbral, aprobador y vigencia.
 - Nunca generar un umbral automático solo a partir del nombre de una norma.
 - La configuración de una regla de condición requiere verificación del alcance del motor, método, instrumento, clase de máquina, condiciones de prueba y aprobación técnica.
+- Para las pruebas eléctricas, las reglas aprobadas calculan la condición por ensayo y la condición global del motor (decisión del usuario del 2026-11-09, ADR-022). Una regla admite umbrales para cada nivel: normal, observación, precaución y severo.
 - Conservar la norma/versión usada para que una evaluación histórica no cambie silenciosamente al actualizarse la norma.
 
 **FR-12. Navegación por unidad y motor** (definido por el usuario el 2026-11-09)
@@ -104,6 +105,28 @@ En modo local de demostración se permite autenticación de desarrollo clarament
 - Los documentos se integran con los módulos de documentación técnica y de pruebas realizadas.
 - Cada motor tiene su propia biblioteca. La aplicación funciona como repositorio centralizado y trazable.
 - Se mantienen las reglas de FR-03: originales inmutables, SHA-256, validación por contenido y límite de 200 MB por archivo.
+
+**FR-14. Informes consolidados de pruebas eléctricas: importación, interpretación con IA y distribución por motor** (definido por el usuario el 2026-11-09)
+
+Especificación completa en `docs/modules/ELECTRICAL_REPORT_IMPORT.md`. Es una aplicación concreta de FR-08 a un tipo de documento, adelantada por decisión del usuario. **No implementado.**
+
+1. **Carga por unidad.** Los informes llegan consolidados por unidad, con resultados de varios motores. El usuario selecciona la unidad, arrastra y suelta el PDF o lo adjunta desde el explorador, registra la fecha de las pruebas y los datos generales que no se identifiquen automáticamente, y ve el documento en la aplicación. El original se conserva íntegro.
+2. **Procesamiento con la API de Claude.** El sistema lee el informe completo, identifica los motores, asocia cada conjunto de resultados con su motor, distingue ONLINE y OFFLINE, extrae parámetros, valores, unidades, observaciones y conclusiones, y genera un registro por motor, relacionado con el informe y con su ubicación en él.
+3. **Contrato de salida.** La IA entrega los datos con la estructura de `docs/contracts/informe-pruebas-motor-v1.0.ejemplo-u1.json` (`gecelca.informe-pruebas-motor/1.0`). No crea una organización distinta por informe.
+4. **Distribución por motor.** Un informe produce varios registros: los resultados se guardan en el historial de pruebas eléctricas de cada motor de la unidad, sin dividir el documento a mano.
+5. **Consulta.** En Pruebas → Pruebas eléctricas hay dos categorías, **ONLINE** y **OFFLINE**, con el historial del motor en tablas que respetan la composición del contrato. Se muestran los datos generales del motor (nombre, tensión, potencia, RPM, frecuencia y corriente cuando sea relevante), los parámetros, valores, unidades, observaciones y conclusiones, y un acceso al PDF original.
+6. **Trazabilidad.** Se conserva la relación entre informe, unidad, motor, modo, fecha, información extraída, página o sección de origen y estado de revisión.
+7. **Validación.** Lo extraído por IA se valida antes de ser un registro aprobado. Si el motor o la asociación de un resultado no son seguros, se marca para revisión manual. La IA no inventa valores, unidades, especificaciones ni conclusiones.
+8. **Historial independiente.** Cada campaña se agrega al historial del motor sin sobrescribir las anteriores.
+
+Precisiones del usuario del 2026-11-09:
+
+9. **Borrador modificable.** La distribución automática termina en una previsualización editable de los datos transcritos. El usuario corrige lo necesario y decide si aprueba o no cada sección; solo lo aprobado llega al historial del motor.
+10. **Condición calculada.** La aplicación calcula la condición por ensayo y la condición global del motor de acuerdo con las normas y la documentación de referencia (FR-07, ADR-022). La condición global es el peor nivel entre los ensayos aplicables. Niveles: normal, observación, precaución y severo. Existen **dos criterios que se activan por separado:** el criterio por normativas y el criterio de la contratista.
+11. **Parámetros.** Las pruebas eléctricas consideran solo los parámetros del JSON de referencia.
+12. **Presentación.** La información se muestra con la composición de la guía `docs/reference/informe_motor_u1.guia-visual.html` y solo con colores de la paleta GECELCA.
+
+Restricciones que se mantienen: una regla de condición no calcula sin fuente, edición, alcance y aprobador (CA-11), y ningún umbral se inventa; no se calculan porcentajes ni índices de salud; la condición que declara el informe se guarda aparte de la calculada; la clave de la API solo vive en el backend; los informes reales no se envían hasta registrar las condiciones del proveedor (§11).
 
 ### P1 — Demostración IA acotada, después de completar P0
 
@@ -219,6 +242,19 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **CA-24:** la documentación muestra los datos de placa y la ficha técnica en tablas con su fuente, y en cada documento se alterna entre el original (PDF o imagen con zoom) y sus datos en tabla.
 - **CA-25:** las pruebas se consultan por categoría (eléctricas, vibraciones, termográficas), con su historial.
 - **CA-26:** un archivo soltado sobre la biblioteca de un motor o sobre las evidencias de una prueba queda guardado sin modificarse, con su categoría, en la biblioteca de ese motor, y visible en la aplicación.
+- **CA-27:** un informe consolidado se carga una sola vez, asociado a una unidad, por arrastre o por selección; su SHA-256 no cambia y se puede ver en la aplicación.
+- **CA-28:** la salida de la extracción cumple el esquema `gecelca.informe-pruebas-motor/1.0`; una respuesta que no lo cumple se rechaza completa, queda registrada y no crea registros.
+- **CA-29:** con un informe sintético de varios motores, cada sección queda propuesta para su motor del inventario; una sección con nombre ambiguo o desconocido queda sin asignar y en revisión manual.
+- **CA-30:** cada valor extraído conserva el texto de la fuente y su página, y desde el registro se abre el PDF en esa página.
+- **CA-31:** la extracción produce una previsualización editable por motor; ningún registro aparece en el historial de un motor antes de que el usuario apruebe su sección, y una sección no aprobada no crea registros.
+- **CA-32:** en Pruebas eléctricas de un motor se consultan por separado los resultados ONLINE y OFFLINE, en tablas con la composición del contrato, junto a los datos generales del motor.
+- **CA-33:** cargar el informe de una campaña nueva agrega registros al historial; reprocesar un informe ya cargado no duplica ni modifica registros aprobados.
+- **CA-34:** las pruebas automáticas del módulo se ejecutan con el adaptador simulado, sin red y sin clave; la clave de la API no aparece en el frontend, en los registros ni en el repositorio.
+- **CA-35:** un campo corregido en la previsualización conserva el valor transcrito por la IA, el valor corregido, quién lo cambió y cuándo; el registro aprobado indica qué campos se corrigieron.
+- **CA-36:** con reglas aprobadas, la condición global de una campaña es el peor nivel de sus ensayos aplicables, y la pantalla muestra qué ensayo, valor y regla la determinaron. La condición declarada por el informe se muestra aparte.
+- **CA-37:** un ensayo cuya regla no está aprobada aparece como «sin criterio aprobado» y no participa en la condición global; cambiar una regla no altera las condiciones de campañas ya aprobadas.
+- **CA-38:** las vistas de pruebas eléctricas ofrecen solo los parámetros del contrato y usan solo colores de la paleta GECELCA; cada estado muestra su nombre además del color.
+- **CA-39:** el criterio por normativas y el criterio de la contratista se activan y desactivan por separado; con los dos activos, la pantalla muestra las dos condiciones lado a lado con el nombre de cada criterio, y cambiar la opción no altera los datos guardados.
 
 ### Estado de implementación (2026-11-02)
 - **Hito 2A — Inventario (FR-01):** implementado y validado; pendiente de aprobación del usuario. Cubre CA-01, CA-02, CA-13 y la parte de alias, estado y reemplazo de CA-03. Evidencia en `docs/validation/PHASE_2_VALIDATION.md`.
@@ -240,11 +276,22 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **Hito 2B — DATA_MOTOR (FR-02):** recuperado de la rama de respaldo e integrado en la documentación técnica (migración `0007_attributes`). FR-02 queda implementado, aunque los datos base del registro no tienen fuente por campo.
 - La extracción automática de tablas desde los documentos sigue en FR-08 (Fase 5).
 
+### Estado de implementación (2026-11-09, segunda actualización)
+- **Hito 3C** confirmado en el repositorio junto con 2B y 2D (commit `ed15d6b`).
+- **Hito 3D** autorizado por el usuario; sin empezar.
+- **FR-14** especificado; sin implementar ni autorizar. CA-27 a CA-39 pendientes. Decisiones resueltas y abiertas en `docs/modules/ELECTRICAL_REPORT_IMPORT.md` §9.
+- **Condición calculada (ADR-022):** aceptada en su principio. Bloqueada hasta recibir los umbrales por nivel de cada parámetro con su referencia, edición y cláusula (D-11).
+- **Inventario de la Unidad 2:** 19 motores (17 recibidos más las bombas de circulación A y B); semilla creada en `data/seeds/unidad_2_motores.csv`, sin cargar en la base.
+- **Marca:** recibido el isotipo «G» en blanco; guardado sin usar todavía en la interfaz.
+- **FR-10:** el usuario confirmó que dispone de HIKMICRO Analyzer. Sigue sin haber decodificación propia; la vía prevista es importar la exportación de Analyzer como evidencia.
+
 ## 11. Supuestos y decisiones pendientes
-- Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado pendiente. Total informado: más de 30; falta conciliación definitiva.
+- Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado semilla de 19 motores (2026-11-09); falta cargarlo. Total inicial: 42.
+- Proveedor de IA declarado por el usuario: API de Claude. Antes de procesar informes reales faltan el producto, el modelo, la retención, la región y el alcance autorizado.
+- Decisiones abiertas de FR-14: orden de ejecución (D-1), envoltura de salida (D-3), históricos citados (D-4), datos de placa (D-5), condiciones de la API (D-7), permanencia del JSON y la guía en el repositorio (D-8), **tabla de criterios por nivel (D-11)**, discrepancias restantes del ejemplo (D-12), y quién aprueba reglas (D-14).
+- Ediciones y cláusulas de las referencias técnicas entregadas por el usuario (`docs/NORMAS_TECNICAS.md` §F).
 - El mapa de alias/códigos se construirá inspeccionando informes.
 - La muestra documental y los permisos para datos reales se seleccionarán con autorización.
-- Registrar proveedor/producto/modelo de IA, condiciones de retención, región, exclusiones y alcance real autorizado.
 - Validar con Servicios Técnicos Eléctricos las normas, los criterios y las reglas que podrán configurarse.
 - Validar con el tutor el alcance del prototipo y la evidencia necesaria para sustentar.
 - Incorporar los PNG de marca y verificar las variantes autorizadas para fondos claros/oscuros.

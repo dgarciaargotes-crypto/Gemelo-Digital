@@ -79,6 +79,23 @@ Se resuelve el valor previamente incompleto `#002F6`: el código confirmado por 
 
 El color no será el único medio para comunicar una condición: acompañarlo con etiqueta, texto o icono.
 
+### 4.3 Estados de condición de las pruebas eléctricas (2026-11-09)
+
+El usuario indicó usar solo colores de la paleta GECELCA. Los niveles del contrato de informes eléctricos se muestran así:
+
+| Nivel | Fondo | Texto |
+|---|---|---|
+| Normal | `#00A54E` | Blanco |
+| Observación | `#0050B6` | Blanco |
+| Precaución | `#002F6D` | Blanco |
+| Severo | `#C00000` | Blanco |
+| No aplica, no test, sin criterio aprobado | `#D9D9D9` | Oscuro |
+
+- La línea de criterio de las gráficas usa `#C00000`.
+- No se usan amarillos, naranjas ni otros rojos, aunque aparezcan en la guía `docs/reference/informe_motor_u1.guia-visual.html`.
+- El color de «Precaución» fue confirmado por el usuario el 2026-11-09. Como dos niveles son azules, el nombre del nivel va siempre escrito.
+- Composición de las vistas: `docs/modules/ELECTRICAL_REPORT_IMPORT.md` §7.
+
 ### 4.3 Reglas de contraste
 
 - Cumplir WCAG AA: 4.5:1 para texto normal y 3:1 para texto grande y componentes/indicadores aplicables.

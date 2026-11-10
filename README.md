@@ -1,7 +1,7 @@
 # Gemelo Digital Inteligente de Motores de Media Tensión — Termoguajira
 
 **Paquete SDD v0.5 — identidad visual GECELCA Brand Spec 1.0**  
-**Fecha de actualización:** 2026-10-30
+**Fecha de actualización:** 2026-11-09 (especificación v0.12)
 
 ## Estado
 
@@ -9,7 +9,7 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 
 ## Contexto confirmado
 
-- Activos: motores de media tensión de las unidades 1 y 2; hay **más de 30 motores en total**. La cifra final y el inventario deben validarse.
+- Activos: motores de media tensión de las unidades 1 y 2. Inventario inicial de **42 motores**: 23 en la Unidad 1 y 19 en la Unidad 2. Son listados semilla que deben validarse.
 - Fuentes documentales dispersas: PDF, Excel, Word, imágenes y posiblemente JPEG radiométricos de termografía.
 - Hay algunos informes de ejemplo y registros históricos de intervenciones/órdenes de trabajo.
 - La consistencia de los códigos que identifican motores en los informes está pendiente de investigación.
@@ -18,19 +18,34 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 - No hay permisos confirmados de TI/Microsoft 365 para integración ni alojamiento corporativo.
 - El usuario confirma que existe un proveedor/API de IA autorizado y condiciones aprobadas; el proveedor, producto, alcance de datos y condiciones técnicas deben registrarse antes de procesar documentos reales.
 - Debe utilizarse PDF.js para la visualización web de PDF.
-- Unidad 1 cuenta con un listado preliminar de 23 posiciones de motor; Unidad 2 queda pendiente.
+- Unidad 1: 23 posiciones, cargadas como semilla. Unidad 2: 19 posiciones (2026-11-09), con semilla creada y sin cargar.
+- Los informes de pruebas eléctricas llegan consolidados por unidad. FR-14 especifica su importación con la API de Claude, una previsualización editable que el usuario aprueba, la distribución por motor y el cálculo de la condición con reglas; aún no está implementado.
+- Cámara termográfica HIKMICRO M30; se dispone de HIKMICRO Analyzer.
 - Identidad visual vigente: GECELCA Brand Spec 1.0, con Urbanist, paleta corporativa completa, grafismos, logos variantes, menú lateral azul oscuro y temas Automático/Claro/Oscuro.
 - El color previamente incompleto `#002F6` queda confirmado como `#002F6D`; `#C00000` se limita a pérdidas, Tmax y valores críticos.
 - Los logotipos corporativos PNG serán aportados por el usuario y se ubicarán en `frontend/public/assets/branding/`.
 
+## Estado de implementación
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Base técnica, marca y temas | Hecha |
+| 2 | Inventario, DATA_MOTOR, documentos con PDF.js, navegación por unidad y motor, carga por arrastre | Hecha (2A a 2D) |
+| 3 | PRUEBA_MOTOR: núcleo, eléctricas, vibraciones y termografía | 3A a 3C hechos; 3D autorizado, sin empezar |
+| 4 | Tendencias y reglas | Pendiente |
+| 5 | IA acotada, incluido FR-14 (informes consolidados) | Especificada; sin autorizar |
+| 6 | Validación y sustentación | Pendiente |
+
+El detalle está en `docs/ROADMAP.md`. Un agente de IA que retome el proyecto empieza por `AGENTS.md`, sección «Por dónde empezar».
+
 ## Documentos de autoridad
 
-1. `AGENTS.md`: normas de trabajo que debe seguir OpenCode.
+1. `AGENTS.md`: normas de trabajo que debe seguir cualquier agente de IA.
 2. `spec.md`: alcance, prioridades y criterios de aceptación.
 3. `docs/PROJECT_BLUEPRINT.md`: idea completa estructurada para presentación y aprobación.
 4. `docs/NORMAS_TECNICAS.md`: normas propuestas, ámbito y cautelas de aplicación.
 5. `docs/THERMOGRAPHY_RJPEG.md`: conservación e interpretación de JPEG/R-JPEG.
-6. `docs/UNIT1_MOTOR_INVENTORY.md` y `data/seeds/unidad_1_motores.csv`: inventario semilla U1 de 23 motores.
+6. `docs/UNIT1_MOTOR_INVENTORY.md`, `docs/UNIT2_MOTOR_INVENTORY.md` y `data/seeds/`: inventarios semilla de 23 y 19 motores.
 7. `docs/UI_DESIGN_SYSTEM.md`: diseño visual, marca, temas y tipografía.
 6. `docs/ARCHITECTURE.md`: stack y arquitectura recomendados.
 9. `docs/DATA_MODEL.md`: entidades y procedencia de datos.
@@ -39,6 +54,9 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 12. `docs/ROADMAP.md`: plan acelerado de seis semanas.
 13. `docs/validation/VALIDATION_PLAN.md`: plan de pruebas.
 14. `docs/decisions/`: decisiones arquitectónicas (ADR).
+15. `docs/modules/`: especificación por módulo. `ELECTRICAL_REPORT_IMPORT.md` describe FR-14.
+16. `docs/contracts/`: contratos de datos, como el JSON de referencia de los informes eléctricos.
+17. `docs/reference/`: material de referencia del usuario, como la guía visual HTML de los informes.
 
 ## Ejecución y pruebas locales
 

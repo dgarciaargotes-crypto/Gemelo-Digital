@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GECELCA · Informe de pruebas · Motor Pulverizador de Carbón A - U1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0050B6;--green:#00A54E;--navy:#002F6D;--sky:#91D9EA;--gray:#808080;--gray-l:#D9D9D9;--ink:#111;--line:#C9CED6;--soft:#F3F6FA}
+*{box-sizing:border-box}
+html{background:#E6EAF0}
+body{margin:0;padding:28px 12px 60px;font-family:'Urbanist',Arial,Helvetica,sans-serif;color:var(--ink);font-size:12.5px;line-height:1.38}
+.page{width:920px;max-width:100%;margin:0 auto 28px;background:#fff;box-shadow:0 4px 22px rgba(0,47,109,.18);position:relative;overflow:hidden}
+.band{display:block;width:100%;height:auto}
+.page-body{padding:14px 22px 10px}
+.foot{text-align:center;font-weight:600;color:#555;padding:10px 0 14px;border-top:1px solid var(--line);margin:8px 22px 0;font-size:12px}
+.foot b{color:var(--blue)}
+/* titulos */
+.title-bar{font-weight:800;font-size:19px;letter-spacing:.2px;text-transform:uppercase;color:var(--navy);padding:4px 0 10px;border-bottom:3px solid var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.title-bar:before{content:"";width:10px;height:22px;background:var(--green);border-radius:2px}
+.section-label{text-align:center;font-weight:800;letter-spacing:.8px;color:var(--navy);margin:14px 0 8px;font-size:13px;display:flex;align-items:center;gap:10px}
+.section-label:before,.section-label:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--sky))}
+.section-label:after{transform:scaleX(-1)}
+/* info grid */
+.info-grid{display:grid;gap:6px 14px;margin-bottom:12px}
+.info-item{background:var(--soft);border-left:3px solid var(--blue);padding:5px 9px;border-radius:0 4px 4px 0}
+.info-item.empty{background:none;border:0}
+.info-item small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.5px;color:#4a5a73}
+.info-item span{font-weight:600;font-size:13px}
+/* panel */
+.panel-row{display:grid;gap:10px;align-items:stretch}
+.card{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.card>h4{margin:0;background:var(--navy);color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:6px 9px;text-align:center;text-transform:uppercase}
+.card .inner{padding:8px 10px;flex:1}
+.np{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11px}
+.np div b{display:block;font-size:9px;color:#4a5a73;font-weight:700;letter-spacing:.3px}
+.np div span{font-weight:600;font-size:12px}
+/* estados */
+.pill{display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10.5px;letter-spacing:.4px;padding:3px 9px;border-radius:4px;text-transform:uppercase;text-align:center;line-height:1.1}
+.cond{display:grid;grid-template-columns:1fr 86px 26px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px dashed #E1E5EB;font-size:9.5px;color:#333}
+.cond:last-child{border:0}
+.cond .pill{width:100%;padding:6px 4px;font-size:10px}
+.cond.active{background:linear-gradient(90deg,#EAF3FF,transparent)}
+.cond .mark{color:var(--blue);font-size:16px;font-weight:900;text-align:center}
+.cond-head{display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:#4a5a73;letter-spacing:.4px;padding-bottom:3px}
+.rule{font-size:9px;color:#666;margin-top:5px;font-style:italic}
+/* test tables */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode h5{margin:0;padding:6px 10px;font-size:12px;font-weight:800;letter-spacing:.4px;border-radius:6px 6px 0 0;color:#fff;background:var(--navy);display:flex;align-items:center;gap:8px}
+.mode h5 i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--green);box-shadow:0 0 0 2px #fff}
+.mode.red h5 i{background:#D62828}
+table.t{width:100%;border-collapse:collapse;font-size:10.5px}
+table.t th{background:var(--soft);color:var(--navy);font-size:9.5px;font-weight:800;letter-spacing:.2px;padding:5px 6px;border:1px solid var(--line)}
+table.t td{border:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+table.t td.zone{font-weight:800;text-align:center;color:var(--navy);background:#fff;font-size:10.5px;width:21%}
+table.t td.res{text-align:center;font-weight:600;width:19%}
+table.t td.st{width:17%;padding:0;text-align:center}
+table.t td.st .pill{background:none !important;color:inherit !important;font-size:9.5px;padding:2px 4px}
+table.t tr.hl td:not(.st){background:#E3EEFB}
+table.t tr.hl td.res{text-decoration:underline;font-weight:800}
+table.t .num{text-align:right;font-variant-numeric:tabular-nums}
+table.t .ctr{text-align:center}
+table.t tr.b td{font-weight:800}
+.empty-val{color:#9aa4b5}
+/* texto */
+.tp-grid{display:grid;gap:10px;margin-top:12px}
+.tp .inner p{margin:0 0 9px;text-align:left;font-size:11.5px}
+.tp .inner p:last-child{margin:0}
+.tp{margin:0}
+/* anexos */
+.annex-h{background:linear-gradient(90deg,var(--navy),var(--blue));color:#fff;border-radius:6px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.annex-h .a1{font-weight:800;font-size:18px;letter-spacing:.6px}
+.annex-h .a2{font-weight:600;font-size:11.5px}
+.annex-h .a2 b{color:var(--sky)}
+.annex{border:1px solid var(--line);border-radius:6px;margin-bottom:12px;overflow:hidden;background:#fff}
+.annex>header{display:flex;justify-content:space-between;align-items:stretch;background:var(--soft);border-bottom:1px solid var(--line)}
+.annex>header h3{margin:0;padding:8px 12px;font-size:12.5px;font-weight:800;color:var(--navy);flex:1}
+.annex>header .pill{border-radius:0;min-width:128px;font-size:12px}
+.annex-body{padding:8px 12px 10px;display:flex;flex-direction:column;gap:9px}
+.env{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;font-size:10.5px;color:#4a5a73}
+.env dl{margin:0;display:grid;grid-template-columns:auto auto;gap:0 10px}
+.env dt{font-weight:700}.env dd{margin:0;color:#555}
+.env .cfg{color:var(--blue);font-weight:800;font-size:11px;letter-spacing:.3px;padding-top:10px;text-align:center;flex:1}
+.split{display:grid;gap:10px;align-items:start}
+.an h6{margin:0 0 2px;font-size:11px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+.an .std{font-weight:700;font-size:11px;margin-bottom:4px}
+.an p{margin:0 0 5px;font-size:11px;color:#222}
+.an-list .an{padding:7px 0;border-top:1px solid #E6EAF0}
+.an-list .an:first-child{border:0}
+.chart-grid{display:grid;gap:10px}
+.chart{border:1px solid var(--line);border-radius:5px;padding:6px 6px 4px;background:#fff}
+.chart .ct{font-family:Arial,sans-serif;font-size:10.5px;font-weight:700;text-align:center;color:#333;margin:0}
+.chart .cs{font-family:Arial,sans-serif;font-size:9px;text-align:center;color:#666;margin:0 0 2px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-family:Arial,sans-serif;font-size:9px;color:#444;margin-top:2px}
+.chart .legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.chart .legend i.sq{width:9px;height:9px;border:0;vertical-align:baseline}
+.chart .legend i.dash{border-top-style:dashed}
+.chart .note{font-size:8.5px;color:#8a6d00;background:#FFF8DC;border-radius:3px;padding:2px 5px;margin-top:3px;font-family:Arial,sans-serif}
+.kv{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);font-size:11px}
+.kv>*{padding:6px 10px;border-bottom:1px solid var(--line)}
+.kv>*:nth-last-child(-n+2){border-bottom:0}
+.kv .k{background:var(--soft);font-weight:800;color:var(--navy);text-align:center}
+.kv .v{font-weight:700;text-align:center}
+.kv .v.l{text-align:left;font-weight:500}
+.cap{font-weight:800;font-size:10.5px;color:var(--navy);text-align:center;margin-bottom:3px}
+.ph th{font-size:9px}
+.ph td{text-align:center}
+.blue{color:var(--blue);font-weight:700}
+.legend-colors{display:flex;gap:10px;justify-content:center;font-family:Arial,sans-serif;font-size:9px;margin-top:2px;flex-wrap:wrap}
+@media print{html{background:#fff}body{padding:0}.page{box-shadow:none;margin:0;page-break-after:always}}
+@media (max-width:760px){.panel-row,.modes,.split,.chart-grid{grid-template-columns:1fr !important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script id="data" type="application/json">{
+  "schema": "gecelca.informe-pruebas-motor/1.0",
+  "document": {
+    "title": "Resultados Motor Pulverizador de Carbón A - U1",
+    "section": "8.1",
+    "client": "GECELCA S.A. E.S.P.",
+    "format": {
+      "page": "letter",
+      "orientation": "portrait",
+      "pages": [
+        11,
+        12,
+        13
+      ]
+    },
+    "source_files": [
+      "INF-PRUEBAS_ON-OFF-LINE_DE_MOTORES_MT_U1-TGUAJIRA-2026.pdf",
+      "Presentacion_GECELCA_2026.pptx"
+    ]
+  },
+  "theme": {
+    "brand": "GECELCA",
+    "slogan": "Energía que Sostiene lo que Somos",
+    "fonts": {
+      "text": "Urbanist",
+      "charts": "Arial",
+      "fallback": "Arial, Helvetica, sans-serif",
+      "sizes_pt": {
+        "title_main": 32,
+        "title_secondary": 24,
+        "body_max": 18,
+        "body_min": 12
+      }
+    },
+    "colors": {
+      "blue": "#0050B6",
+      "green": "#00A54E",
+      "navy": "#002F6D",
+      "sky": "#91D9EA",
+      "gray": "#808080",
+      "gray_light": "#D9D9D9",
+      "black": "#000000",
+      "white": "#FFFFFF"
+    },
+    "status_colors": {
+      "NORMAL": {
+        "bg": "#00A54E",
+        "fg": "#FFFFFF"
+      },
+      "OBSERVACION": {
+        "bg": "#0050B6",
+        "fg": "#FFFFFF"
+      },
+      "PRECAUCION": {
+        "bg": "#FFC20E",
+        "fg": "#1A1A1A"
+      },
+      "SEVERO": {
+        "bg": "#D62828",
+        "fg": "#FFFFFF"
+      },
+      "NO APLICA": {
+        "bg": "#D9D9D9",
+        "fg": "#404040"
+      },
+      "NO TEST": {
+        "bg": "#D9D9D9",
+        "fg": "#404040"
+      }
+    },
+    "chart_rules": {
+      "font": "Arial",
+      "palette_order": [
+        "#0050B6",
+        "#00A54E",
+        "#002F6D",
+        "#91D9EA",
+        "#808080",
+        "#D9D9D9"
+      ],
+      "limit_line": "#D62828",
+      "note": "Colores corporativos; paleta completa si hay más de 6 series",
+      "org_colors": {
+        "GSS": "sky",
+        "EMT": "navy",
+        "T.Remel sin Rotor": "gray",
+        "GEW": "blue"
+      }
+    },
+    "assets": {
+      "header_band": "banda_gecelca.png",
+      "logo_color": "logo_color.png",
+      "logo_white": "logo_blanco.png",
+      "isotype": "isotipo_azul.png"
+    },
+    "page_chrome": {
+      "header": "header_band",
+      "footer": "Página {number}"
+    }
+  },
+  "pages": [
+    {
+      "number": 11,
+      "id": "p11",
+      "components": [
+        {
+          "type": "title_bar",
+          "text": "8.1. RESULTADOS MOTOR PULVERIZADOR DE CARBON A - U1"
+        },
+        {
+          "type": "info_grid",
+          "columns": 3,
+          "items": [
+            {
+              "label": "CLIENTE",
+              "value": "GECELCA S.A. E.S.P."
+            },
+            {
+              "label": "FECHA DE PRUEBAS OFF-LINE",
+              "value": "6/10/2026"
+            },
+            {
+              "label": "PROCESO",
+              "value": "CALDERA U1"
+            },
+            {
+              "label": "LUGAR DE PROYECTO",
+              "value": "CENTRAL TERMICA TERMOGUAJIRA"
+            },
+            {
+              "label": "FECHA DE PRUEBAS ON-LINE",
+              "value": "N/A"
+            },
+            null,
+            {
+              "label": "ID EQUIPO",
+              "value": "MOTOR PULVERIZADOR DE CARBON A - U1"
+            },
+            {
+              "label": "NIVEL DE TENSION DEL MOTOR (V)",
+              "value": "6600"
+            }
+          ]
+        },
+        {
+          "type": "panel_row",
+          "widths": [
+            1.15,
+            0.85,
+            1.25
+          ],
+          "panels": [
+            {
+              "type": "nameplate",
+              "title": "DATOS DE PLACA DEL MOTOR",
+              "columns": 2,
+              "items": [
+                [
+                  "FABRICANTE",
+                  "MITSUBISHI"
+                ],
+                [
+                  "CLASE AISLAMIENTO",
+                  "B"
+                ],
+                [
+                  "SERIAL",
+                  "4H1040Y0504"
+                ],
+                [
+                  "FRAME",
+                  "400 LL"
+                ],
+                [
+                  "TENSIÓN V",
+                  "6600"
+                ],
+                [
+                  "No POLOS",
+                  "8"
+                ],
+                [
+                  "POTENCIA (KW)",
+                  "190"
+                ],
+                [
+                  "FRECUENCIA (Hz)",
+                  "60"
+                ],
+                [
+                  "CORRIENTE (A)",
+                  "24"
+                ],
+                [
+                  "ID CELDA",
+                  "S/D"
+                ],
+                [
+                  "R.P.M",
+                  "885"
+                ],
+                null,
+                [
+                  "FACTOR DE POTENCIA",
+                  "S/D"
+                ],
+                null,
+                [
+                  "EFICIENCIA",
+                  "S/D"
+                ],
+                null,
+                [
+                  "FACTOR DE SERVICIO",
+                  "1,0"
+                ],
+                null
+              ]
+            },
+            {
+              "type": "connection_diagram",
+              "title": "LUGAR DE CONECCION",
+              "kind": "single_line_3ph",
+              "load": "M",
+              "elements": [
+                "Celda 6,6 kV",
+                "Interruptor",
+                "Cable de potencia",
+                "Motor"
+              ],
+              "points": [
+                {
+                  "id": 0,
+                  "mode": "OFF-LINE",
+                  "label": "Punto 0",
+                  "test_date_label": "Fecha Test",
+                  "test_date": "6/10/2026",
+                  "position": "top"
+                },
+                {
+                  "id": 11,
+                  "mode": "ON-LINE",
+                  "label": "Punto 11",
+                  "test_date_label": "Fecha Test",
+                  "test_date": "N/A",
+                  "position": "bottom"
+                }
+              ]
+            },
+            {
+              "type": "global_condition",
+              "title": "CONDICIÓN GLOBAL DEL MOTOR",
+              "indicator_title": "INDICADOR DE CONDICIÓN",
+              "active": "OBSERVACION",
+              "rule": "Peor estado entre los ensayos aplicables",
+              "levels": [
+                {
+                  "key": "NORMAL",
+                  "text": "MOTORES EN CONDICIONES NORMALES (NO REQUIEREN INTERVENCIÓN)"
+                },
+                {
+                  "key": "OBSERVACION",
+                  "text": "MOTORES EN ESTADO DE OBSERVACION (AUMENTAR FRECUENCIAS DE PRUEBAS)"
+                },
+                {
+                  "key": "PRECAUCION",
+                  "text": "MOTORES EN CONDICIONES DE PRECAUCIÓN (REQUIEREN INTERVENCIÓN PLANEADA)"
+                },
+                {
+                  "key": "SEVERO",
+                  "text": "MOTORES EN CONDICIONES SEVERAS (REQUIEREN INTERVENCIÓN PRIORITARIA)"
+                },
+                {
+                  "key": "NO TEST",
+                  "text": "MOTORES NO INTERVENIDOS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section_label",
+          "text": "MODOS DE ENSAYOS"
+        },
+        {
+          "type": "test_modes",
+          "modes": [
+            {
+              "id": "8.1.1",
+              "title": "8.1.1. MODO OFF-LINE",
+              "mode": "OFF-LINE",
+              "accent": "green",
+              "columns": [
+                "ZONA DE FALLA",
+                "ENSAYO TIPO ENSAYO",
+                "RESULTADOS",
+                "CONDICIÓN POR ENSAYO"
+              ],
+              "zones": [
+                {
+                  "zone": "AISLAMIENTO",
+                  "rows": [
+                    {
+                      "test": "Designacion de Fases / Cofiguracion de Prueba",
+                      "result": "L1-L2-L3 Vs GND",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Factor de Potencia / Tangente Delta (Max 1.5 %)",
+                      "result": "1,05",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "\"Tip-Up\" por Fases (Max. 1,0%)",
+                      "result": "0,80",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Capacitancia por Fases (pF)",
+                      "result": "116608,6",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "R. Aislamiento. (MΩ) 1min / Fases Vs T",
+                      "result": "85,7",
+                      "status": "OBSERVACION",
+                      "highlight": true
+                    },
+                    {
+                      "test": "Índice de Polarización - IP (I.P Max ≥2.0)",
+                      "result": "1,02",
+                      "status": "OBSERVACION",
+                      "highlight": true
+                    },
+                    {
+                      "test": "Step Voltage / Fases Vs T",
+                      "result": null,
+                      "status": "OBSERVACION"
+                    },
+                    {
+                      "test": "Capacitancia a Tierra Ph´s to Ground",
+                      "result": "119 nF",
+                      "status": "NORMAL"
+                    }
+                  ]
+                },
+                {
+                  "zone": "DEVANADOS",
+                  "rows": [
+                    {
+                      "test": "Desbalance Inductivo (%) Max 7%",
+                      "result": "0,04",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Desbalance resistivo (%) Max 3%",
+                      "result": "0,02",
+                      "status": "NORMAL"
+                    },
+                    {
+                      "test": "Rotor Influence Check (RIC)",
+                      "result": "-",
+                      "status": "NO APLICA"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "8.1.2",
+              "title": "8.1.2. MODO ON-LINE",
+              "mode": "ON-LINE",
+              "accent": "red",
+              "columns": [
+                "ZONA DE FALLA",
+                "ENSAYO TIPO ENSAYO",
+                "RESULTADOS",
+                "CONDICIÓN POR ENSAYO"
+              ],
+              "zones": [
+                {
+                  "zone": "CIRCUITO DE POTENCIA",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "% Desbalance de Tensión (Max. 5%)",
+                      "result": null
+                    },
+                    {
+                      "test": "% Desbalance de Corriente (Max. 7%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "CALIDAD DE POTENCIA",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Voltaje THD Ph-Ph (Max. 5%)",
+                      "result": null
+                    },
+                    {
+                      "test": "Current THD (Max. 7%)",
+                      "result": null
+                    },
+                    {
+                      "test": "Cos Ø f.d.p (%)",
+                      "result": null
+                    },
+                    {
+                      "test": "HVF (%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "ESTATOR",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Desbalance Impedancia (Max. 7%)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "EVALUACIÓN DEL ROTOR",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Fp Amplitude (Niveles dB ≥54)",
+                      "result": null
+                    }
+                  ]
+                },
+                {
+                  "zone": "AIR GAP (Excentricidad)",
+                  "status": "NO APLICA",
+                  "rows": [
+                    {
+                      "test": "Pico 1 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 2 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 3 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    },
+                    {
+                      "test": "Pico 4 (Nivel Ideal <15 dB - Max. 20 dB)",
+                      "result": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text_panels",
+          "columns": 2,
+          "panels": [
+            {
+              "id": "8.1.3",
+              "title": "8.1.3. CONCLUSIONES - MODO OFF-LINE",
+              "paragraphs": [
+                "De los valores obtenidos de la prueba OFF-LINE de Factor de Potencia / Tangente Delta y Tip-Up, lo resultados obtenidos actualmente se consideran satisfactorios. Ver Anexo 1.1. del presente Informe.\nValores en la grafica de tendencias, se consideran estables. Anexo 1.2. del presente Informe.",
+                "Los resultados optenidos en las pruebas OFF-LINE de resistencia de aislamiento en D.C. (Step Voltage) y los optenidos de resistencia de aislamiento al minuto se encuentran por debajo del límite recomendado (Valor mínimo: 100 MΩ ) lo cual se considera insatisfactorio, sin embargo, como tambien el valor obtenido de Índice de Polarización (I.P), lo que podría estar asociado a una presencia de contaminación o humedad al interior de los devanado.Ver Anexo 1.3., 1.4., y 1.4.1. del presente Informe.",
+                "Valores obtenidos en las pruebas OFF-LINE de Resistencia de Devanados e Inductancia se consideran satisfactorios, descartando la existencia de conexiones defectuosas que puedan afectar la integridad de los devanados del Motor bajo pruebas. Ver Anexo 1.5., 1.6. del presente Informe."
+              ]
+            },
+            {
+              "id": "8.1.4",
+              "title": "8.1.4. CONCLUSIONES - MODO ON-LINE",
+              "paragraphs": [
+                "Ensayos On-Line no realizados, equipo des energizado al momento de las pruebas."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text_panels",
+          "columns": 1,
+          "panels": [
+            {
+              "id": "8.1.5",
+              "title": "8.1.5. RECOMENDACIONES GENERALES OFF/ON-LINE MOTOR",
+              "paragraphs": [
+                "Se recomienda realizar inspeccion fisica del equipo y verificar las condicines que esten afectando los resultados de resistencia de aislamiento (IR) al Minuto y de Indice de polarizacion (IP).",
+                "Se recomienda ejecutar este mismo paquete de pruebas OFF-LINE dentro de un tiempo no mayor a un (1) año, con el fin de verificar el comportamiento de los resultados obtenidos actualmente en las graficas de tendencias.",
+                "En lo posible, gestionar la posibilidad de medir los datos de las pruebas ON-LINE en futuras ocasiones."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "p12",
+      "components": [
+        {
+          "type": "annex_header",
+          "title": "ANEXO 1.",
+          "subtitle": "RESULTADOS DE ENSAYOS EN MODO (OFF-LINE)",
+          "fields": [
+            [
+              "FECHA DE PRUEBAS OFF-LINE",
+              "6/10/2026"
+            ],
+            [
+              "EQUIPO",
+              "MOTOR PULVERIZADOR DE CARBON A - U1"
+            ]
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.1",
+          "title": "Anexo 1.1 FACTOR DE POTENCIA/TANGENTE DELTA \"TIP-UP\"",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "data_table",
+              "columns": [
+                {
+                  "key": "eng",
+                  "label": "ENG"
+                },
+                {
+                  "key": "modo",
+                  "label": "MODO"
+                },
+                {
+                  "key": "kv",
+                  "label": "TEST (Kv)",
+                  "align": "right"
+                },
+                {
+                  "key": "ma",
+                  "label": "mA",
+                  "align": "right"
+                },
+                {
+                  "key": "w",
+                  "label": "Wastt",
+                  "align": "right"
+                },
+                {
+                  "key": "cap",
+                  "label": "Cap (pF)",
+                  "align": "right"
+                },
+                {
+                  "key": "pf",
+                  "label": "% PF",
+                  "align": "right"
+                },
+                {
+                  "key": "tipup",
+                  "label": "Tip-Up",
+                  "align": "center"
+                }
+              ],
+              "rows": [
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "1,00",
+                  "ma": "439,35",
+                  "w": "45,77",
+                  "cap": "116.571,60",
+                  "pf": "1,04"
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "2,00",
+                  "ma": "439,65",
+                  "w": "46,28",
+                  "cap": "116.608,60",
+                  "pf": "1,05",
+                  "bold": true
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "3,00",
+                  "ma": "440,48",
+                  "w": "56,08",
+                  "cap": "116.874,80",
+                  "pf": "1,27"
+                },
+                {
+                  "eng": "WDG",
+                  "modo": "GST-Ground",
+                  "kv": "4,00",
+                  "ma": "443,84",
+                  "w": "81,61",
+                  "cap": "117.695,30",
+                  "pf": "1,84"
+                }
+              ],
+              "merged_cells": [
+                {
+                  "column": "tipup",
+                  "rowspan": 4,
+                  "value": "0,80",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALSIS RESULTADOS FACTOR DE POTENCIA/TANGENTE DELTA - \"TIP-UP\"",
+              "standard": "Norma aplicable: IEEE Std 286 / Equipo empleado: Doble M4000. / Tensión de ensayo: 1.0, 2.0, 3.0 y 4.0 kV @ 60 Hz.",
+              "paragraphs": [
+                "El valor de factor de potencia/tangente delta, obtenido en el aislamiento del motor de media tensión en el modo (GST-Ground), se encuentra por debajo del valor máximo recomendado para este tipo de máquina en servicio (Factor de Potencia @2.0kV - Recomendado 1.5%) , lo que se considera satisfactorio. Ver grafica 1 y 2 en la Sección 1.2. (Sección de análisis de tendencias).",
+                "Los valores de factor de potencia obtenidos respecto a la tensión de ensayo “Tip-Up” (PF@ 4kV - PF@ 1kV ≤ 1%) se considera satisfactorio, ya que el valor obtenido presenta un comportamiento por dedejo de lo recomendado. Ver grafica 3 en la Sección 1.2. (Sección de análisis de tendencias).",
+                "Al comparar los promedios de las diferencias porcentuales de los valores de capacitancia (pF) en cada escalón de tensión de pruebas 1, 2, 3 y 4 kV,  dichas diferencias son mínimas (≤ 3,0%), lo que se considera satisfactorio; los valores obtenidos servirán de referencia para futuros análisis, Ver grafica 4 en la Sección 1.2. (Sección de análisis de tendencias)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.2",
+          "title": "Anexo 1.2. ANALSIS DE TENDENCIAS - FACTOR DE POTENCIA/TANGENTE DELTA \"TIP-UP\"",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "chart_grid",
+              "columns": 2,
+              "charts": [
+                {
+                  "id": "grafica_1",
+                  "name": "Grafica 1",
+                  "title": "Camparativo Entre Fases Factor de Potencia…",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tensión Aplicada (kV)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 4,
+                    "step": 1,
+                    "title": "% PF",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        1.04,
+                        1.05,
+                        1.27,
+                        1.84
+                      ],
+                      "color": "blue",
+                      "labels": true,
+                      "bold_index": [
+                        1
+                      ]
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.5,
+                      "label": "Limite Ideal Max 1.5%"
+                    }
+                  ]
+                },
+                {
+                  "id": "grafica_2",
+                  "name": "Grafica 2.",
+                  "title": "Comparativo valor histórico FP% @2 kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 4,
+                    "step": 1,
+                    "title": "% PF",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "FP% @2 kV",
+                      "values": [
+                        1.27,
+                        0.91,
+                        0.73,
+                        0.85,
+                        0.81,
+                        0.94,
+                        1.0,
+                        0.86,
+                        0.92,
+                        1.04
+                      ],
+                      "color": "sky",
+                      "labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.5,
+                      "label": "ideal"
+                    }
+                  ]
+                },
+                {
+                  "id": "grafica_3",
+                  "name": "Grafica 3",
+                  "title": "\"Tip-Up\" %PF@4.0kV - %PF@1.0kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 3.0,
+                    "step": 0.5,
+                    "title": "% \"Tip-Up\"",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "Tip-Up",
+                      "values": [
+                        0.92,
+                        1.39,
+                        0.9,
+                        0.85,
+                        0.8,
+                        0.82,
+                        0.8,
+                        0.78,
+                        0.77,
+                        0.8
+                      ],
+                      "color": "gray_light",
+                      "labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 1.0,
+                      "label": "Tip-Up Max…"
+                    }
+                  ]
+                },
+                {
+                  "id": "grafica_4",
+                  "name": "Grafica 4.",
+                  "title": "Comparativo Valor Histico Capacitancia (pF) a 2.0 kV",
+                  "kind": "bar",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "2018",
+                      "FEB 2020",
+                      "DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "3/07/2025",
+                      "6/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS COL",
+                      "GSS COL",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 280000,
+                    "step": 40000,
+                    "title": "Capacitancia (pF) a 2 kV",
+                    "decimals": 0
+                  },
+                  "series": [
+                    {
+                      "name": "Capacitancia (pF)",
+                      "values": [
+                        117162.0,
+                        114217.0,
+                        117494.0,
+                        116143.0,
+                        116143.0,
+                        116527.0,
+                        116750.9,
+                        116105.6,
+                        116305.6,
+                        116571.6
+                      ],
+                      "color": "sky",
+                      "labels": true,
+                      "rotate_labels": true,
+                      "highlight_last": true
+                    }
+                  ],
+                  "source_note": "En el PDF la última barra (6/10/2026) muestra 116.571,60 pF, que corresponde al escalón de 1 kV de la tabla 1.1; a 2 kV la tabla indica 116.608,60 pF."
+                }
+              ]
+            },
+            {
+              "type": "analysis_list",
+              "items": [
+                {
+                  "title": "ANALSIS DE TENDENCIA - FACTOR DE POTENCIA/TANGENTE DELTA A 2.0 kV.",
+                  "text": "De acuerdo a el comportamiento del valor de Factor de Potencia (Valor evaluativo 2.0 kV), en la grafica de tendencia, este presenta estabilidad de acuerdo los valores obtenidos en años anteriores, lo que es satisfactorio. Ver grafica 2."
+                },
+                {
+                  "title": "ANALSIS DE TENDENCIA - \"Tip-Up\" (4 kV/1kV)",
+                  "text": "El comportamiento de los valores obtenidos de \"Tip-Up\" en la grafica de tendencia se considera satisfactorio, ya que el valor actual no presenta variación significativa con relación a los resultados obtenidos en años anteriores. Ver grafica 3."
+                },
+                {
+                  "title": "ANALSIS DE TENDENCIA - CAPACITANCIAS - (Pf) a 2kV.",
+                  "text": "Valores de Capacitancia - (pF), obtenidos hasta el momento en la grafica de tendencia, se consideran igualmente satisfactorio. Ver grafica 4."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "p13",
+      "components": [
+        {
+          "type": "annex_section",
+          "id": "1.3",
+          "title": "Anexo 1.3. RESISTENCIA DE AISLAMIENTO A PASOS DE TENSION (STEP VOLTAGE)",
+          "status": "OBSERVACION",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "split",
+              "widths": [
+                0.9,
+                1.05,
+                1.05
+              ],
+              "children": [
+                {
+                  "type": "data_table",
+                  "caption": "Fases L1-L2-L3 Vs Tierra / (MΩ)",
+                  "columns": [
+                    {
+                      "key": "min",
+                      "label": "Tiempo Minutos (Min)",
+                      "align": "center"
+                    },
+                    {
+                      "key": "v",
+                      "label": "Nivel de Tensión (V)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "mohm",
+                      "label": "Aislamiento (MΩ)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "ua",
+                      "label": "I de Fuga (µA)",
+                      "align": "right"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "min": "1",
+                      "v": "1000",
+                      "mohm": "152",
+                      "ua": "6,579"
+                    },
+                    {
+                      "min": "2",
+                      "v": "2000",
+                      "mohm": "158",
+                      "ua": "12,658"
+                    },
+                    {
+                      "min": "3",
+                      "v": "3000",
+                      "mohm": "161",
+                      "ua": "18,634"
+                    },
+                    {
+                      "min": "4",
+                      "v": "4000",
+                      "mohm": "157",
+                      "ua": "25,478"
+                    },
+                    {
+                      "min": "5",
+                      "v": "5000",
+                      "mohm": "152",
+                      "ua": "32,895"
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_5",
+                  "name": "Grafica 5.",
+                  "title": "Resistencia de Aislamiento (MΩ) S.V.",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tiempo (min)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 200,
+                    "step": 50,
+                    "title": "Resistencia (MΩ)",
+                    "decimals": 0
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        152,
+                        158,
+                        161,
+                        157,
+                        152
+                      ],
+                      "color": "blue",
+                      "labels": false
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_6",
+                  "name": "Grafica 6.",
+                  "title": "Corrientes de Fuga (µA) S.V.",
+                  "kind": "line",
+                  "x": {
+                    "title": "Tiempo (min)",
+                    "labels": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 40,
+                    "step": 20,
+                    "title": "Corriente (mA)",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        6.579,
+                        12.658,
+                        18.634,
+                        25.478,
+                        32.895
+                      ],
+                      "color": "blue",
+                      "labels": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALISIS DE RESULTADOS - ENSAYO DE (STEP VOLTAGE)",
+              "standard": "Norma aplicable: IEEE Std 43, Equipo empleado: Megger S1-1568 / Tensiónes de ensayos: 1, 2, 3, 4 y 5 kV DC.",
+              "paragraphs": [
+                "La tendencia en los valores de resistencia de aislamiento y corrientes de fuga obtenidos en el ensayo con tensión escalonada para las fases L1-L2-L3 respecto a tierra (GND), pesenta un comportamiento , lo quepuede considerarse Satisfactorio. (Ver grafica 5 y 6)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.4",
+          "title": "Anexo 1.4. RESISTENCIA DE AISLAMIENTO E INDICE DE POLARIZACION (IP)",
+          "status": "OBSERVACION",
+          "children": [
+            {
+              "type": "env_conditions",
+              "t_amb": "30 °C",
+              "t_dev": "31,00",
+              "rh": "73,00",
+              "fc": "0,54",
+              "config": "CONFIGURACION / 3 FASES - 3 TERMINALES"
+            },
+            {
+              "type": "split",
+              "widths": [
+                0.75,
+                1.3,
+                1.3
+              ],
+              "children": [
+                {
+                  "type": "data_table",
+                  "caption": "Fases L1-L2-L3 Vs Tierra",
+                  "compact": true,
+                  "columns": [
+                    {
+                      "key": "t",
+                      "label": "Tiempo Minutos",
+                      "align": "center"
+                    },
+                    {
+                      "key": "m",
+                      "label": "Medido (MΩ)",
+                      "align": "right"
+                    },
+                    {
+                      "key": "c",
+                      "label": "Corregidos a Temp. 40 °C",
+                      "align": "right"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "t": "15 seg",
+                      "m": "152,0",
+                      "c": "81,5"
+                    },
+                    {
+                      "t": "30 seg",
+                      "m": "155,0",
+                      "c": "83,1"
+                    },
+                    {
+                      "t": "1",
+                      "m": "160,0",
+                      "c": "85,7"
+                    },
+                    {
+                      "t": "2",
+                      "m": "162,0",
+                      "c": "86,8"
+                    },
+                    {
+                      "t": "3",
+                      "m": "158,0",
+                      "c": "84,7"
+                    },
+                    {
+                      "t": "4",
+                      "m": "155,0",
+                      "c": "83,1"
+                    },
+                    {
+                      "t": "5",
+                      "m": "145,0",
+                      "c": "77,7"
+                    },
+                    {
+                      "t": "6",
+                      "m": "143,0",
+                      "c": "76,6"
+                    },
+                    {
+                      "t": "7",
+                      "m": "149,0",
+                      "c": "79,8"
+                    },
+                    {
+                      "t": "8",
+                      "m": "152,0",
+                      "c": "81,5"
+                    },
+                    {
+                      "t": "9",
+                      "m": "160,0",
+                      "c": "85,7"
+                    },
+                    {
+                      "t": "10",
+                      "m": "163,0",
+                      "c": "87,3"
+                    },
+                    {
+                      "t": "DAR / PI",
+                      "m": "1,03",
+                      "c": "1,02",
+                      "bold": true
+                    },
+                    {
+                      "t": "(V D.C.) Test",
+                      "m": "5000",
+                      "c": "",
+                      "span_last": true
+                    }
+                  ]
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_7",
+                  "name": "Grafica 7.",
+                  "title": "Medidas de Resistencia de Aislamiento (MΩ / 10 Min)",
+                  "kind": "line",
+                  "smooth": true,
+                  "x": {
+                    "title": "Tiempo (Seg)",
+                    "labels": [
+                      "15",
+                      "30",
+                      "60",
+                      "120",
+                      "180",
+                      "240",
+                      "300",
+                      "360",
+                      "420",
+                      "480",
+                      "540",
+                      "600"
+                    ]
+                  },
+                  "y": {
+                    "min": 70,
+                    "max": 90,
+                    "step": 2,
+                    "title": "Resistencia(MΩ)",
+                    "decimals": 1
+                  },
+                  "series": [
+                    {
+                      "name": "L1-L2-L3 Vs GND",
+                      "values": [
+                        81.5,
+                        83.1,
+                        85.7,
+                        86.8,
+                        84.7,
+                        83.1,
+                        77.7,
+                        76.6,
+                        79.8,
+                        81.5,
+                        85.7,
+                        87.3
+                      ],
+                      "color": "navy",
+                      "labels": false
+                    }
+                  ],
+                  "source_note": "La serie graficada coincide con los valores corregidos a 40 °C de la tabla."
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_7_1",
+                  "name": "Grafica 7.1.",
+                  "title": "Comparativo Historico Indice de Polarizacion I.P.",
+                  "kind": "line",
+                  "smooth": true,
+                  "subtitle": "Camparativo Historico Indice de Polarizacion (IP) L1-L2-L2 Vs GND",
+                  "x": {
+                    "labels": [
+                      "16/09/2010",
+                      "5/11/2015",
+                      "AÑO 2018",
+                      "AÑO FEB 2020",
+                      "AÑO DIC 2020",
+                      "24/07/2021",
+                      "24/06/2023",
+                      "18/06/2024",
+                      "03/07/2025",
+                      "06/10/2026"
+                    ],
+                    "sublabels": [
+                      "GSS",
+                      "GSS",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "EMT",
+                      "GEW",
+                      "GEW",
+                      "GEW",
+                      "GEW"
+                    ],
+                    "rotate": true
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 5,
+                    "step": 0.5,
+                    "title": "Historico IP",
+                    "decimals": 2
+                  },
+                  "series": [
+                    {
+                      "name": "Valor I.P.",
+                      "values": [
+                        1.28,
+                        1.0,
+                        1.6,
+                        2.1,
+                        1.86,
+                        0.95,
+                        1.76,
+                        1.18,
+                        1.18,
+                        1.02
+                      ],
+                      "color": "navy",
+                      "labels": true,
+                      "bold_index": [
+                        9
+                      ]
+                    }
+                  ],
+                  "ref_lines": [
+                    {
+                      "value": 2.0,
+                      "label": "Valor Minimo Recomendable"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "analysis",
+              "title": "ANALISIS DE RESULTADOS - ENSAYO DE RESISTENCIA DE AISLAMIENTO E INDICE DE POLARIZACION (IP)",
+              "standard": "Norma aplicable: IEEE Std 43, Equipo empleado: Megger S1-1568 / Tensión de ensayo: 5 kV DC.",
+              "paragraphs": [
+                "El valor de resistencia de aislamiento obtenido al minuto se encuentran por debajo del límite recomendado (Valor mínimo: 100 MΩ ) lo cual se considera insatisfactorio, como tambien el valor obtenido de Índice de Polarización (I.P), lo que podría estar asociado a una ligera presencia de contaminación al interior de los devanados debido al área en la que opera este motor. Valor actual de I.P. en la grafica de tendencia permanece por debajo del valor recomendado.",
+                "Los valores obtenidos actualmente se tendrán como base para futuros análisis de pruebas Off-line."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "annex_section",
+          "id": "1.4.1",
+          "title": "Anexo 1.4.1. CAPACITANCIA A TIERRA (CTG) Ph L1-L2-L3 to Ground.",
+          "status": "NORMAL",
+          "children": [
+            {
+              "type": "key_value_analysis",
+              "key_label": "Valor - pF Ph 1 to Ground",
+              "value": "119 nF",
+              "analysis_label": "ANALISIS DE RESULTADOS:",
+              "analysis": "Valor obtenido de capacitancia a tierra (CTG) presentan un comportamiento normal, lo que evidencia en buen conexionado del Motor al sistema de pues a tierra."
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "widths": [
+            1,
+            1
+          ],
+          "children": [
+            {
+              "type": "annex_section",
+              "id": "1.5",
+              "title": "Anexo 1.5. MEDIAS DE RESISTENCIA DE DEVANDOS (Ph-Ph)",
+              "status": "NORMAL",
+              "children": [
+                {
+                  "type": "phase_table",
+                  "unit": "mΩ",
+                  "temp_label": "T. Dev - °C",
+                  "temp": "31,0",
+                  "phases": [
+                    {
+                      "label": "Fase L1 - L2",
+                      "measured": "2.799,00",
+                      "at20": "2.683,03"
+                    },
+                    {
+                      "label": "Fase L2 - L3",
+                      "measured": "2.798,00",
+                      "at20": "2.682,08"
+                    },
+                    {
+                      "label": "Fase L3 - L1",
+                      "measured": "2.798,00",
+                      "at20": "2.682,08"
+                    }
+                  ],
+                  "delta_pct": "0,02"
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_8",
+                  "name": "Grafica 8.",
+                  "title": "Comparativo Historico Resistencia de Devados Entre Fases y % Desbalances",
+                  "kind": "grouped_bar",
+                  "x": {
+                    "phases": [
+                      "L1-L2",
+                      "L2-L3",
+                      "L3-L1"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 6000,
+                    "step": 1000,
+                    "title": "mΩ",
+                    "decimals": 0
+                  },
+                  "groups": [
+                    {
+                      "label": "15/09/2010",
+                      "org": "GSS",
+                      "delta_pct": "0.13",
+                      "values": [
+                        2714.0,
+                        2715.0,
+                        2713.0
+                      ]
+                    },
+                    {
+                      "label": "29/07/2015",
+                      "org": "GSS",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2618.0,
+                        2619.0,
+                        2617.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO 2018",
+                      "org": "EMT",
+                      "delta_pct": "0.06",
+                      "values": [
+                        2675.0,
+                        2673.0,
+                        2676.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO FEB 2020",
+                      "org": "T.Remel sin Rotor",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2714.0,
+                        2712.0,
+                        2713.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO DIC 2020",
+                      "org": null,
+                      "delta_pct": "0.06",
+                      "values": [
+                        2701.0,
+                        2702.0,
+                        2699.0
+                      ]
+                    },
+                    {
+                      "label": "24/07/2021",
+                      "org": "EMT",
+                      "delta_pct": "0.04",
+                      "values": [
+                        2700.0,
+                        2699.0,
+                        2698.0
+                      ]
+                    },
+                    {
+                      "label": "25/06/2023",
+                      "org": "GEW",
+                      "delta_pct": "0.24",
+                      "values": [
+                        2984.12,
+                        2996.4,
+                        2993.56
+                      ]
+                    },
+                    {
+                      "label": "18/06/2024",
+                      "org": "GEW",
+                      "delta_pct": "0.05",
+                      "values": [
+                        2641.32,
+                        2641.32,
+                        2643.21
+                      ]
+                    },
+                    {
+                      "label": "03/07/2025",
+                      "org": "GEW",
+                      "delta_pct": "0.02",
+                      "values": [
+                        2652.19,
+                        2652.19,
+                        2653.14
+                      ]
+                    },
+                    {
+                      "label": "06/10/2026",
+                      "org": "GEW",
+                      "delta_pct": "0.02",
+                      "values": [
+                        2683.03,
+                        2682.08,
+                        2682.08
+                      ]
+                    }
+                  ],
+                  "decimals": 2,
+                  "color_by": "org"
+                },
+                {
+                  "type": "analysis",
+                  "standard": "Norma aplicable IEEE Std 115; IEEE Std 62.2",
+                  "paragraphs": [
+                    "La diferencia porcentual entre el valor de resistencia óhmica promedio y el obtenido en cada fase se encuentran  dentro del límite aceptable (Valor máximo: 3,0 %), lo que es satisfactorio.",
+                    "Comportamiento de los valores en la grafica de tendencia se consideran satisfactorio."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "annex_section",
+              "id": "1.6",
+              "title": "Anexo 1.6. MEDIAS DE INDUCTANCIAS (mH - Ph-Ph)",
+              "status": "NORMAL",
+              "children": [
+                {
+                  "type": "phase_table",
+                  "unit": "mH",
+                  "single_value": true,
+                  "phases": [
+                    {
+                      "label": "Fase L1 - L2",
+                      "value": "174,20"
+                    },
+                    {
+                      "label": "Fase L2 - L3",
+                      "value": "174,10"
+                    },
+                    {
+                      "label": "Fase L3 - L1",
+                      "value": "174,20"
+                    }
+                  ],
+                  "delta_pct": "0,04"
+                },
+                {
+                  "type": "chart",
+                  "id": "grafica_9",
+                  "name": "Grafica 9.",
+                  "title": "Camparativo Historico Valores de Inductancia entre Fases L1-L2-L3 y (% Desb.)",
+                  "kind": "grouped_bar",
+                  "x": {
+                    "phases": [
+                      "L1-L2",
+                      "L2-L3",
+                      "L3-L1"
+                    ]
+                  },
+                  "y": {
+                    "min": 0,
+                    "max": 400,
+                    "step": 100,
+                    "title": "mH",
+                    "decimals": 0
+                  },
+                  "groups": [
+                    {
+                      "label": "15/09/2010",
+                      "org": "GSS",
+                      "delta_pct": "0.152",
+                      "values": [
+                        175.5,
+                        175.5,
+                        175.1
+                      ]
+                    },
+                    {
+                      "label": "29/07/2015",
+                      "org": "GSS",
+                      "delta_pct": "0.27",
+                      "values": [
+                        174.8,
+                        174.1,
+                        174.8
+                      ]
+                    },
+                    {
+                      "label": "AÑO 2018",
+                      "org": "EMT",
+                      "delta_pct": "0.200",
+                      "values": [
+                        175.0,
+                        175.7,
+                        175.5
+                      ]
+                    },
+                    {
+                      "label": "AÑO FEB 2020",
+                      "org": "T.Remel sin Rotor",
+                      "delta_pct": "0.380",
+                      "values": [
+                        176.0,
+                        177.0,
+                        177.0
+                      ]
+                    },
+                    {
+                      "label": "AÑO DIC 2020",
+                      "org": null,
+                      "delta_pct": "0.08",
+                      "values": [
+                        174.7,
+                        174.6,
+                        174.4
+                      ]
+                    },
+                    {
+                      "label": "24/07/2021",
+                      "org": "EMT",
+                      "delta_pct": "0.060",
+                      "values": [
+                        175.33,
+                        175.19,
+                        175.34
+                      ]
+                    },
+                    {
+                      "label": "25/06/2023",
+                      "org": "GEW",
+                      "delta_pct": "0.061",
+                      "values": [
+                        175.3,
+                        175.1,
+                        174.8
+                      ]
+                    },
+                    {
+                      "label": "18/06/2024",
+                      "org": "GEW",
+                      "delta_pct": "0.403",
+                      "values": [
+                        174.2,
+                        174.1,
+                        173.1
+                      ]
+                    },
+                    {
+                      "label": "03/07/2025",
+                      "org": "GEW",
+                      "delta_pct": "0.038",
+                      "values": [
+                        174.1,
+                        174.0,
+                        174.0
+                      ]
+                    },
+                    {
+                      "label": "06/10/2026",
+                      "org": "GEW",
+                      "delta_pct": "0.038",
+                      "values": [
+                        174.2,
+                        174.1,
+                        174.2
+                      ]
+                    }
+                  ],
+                  "decimals": 2,
+                  "color_by": "org"
+                },
+                {
+                  "type": "analysis",
+                  "standard": "Norma aplicable IEEE Std 115; IEEE Std 62.2",
+                  "paragraphs": [
+                    "El porcentaje de desbalance inductivo obtenido entre las tres fases del estator se encuentra por debajo del limite máximo aceptable, descartando la presencia de corto entre espiras en el devanado, como también la baja influencia del rotor, lo que se considera satisfactorio. (Valor máximo: 7 %)."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</script>
+<script>
+const ASSETS = {"band": "data:image/png;base64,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"};
+const DOC = JSON.parse(document.getElementById('data').textContent);
+const T = DOC.theme, C = T.colors;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col = k => (k && C[k]) || k || C.blue;
+const nl = s => esc(s).replace(/\n/g,'<br>');
+const fmtN = (v,d) => Number(v).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const stBg = s => {const c=T.status_colors[s]||T.status_colors['NO TEST'];return `background:${c.bg};color:${c.fg}`};
+const pill = (s,extra='') => { const c=T.status_colors[s]||T.status_colors['NO TEST']; return `<span class="pill" style="background:${c.bg};color:${c.fg}" ${extra}>${esc(s)}</span>`; };
+
+/* ---------- Gráficas (SVG, Arial) ---------- */
+function chartSVG(ch){
+  const W=440, rot = ch.x && ch.x.rotate, sub = ch.x && ch.x.sublabels;
+  const isG = ch.kind==='grouped_bar';
+  const bottom = isG ? 84 : (rot ? 96 : (sub ? 52 : 38)) + (ch.x && ch.x.title ? 12:0);
+  const H = isG ? 300 : 232;
+  const m = {l:50,r:12,t:18,b:bottom}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const y=ch.y, sy = v => m.t + ph - (v-y.min)/(y.max-y.min)*ph;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="${esc(ch.name+' '+ch.title)}">`;
+  for(let v=y.min; v<=y.max+1e-9; v+=y.step){
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="#E3E6EB" stroke-width="1"/>`;
+    s+=`<text x="${m.l-5}" y="${sy(v)+3}" text-anchor="end" font-size="8.5" fill="#555">${fmtN(v,y.decimals>2?2:(y.step<1?1:(y.decimals===0?0:(y.max>=100?0:y.decimals))))}</text>`;
+  }
+  s+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ph}" stroke="#999"/><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="#999"/>`;
+  if(y.title) s+=`<text transform="translate(11 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" font-size="9" fill="#555">${esc(y.title)}</text>`;
+  const legend=[];
+  if(isG){
+    const g=ch.groups, nb=g.length*3, bw=pw/nb, orgC=T.chart_rules.org_colors;
+    g.forEach((gr,gi)=>{
+      const c = col(orgC[gr.org] || 'gray_light');
+      gr.values.forEach((v,pi)=>{
+        const x=m.l+(gi*3+pi)*bw, yy=sy(v);
+        s+=`<rect x="${x+.6}" y="${yy}" width="${bw-1.2}" height="${m.t+ph-yy}" fill="${c}"><title>${esc(gr.label)} · ${ch.x.phases[pi]}: ${fmtN(v,ch.decimals)}</title></rect>`;
+        s+=`<text transform="translate(${x+bw/2+3} ${yy-3}) rotate(-90)" font-size="6.8" fill="#333">${fmtN(v,ch.decimals)}</text>`;
+        const [a,b]=ch.x.phases[pi].split('-');
+        s+=`<text x="${x+bw/2}" y="${m.t+ph+9}" text-anchor="middle" font-size="6.5" fill="#444">${a}</text><text x="${x+bw/2}" y="${m.t+ph+17}" text-anchor="middle" font-size="6.5" fill="#444">${b}</text>`;
+      });
+      const cx=m.l+(gi*3+1.5)*bw;
+      s+=`<line x1="${m.l+gi*3*bw}" x2="${m.l+gi*3*bw}" y1="${m.t+ph}" y2="${H-4}" stroke="#D5D9E0" stroke-width=".6"/>`;
+      s+=`<text x="${cx}" y="${m.t+ph+30}" text-anchor="middle" font-size="7" fill="#333">Δ % ${gr.delta_pct.replace('.',',')}</text>`;
+      s+=`<text x="${cx}" y="${m.t+ph+42}" text-anchor="middle" font-size="6.8" font-weight="700" fill="#222">${esc(gr.label.replace('AÑO ',''))}</text>`;
+      if(gr.org) s+=`<text x="${cx}" y="${m.t+ph+52}" text-anchor="middle" font-size="6.5" fill="#444">${esc(gr.org.length>6?gr.org.split(' ')[0]:gr.org)}</text>`;
+    });
+    s+=`<line x1="${W-m.r}" x2="${W-m.r}" y1="${m.t+ph}" y2="${H-4}" stroke="#D5D9E0" stroke-width=".6"/>`;
+    const seen={}; g.forEach(gr=>{ if(gr.org&&!seen[gr.org]){seen[gr.org]=1; legend.push(`<span><i class="sq" style="background:${col(orgC[gr.org])}"></i>${esc(gr.org)}</span>`)}});
+  } else {
+    const cats=ch.x.labels, n=cats.length, band=pw/n, cx=i=>m.l+band*(i+.5);
+    if(ch.kind==='bar'){
+      ch.series.forEach(se=>{
+        se.values.forEach((v,i)=>{
+          const bw=band*.7, x=cx(i)-bw/2, yy=sy(v), last=se.highlight_last&&i===n-1;
+          s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${m.t+ph-yy}" fill="${col(se.color)}" ${last?'stroke="'+C.navy+'" stroke-width="1"':''}><title>${esc(cats[i])}: ${fmtN(v,y.decimals)}</title></rect>`;
+          if(se.labels){ const t=fmtN(v,y.decimals), b=last?'font-weight="700" fill="#000"':'fill="#555"';
+            if(se.rotate_labels) s+=`<text transform="translate(${cx(i)+3} ${m.t+ph-6}) rotate(-90)" font-size="7.5" ${b}>${t}</text>`;
+            else s+=`<text x="${cx(i)}" y="${yy-3}" text-anchor="middle" font-size="8" ${b}>${t}</text>`; }
+        });
+        legend.push(`<span><i class="sq" style="background:${col(se.color)}"></i>${esc(se.name)}</span>`);
+      });
+    } else {
+      ch.series.forEach(se=>{
+        const pts=se.values.map((v,i)=>[cx(i),sy(v)]);
+        let d=`M${pts[0][0]},${pts[0][1]}`;
+        if(ch.smooth){ for(let i=0;i<pts.length-1;i++){ const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+          d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`; } }
+        else d=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+        s+=`<path d="${d}" fill="none" stroke="${col(se.color)}" stroke-width="2" stroke-linejoin="round"/>`;
+        pts.forEach((p,i)=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col(se.color)}"><title>${esc(cats[i])}: ${fmtN(se.values[i],y.decimals)}</title></circle>`;
+          if(se.labels){ const b=(se.bold_index||[]).includes(i); s+=`<text x="${p[0]}" y="${p[1]-8}" text-anchor="middle" font-size="8.5" ${b?'font-weight="700" fill="#000"':'fill="#777"'}>${fmtN(se.values[i],y.decimals)}</text>`; } });
+        legend.push(`<span><i style="border-color:${col(se.color)}"></i>${esc(se.name)}</span>`);
+      });
+    }
+    cats.forEach((c,i)=>{
+      const yb=m.t+ph+11;
+      if(rot){ s+=`<text transform="translate(${cx(i)+3} ${yb}) rotate(-90)" text-anchor="end" font-size="7.5" fill="#333">${esc(c)}${sub?' · '+esc(sub[i]):''}</text>`; }
+      else { s+=`<text x="${cx(i)}" y="${yb}" text-anchor="middle" font-size="${n>6?6.8:8.5}" fill="#333">${esc(c)}</text>`;
+             if(sub) s+=`<text x="${cx(i)}" y="${yb+9}" text-anchor="middle" font-size="6.5" fill="#666">${esc(sub[i])}</text>`; }
+    });
+    if(ch.x.title) s+=`<text x="${m.l+pw/2}" y="${H-5}" text-anchor="middle" font-size="9" fill="#444">${esc(ch.x.title)}</text>`;
+  }
+  (ch.ref_lines||[]).forEach(r=>{
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(r.value)}" y2="${sy(r.value)}" stroke="${T.chart_rules.limit_line}" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+    legend.push(`<span><i class="dash" style="border-color:${T.chart_rules.limit_line}"></i>${esc(r.label)}</span>`);
+  });
+  return {svg:s+'</svg>', legend:legend.join('')};
+}
+function chartHTML(ch){
+  const r=chartSVG(ch);
+  return `<figure class="chart" style="margin:0" id="${ch.id}"><p class="ct">${esc(ch.name)} ${esc(ch.title)}</p>${ch.subtitle?`<p class="cs">${esc(ch.subtitle)}</p>`:''}${r.svg}<div class="legend">${r.legend}</div>${ch.source_note?`<div class="note">ⓘ ${esc(ch.source_note)}</div>`:''}</figure>`;
+}
+
+/* ---------- Esquema unifilar ---------- */
+function diagram(p){
+  const pt=p.points, X=[44,84,124];
+  let s=`<svg viewBox="0 0 168 230" font-family="Urbanist, Arial, sans-serif">`;
+  s+=`<rect x="22" y="14" width="124" height="4" rx="2" fill="${C.navy}"/><text x="84" y="10" text-anchor="middle" font-size="7.5" font-weight="700" fill="${C.navy}">BARRA 6,6 kV</text>`;
+  X.forEach((x,i)=>{
+    s+=`<line x1="${x}" x2="${x}" y1="18" y2="206" stroke="#555" stroke-width="1.4"/>`;
+    s+=`<rect x="${x-6}" y="38" width="12" height="20" fill="#fff" stroke="${C.navy}" stroke-width="1.4"/><line x1="${x-5}" x2="${x+5}" y1="58" y2="38" stroke="${C.navy}"/>`;
+    s+=`<rect x="${x-5}" y="92" width="10" height="22" fill="#fff" stroke="#C9741A" stroke-width="1.4"/>`;
+    s+=`<circle cx="${x}" cy="140" r="3" fill="${C.blue}"/>`;
+  });
+  s+=`<text x="84" y="33" text-anchor="middle" font-size="7" fill="#555">Interruptor</text><text x="84" y="88" text-anchor="middle" font-size="7" fill="#555">Cable / TC</text>`;
+  // punto 0 (off-line)
+  s+=`<line x1="22" x2="146" y1="70" y2="70" stroke="${C.green}" stroke-width="1.6" stroke-dasharray="4 2"/><circle cx="154" cy="70" r="7" fill="${C.green}"/><text x="154" y="73" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">0</text>`;
+  // punto 11 (on-line)
+  s+=`<line x1="22" x2="146" y1="140" y2="140" stroke="#D62828" stroke-width="1.6" stroke-dasharray="4 2"/><circle cx="154" cy="140" r="8" fill="#D62828"/><text x="154" y="143" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">11</text>`;
+  s+=`<circle cx="84" cy="208" r="16" fill="#fff" stroke="${C.blue}" stroke-width="2.5"/><text x="84" y="214" text-anchor="middle" font-size="17" font-weight="800" fill="${C.blue}">${esc(p.load)}</text>`;
+  [44,84,124].forEach(x=>s+=`<line x1="${x}" x2="${x}" y1="192" y2="206" stroke="#555" stroke-width="1.4"/>`);
+  return s+'</svg>';
+}
+
+/* ---------- Componentes ---------- */
+const R = {
+ title_bar:c=>`<div class="title-bar">${esc(c.text)}</div>`,
+ section_label:c=>`<div class="section-label">${esc(c.text)}</div>`,
+ info_grid:c=>`<div class="info-grid" style="grid-template-columns:repeat(${c.columns},1fr)">${c.items.map(i=>i?`<div class="info-item"><small>${esc(i.label)}</small><span>${esc(i.value)}</span></div>`:'<div class="info-item empty"></div>').join('')}</div>`,
+ panel_row:c=>`<div class="panel-row" style="grid-template-columns:${c.widths.map(w=>w+'fr').join(' ')}">${c.panels.map(p=>R[p.type](p)).join('')}</div>`,
+ nameplate:c=>`<div class="card"><h4>${esc(c.title)}</h4><div class="inner"><div class="np">${c.items.map(i=>i?`<div><b>${esc(i[0])}</b><span>${esc(i[1])}</span></div>`:'<div></div>').join('')}</div></div></div>`,
+ connection_diagram:c=>`<div class="card"><h4>${esc(c.title)}</h4><div class="inner" style="display:flex;flex-direction:column;gap:2px;align-items:center">
+   ${(()=>{const [a,b]=c.points;return `<div style="text-align:center;font-size:10px"><b style="color:${C.green};font-size:12px">${a.mode}</b><br>${a.label} · ${a.test_date_label}<br><b>${esc(a.test_date)}</b></div>`})()}
+   <div style="width:150px">${diagram(c)}</div>
+   ${(()=>{const [a,b]=c.points;return `<div style="text-align:center;font-size:10px"><b style="color:#D62828;font-size:12px">${b.mode}</b><br>${b.label} · ${b.test_date_label}<br><b>${esc(b.test_date)}</b></div>`})()}</div></div>`,
+ global_condition:c=>`<div class="card"><h4>${esc(c.title)}</h4><div class="inner"><div class="cond-head"><span></span><span>${esc(c.indicator_title)}</span></div>
+   ${c.levels.map(l=>`<div class="cond ${l.key===c.active?'active':''}"><span>${esc(l.text)}</span>${pill(l.key)}<span class="mark">${l.key===c.active?'◀':''}</span></div>`).join('')}
+   <div class="rule">Condición global actual: <b>${esc(c.active)}</b> — ${esc(c.rule)}</div></div></div>`,
+ test_modes:c=>`<div class="modes">${c.modes.map(m=>{
+   const rows=[];
+   m.zones.forEach(z=>{
+     const zs=z.status ? z.rows.length : 0;
+     z.rows.forEach((r,ri)=>{
+       let st=''; const stat=z.status||r.status;
+       if(z.status){ if(ri===0) st=`<td class="st" rowspan="${z.rows.length}" style="${stBg(stat)}">${pill(stat)}</td>`; }
+       else { let span=1; for(let k=ri+1;k<z.rows.length&&z.rows[k].status===stat&&!z.rows[k].highlight===!r.highlight&&false;k++)span++;
+         const prev=z.rows[ri-1]; if(!(prev&&prev.status===stat&&!!prev.highlight===!!r.highlight)){ let n=1; for(let k=ri+1;k<z.rows.length&&z.rows[k].status===stat&&!!z.rows[k].highlight===!!r.highlight;k++)n++; st=`<td class="st" rowspan="${n}" style="${stBg(stat)}">${pill(stat)}</td>`; } }
+       const res = r.result==null ? '<span class="empty-val">—</span>' : esc(r.result);
+       rows.push(`<tr class="${r.highlight?'hl':''}">${ri===0?`<td class="zone" rowspan="${z.rows.length}">${esc(z.zone)}</td>`:''}<td>${esc(r.test)}</td><td class="res">${res}</td>${st}</tr>`);
+     });
+   });
+   return `<div class="card mode ${m.accent}" style="border-radius:6px"><h5><i></i>${esc(m.title)}</h5><table class="t"><thead><tr>${m.columns.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;}).join('')}</div>`,
+ text_panels:c=>`<div class="tp-grid" style="grid-template-columns:repeat(${c.columns},1fr)">${c.panels.map(p=>`<div class="card tp" id="${p.id}"><h4 style="text-align:left">${esc(p.title)}</h4><div class="inner">${p.paragraphs.map(t=>`<p>${nl(t)}</p>`).join('')}</div></div>`).join('')}</div>`,
+ annex_header:c=>`<div class="annex-h"><div><div class="a1">${esc(c.title)}</div><div class="a2">${esc(c.subtitle)}</div></div><div class="a2" style="text-align:right">${c.fields.map(f=>`${esc(f[0])}: <b>${esc(f[1])}</b>`).join('<br>')}</div></div>`,
+ annex_section:c=>`<section class="annex" id="anexo_${c.id}"><header><h3>${esc(c.title)}</h3>${pill(c.status)}</header><div class="annex-body">${c.children.map(x=>R[x.type](x)).join('')}</div></section>`,
+ env_conditions:c=>`<div class="env"><dl><dt>T. Amb</dt><dd>: ${esc(c.t_amb)}</dd><dt>T. Dev</dt><dd>: ${esc(c.t_dev)}</dd><dt>% RH</dt><dd>: ${esc(c.rh)}</dd>${c.fc?`<dt>FC</dt><dd>: ${esc(c.fc)}</dd>`:''}</dl><div class="cfg">${esc(c.config)}</div></div>`,
+ data_table:c=>{
+   const mc=(c.merged_cells||[])[0];
+   return `${c.caption?`<div class="cap">${esc(c.caption)}</div>`:''}<table class="t"><thead><tr>${c.columns.map(h=>`<th>${esc(h.label)}</th>`).join('')}</tr></thead><tbody>${c.rows.map((r,ri)=>`<tr class="${r.bold?'b':''}">${c.columns.map(h=>{
+     if(mc&&h.key===mc.column){ return ri===0?`<td class="ctr" rowspan="${mc.rowspan}" style="font-weight:800;font-size:13px">${esc(mc.value)}</td>`:''; }
+     if(r.span_last && h.key==='c') return '';
+     const span = r.span_last && h.key==='m' ? ' colspan="2" class="ctr"' : ` class="${h.align==='right'?'num':h.align==='center'?'ctr':''}"`;
+     return `<td${span}>${esc(r[h.key])}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`; },
+ analysis:c=>`<div class="an">${c.title?`<h6>${esc(c.title)}</h6>`:''}${c.standard?`<div class="std">${esc(c.standard)}</div>`:''}${(c.paragraphs||[]).map(p=>`<p>${nl(p)}</p>`).join('')}</div>`,
+ analysis_list:c=>`<div class="an-list">${c.items.map(i=>`<div class="an"><h6>${esc(i.title)}</h6><p>${esc(i.text)}</p></div>`).join('')}</div>`,
+ chart_grid:c=>`<div class="chart-grid" style="grid-template-columns:repeat(${c.columns},1fr)">${c.charts.map(chartHTML).join('')}</div>`,
+ chart:c=>chartHTML(c),
+ split:c=>`<div class="split" style="grid-template-columns:${c.widths.map(w=>w+'fr').join(' ')}">${c.children.map(x=>`<div style="min-width:0;display:flex;flex-direction:column;gap:9px">${R[x.type](x)}</div>`).join('')}</div>`,
+ key_value_analysis:c=>`<div class="kv"><div class="k">${esc(c.key_label)}</div><div class="v">${esc(c.value)}</div><div class="k">${esc(c.analysis_label)}</div><div class="v l">${esc(c.analysis)}</div></div>`,
+ phase_table:c=>{
+   const ph=c.phases;
+   if(c.single_value) return `<table class="t ph"><thead><tr><th>Terminal</th>${ph.map(p=>`<th>${esc(p.label)}</th>`).join('')}</tr></thead><tbody><tr><td class="ctr" style="font-weight:800">${esc(c.unit)}</td>${ph.map(p=>`<td class="blue">${esc(p.value)}</td>`).join('')}</tr><tr><td class="ctr" style="font-weight:800">Δ %</td><td colspan="3" class="blue">${esc(c.delta_pct)}</td></tr></tbody></table>`;
+   return `<table class="t ph"><thead><tr><th>Terminal</th>${ph.map(p=>`<th colspan="2">${esc(p.label)} (${esc(c.unit)})</th>`).join('')}</tr><tr><th>${esc(c.temp_label)}</th>${ph.map(()=>'<th>Medido</th><th>@20°C</th>').join('')}</tr></thead><tbody><tr><td class="ctr" style="font-weight:800">${esc(c.temp)}</td>${ph.map(p=>`<td>${esc(p.measured)}</td><td class="blue">${esc(p.at20)}</td>`).join('')}</tr><tr><td class="ctr" style="font-weight:800">Δ %</td><td colspan="6" class="blue">${esc(c.delta_pct)}</td></tr></tbody></table>`; }
+};
+document.getElementById('app').innerHTML = DOC.pages.map(pg=>`
+<article class="page" id="${pg.id}">
+  <img class="band" src="${ASSETS.band}" alt="GECELCA · ${esc(T.slogan)}">
+  <div class="page-body">${pg.components.map(c=>R[c.type](c)).join('')}</div>
+  <div class="foot">Página <b>${pg.number}</b></div>
+</article>`).join('');
+</script>
+</body>
+</html>

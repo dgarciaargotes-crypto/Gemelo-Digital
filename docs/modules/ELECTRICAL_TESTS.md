@@ -4,6 +4,8 @@
 **Origen del catálogo:** secciones 5.1 y 5.2 del prompt de la Fase 3 (usuario, 2026-11-08) y `docs/NORMAS_TECNICAS.md`.
 **Código:** `backend/app/database/test_catalog_seed.py`; carga con `python -m app.database.seed --test-catalog`.
 
+**Relacionado:** la carga de informes consolidados por unidad y su extracción con IA (FR-14) están en `ELECTRICAL_REPORT_IMPORT.md`. Por decisión del usuario del 2026-11-09, las pruebas eléctricas considerarán **solo los parámetros del JSON de referencia**: ese documento tiene la lista cerrada y el destino de cada tipo actual (§3). Hasta que se implemente, el catálogo descrito aquí sigue vigente en el código.
+
 ## 1. Reglas del catálogo
 
 - Ningún parámetro tiene rango informativo, límite ni criterio de aceptación.

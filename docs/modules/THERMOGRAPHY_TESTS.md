@@ -59,6 +59,16 @@ El 2026-11-08 el usuario entregó una imagen real de una HIKMICRO M30. Se analiz
 
 Para obtener temperaturas por píxel se necesita HIKMICRO Analyzer o un SDK oficial, y contrastar el resultado con la cámara (`docs/THERMOGRAPHY_RJPEG.md` §6). Mientras tanto, el estado es «radiométrica detectada, no decodificada».
 
+### 3.1. HIKMICRO Analyzer disponible (2026-11-09)
+
+El usuario confirmó que GECELCA dispone de **HIKMICRO Analyzer**. No se dispone del SDK. Esto no cambia el código actual, pero define la vía para tener temperaturas trazables. **Nada de lo siguiente está implementado; requiere plan y autorización.**
+
+1. **Importar lo que exporta Analyzer.** El analista abre la imagen en Analyzer y exporta el informe o la matriz de temperaturas. Ese archivo se carga como evidencia de la prueba y los valores (máxima, mínima, promedio, puntos y regiones) entran como «extraídos de archivo», con cita del documento.
+2. **La imagen no cambia de estado.** Sigue como «radiométrica detectada, no decodificada»: la aplicación no decodifica, registra lo que calculó el software oficial.
+3. **Validación posible de un decodificador propio.** Con una matriz exportada por Analyzer y su imagen original se puede comprobar si una conversión de los valores en bruto de `HDRI` reproduce las temperaturas. Solo si coincide en varias imágenes, dentro de una tolerancia aprobada, se podría marcar `radiometric_decoded` (ADR-019).
+
+Falta por conocer: qué formatos exporta la versión instalada de Analyzer (CSV de matriz, informe PDF o Word) y una exportación de ejemplo.
+
 Las posiciones de `HIPT` se corroboraron con **una sola muestra** (firmware V5.5.87). Por eso el borrador las marca como «posición corroborada en una muestra» y pide confirmarlas.
 
 ## 4. Otros fabricantes

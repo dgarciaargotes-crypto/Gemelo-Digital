@@ -1,18 +1,39 @@
-# AGENTS.md — Instrucciones de proyecto para OpenCode
+# AGENTS.md — Instrucciones de proyecto para agentes de IA
+
+Aplica a cualquier agente que trabaje en este repositorio (OpenCode, Claude Code u otro). Lea este archivo completo antes de proponer o cambiar algo.
+
+## Por dónde empezar
+
+1. **Estado actual:** `docs/ROADMAP.md`, sección «Estado real». Indica qué está hecho, qué está autorizado y qué sigue.
+2. **Requisitos:** `spec.md`. Los requisitos son FR-01 a FR-14; los criterios de aceptación, CA-01 a CA-39.
+3. **Módulo en el que va a trabajar:** su archivo en `docs/modules/` y los ADR que cita.
+4. **Últimos cambios:** `CHANGELOG.md`.
+
+Situación al 2026-11-09:
+- **Implementado:** Fase 1, Fase 2 (hitos 2A a 2D) y Fase 3 hitos 3A, 3B y 3C. Rama `fase3-prueba-motor`.
+- **Autorizado y sin empezar:** Hito 3D (historial técnico, evaluaciones y referencias normativas).
+- **Especificado y sin autorizar:** FR-14, informes consolidados de pruebas eléctricas con IA (hitos 5A a 5C). Punto de entrada: `docs/modules/ELECTRICAL_REPORT_IMPORT.md`, que incluye las precisiones P-1 a P-7 del usuario y las decisiones abiertas.
+- **Bloqueo conocido:** el criterio por normativas no puede calcular hasta recibir los umbrales por nivel de cada parámetro, con su norma, edición y cláusula (decisión abierta D-11). El criterio de la contratista no depende de eso.
+
+Forma de trabajo acordada con el usuario: un hito cada vez; presentar el plan antes de programar; esperar autorización al terminar cada hito; hacer commits solo cuando el usuario lo autoriza.
 
 ## Misión
 Construir incrementalmente un prototipo web para la gestión de condición de los motores de media tensión de las unidades 1 y 2 de Termoguajira. El sistema debe centralizar DATA_MOTOR, PRUEBA_MOTOR, archivos originales, intervenciones, tendencias y análisis asistido por IA con trazabilidad y aprobación humana.
 
 ## Restricciones confirmadas
-- El inventario abarca **más de 30 motores entre las dos unidades**; el número final no está verificado. No fijar límites de cantidad en el modelo de datos, formularios o importaciones.
+- El inventario inicial es de **42 motores: 23 en la Unidad 1 y 19 en la Unidad 2** (listados del usuario; el de la Unidad 2 se recibió el 2026-11-09 con 17 motores y el usuario añadió las bombas de circulación A y B). Son listados semilla sin verificar contra planta. No fijar límites de cantidad en el modelo de datos, formularios o importaciones.
 - El plazo de entrega es inferior a dos meses; la fecha exacta sigue pendiente.
 - Hay documentos dispersos y solo algunos informes de ejemplo. La identidad/codificación común de cada motor aún debe investigarse.
 - Existen registros de órdenes/intervenciones con fechas y resultados.
-- El usuario informa que existe una API/proveedor de IA autorizado bajo ciertas condiciones. El proveedor y el alcance específico del uso con documentos de planta deben registrarse antes de activarlo.
+- El usuario informa que existe una API/proveedor de IA autorizado bajo ciertas condiciones. El 2026-11-09 indicó que el proveedor es la **API de Claude**. Faltan por registrar el producto, el modelo, la retención, la región y el alcance autorizado con documentos de planta; deben registrarse antes de enviar un informe real.
 - No hay permisos confirmados para Microsoft 365, SharePoint, Entra ID ni alojamiento corporativo.
 - El objetivo futuro de acceso es personal autorizado desde red corporativa o VPN; no es acceso público anónimo.
 - El visor PDF deseado es PDF.js.
-- Se recibió un inventario preliminar de 23 motores para Unidad 1; Unidad 2 está pendiente y el total informado supera 30. Ver `docs/UNIT1_MOTOR_INVENTORY.md` y `data/seeds/unidad_1_motores.csv`.
+- Inventarios semilla: Unidad 1 en `docs/UNIT1_MOTOR_INVENTORY.md` y `data/seeds/unidad_1_motores.csv` (cargado en la base local); Unidad 2 en `docs/UNIT2_MOTOR_INVENTORY.md` y `data/seeds/unidad_2_motores.csv` (**aún no cargado**; el usuario confirmó que la bomba de circulación C existe).
+- Los informes de pruebas eléctricas llegan **consolidados por unidad**, con una sección por motor y resultados ONLINE y OFFLINE. Su estructura de referencia es `docs/contracts/informe-pruebas-motor-v1.0.ejemplo-u1.json` y su presentación sigue la guía `docs/reference/informe_motor_u1.guia-visual.html`.
+- Referencias técnicas entregadas por el usuario para evaluar la condición: IEEE Std 112, 1415, 43, 286 y 519; NEMA MG-1; EPRI «Motors»; DOBLE; ABB-MARCOMBO; ABECEDARIO; ISO 10816. Sin edición ni cláusulas todavía (`docs/NORMAS_TECNICAS.md` §F).
+- El usuario entregó el isotipo «G» en blanco (`frontend/public/assets/branding/isotipo_G_blanco.png`). Los demás logotipos siguen pendientes.
+- La cámara termográfica es una **HIKMICRO M30** y GECELCA dispone de **HIKMICRO Analyzer** (confirmado por el usuario el 2026-11-09). No se dispone del SDK.
 - La identidad visual vigente es **GECELCA Brand Spec 1.0**, suministrada por el usuario el 2026-10-30. Es la fuente de verdad y reemplaza las preferencias visuales anteriores. Ver `docs/UI_DESIGN_SYSTEM.md` y `docs/brand/gecelca-brand-spec-v1.0.json`.
 - Usar Urbanist como única fuente de interfaz y Arial exclusivamente en gráficas. No ofrecer selector Aptos.
 - Paleta confirmada: `#0050B6`, `#00A54E`, `#002F6D`, `#91D9EA`, `#7F7F7F`, `#D9D9D9`, `#000000`, `#FFFFFF`; `#C00000` solo para pérdidas, Tmax y valores críticos. El anterior `#002F6` queda resuelto como `#002F6D`.
@@ -26,10 +47,12 @@ Construir incrementalmente un prototipo web para la gestión de condición de lo
 - `docs/DATA_MODEL.md`: modelo de datos.
 - `docs/NORMAS_TECNICAS.md`: referencia normativa y aplicabilidad.
 - `docs/THERMOGRAPHY_RJPEG.md`: reglas para termografías.
-- `docs/UNIT1_MOTOR_INVENTORY.md`: inventario semilla de U1.
+- `docs/UNIT1_MOTOR_INVENTORY.md` y `docs/UNIT2_MOTOR_INVENTORY.md`: inventarios semilla.
+- `docs/modules/`: especificación de cada módulo. Para FR-14, `ELECTRICAL_REPORT_IMPORT.md`.
+- `docs/contracts/`: contratos de datos. `informe-pruebas-motor-v1.0.ejemplo-u1.json` es el contrato de salida de la extracción de informes eléctricos.
+- `docs/reference/`: material de referencia del usuario. `informe_motor_u1.guia-visual.html` muestra la composición deseada; sus colores no rigen.
 - `docs/UI_DESIGN_SYSTEM.md`: identidad visual y preferencias de interfaz.
-- `docs/SECURITY.md`: seguridad.
-- `docs/RISK_REGISTER.md`: riesgos.
+- `docs/SECURITY.md` y `docs/RISK_REGISTER.md`: **no existen todavía en el repositorio**; hasta que se escriban, rigen las reglas de seguridad de este archivo.
 - `docs/ROADMAP.md`: fases y prioridades.
 - `docs/decisions/`: decisiones registradas.
 
@@ -68,6 +91,18 @@ Construir incrementalmente un prototipo web para la gestión de condición de lo
 32. Navegación obligatoria (FR-12): Inicio con U1 y U2 en grande → unidad en cuadrícula de tres columnas (solo el nombre del motor) → menú del motor (documentación o pruebas) → pruebas por categoría (eléctricas, vibraciones, termográficas). `/inventario` es administración; no sustituye este recorrido.
 33. Toda zona de arrastrar y soltar (FR-13) tiene alternativa por botón y teclado, guarda en la biblioteca del motor donde se soltó, conserva el original intacto y pide confirmar la categoría documental.
 34. Las tablas técnicas de un documento solo muestran datos registrados con su fuente (ficha DATA_MOTOR, mediciones transcritas). Nunca se completan con valores deducidos; la extracción automática es FR-08 y produce borradores.
+35. Informes consolidados (FR-14): el PDF se carga **una vez por unidad** y se conserva íntegro. No se divide ni se copia por motor; cada registro cita el informe y sus páginas.
+36. El contrato de salida de la extracción es `gecelca.informe-pruebas-motor/1.0`. No crear otra organización por informe. Toda respuesta de la IA se valida contra el esquema antes de guardarse; si no cumple, se rechaza completa y queda registrada.
+37. La IA **transcribe**: devuelve el texto de la fuente con su página. No convierte unidades, no corrige cifras ni textos, no completa vacíos y no resuelve las discrepancias del informe: las señala. Números y unidades se interpretan en el backend con reglas deterministas.
+38. La «distribución automática» termina en una **previsualización editable** de los datos transcritos, por motor. El usuario corrige lo necesario y **decide si aprueba o no** cada sección. Nada llega al historial de un motor antes de esa decisión. Cada corrección conserva el valor transcrito, el corregido, el autor y la fecha. Un informe nuevo agrega registros; nunca sobrescribe campañas anteriores.
+39. El motor de una sección se asigna solo con coincidencia única contra el inventario de la unidad (nombre normalizado o alias). En cualquier otro caso queda **sin asignar y en revisión manual**.
+40. Condición de las pruebas eléctricas (ADR-022, decisión del usuario del 2026-11-09): la aplicación **calcula** la condición por ensayo con reglas versionadas y la condición global como el peor nivel entre los ensayos aplicables. Niveles: `NORMAL`, `OBSERVACION`, `PRECAUCION`, `SEVERO`; `NO APLICA` y `NO TEST` no participan. Hay **dos criterios, activables por separado: por normativas (reglas aprobadas) y de la contratista (estados que declara el informe)**. Las dos condiciones se guardan siempre, se muestran lado a lado cuando ambos están activos y nunca se mezclan ni se muestran sin el nombre de su criterio. Sigue prohibido calcular porcentajes o índices numéricos de salud.
+41. El proveedor de IA se usa solo desde el backend, detrás de `AIProvider`, con la clave en variables de entorno. Las pruebas automáticas usan el adaptador simulado y un informe sintético; ninguna llama a la API real.
+42. HIKMICRO: mientras no exista un decodificador validado, las temperaturas de una termografía entran transcritas o importadas de una exportación de HIKMICRO Analyzer, citada como evidencia. La imagen sigue marcada «radiométrica detectada, no decodificada».
+43. Una regla de condición no calcula sin referencia, edición, cláusula o tabla, alcance y aprobador registrados (CA-11). **No completar umbrales por nivel ni atribuirlos a una cláusula que no se haya leído.** Un ensayo sin regla aprobada se muestra como «sin criterio aprobado» y no participa en la condición global.
+44. Pruebas eléctricas: **lista cerrada de parámetros**, la del contrato JSON (`docs/modules/ELECTRICAL_REPORT_IMPORT.md` §3). No añadir parámetros que el JSON no contenga. Los tipos del catálogo que no están en el JSON se desactivan; no se borran.
+45. Colores: **solo la paleta GECELCA**, también en estados y gráficas. `#C00000` queda para `SEVERO` y la línea de criterio. No usar los colores de la guía HTML (`#FFC20E`, `#D62828`, `#808080` y otros). El estado siempre lleva su nombre escrito.
+46. Discrepancias dentro de un informe: la IA las señala con los dos valores; el usuario decide en la previsualización. Ningún agente las resuelve por su cuenta.
 
 ## Requisitos mínimos de calidad
 - Validar tipos, tamaños, MIME, extensión y contenido del archivo.

@@ -9,4 +9,12 @@ Colocar aquí los PNG/SVG autorizados que entregue el usuario/empresa. Variantes
 - `isotipo_G_sobre_verde`: avatar/acciones destacadas.
 - `isotipo_G_sobre_azul`: menú lateral y cabecera móvil.
 
-Los nombres indicados son alias lógicos; al recibir los archivos reales, registrar sus nombres/rutas en la configuración. No recrear, deformar, rotar, recolorear, recortar ni añadir sombras. Mantener relación de aspecto, transparencia y margen de seguridad. No hay arte final incluido todavía.
+Los nombres indicados son alias lógicos; al recibir los archivos reales, registrar sus nombres/rutas en la configuración. No recrear, deformar, rotar, recolorear, recortar ni añadir sombras. Mantener relación de aspecto, transparencia y margen de seguridad. 
+
+## Recursos recibidos
+
+| Archivo | Recibido | Descripción | Uso |
+|---|---|---|---|
+| `isotipo_G_blanco.png` | 2026-11-09 | Isotipo «G» blanco sobre fondo transparente, 498 × 498 px. Guardado sin modificar | Fondos azules: menú lateral y cabecera móvil (`isotipo_G_sobre_azul`). **Aún no se usa en la interfaz** |
+
+Siguen pendientes los logotipos horizontales y las demás variantes del isotipo.

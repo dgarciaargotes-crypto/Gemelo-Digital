@@ -58,5 +58,27 @@ Cada `TechnicalRule` debe incluir, como mínimo:
 ## E. Estado normativo en la aplicación
 Valores posibles: `referencia_pendiente`, `verificada`, `aprobada_para_uso`, `suspendida` o `obsoleta`. Solo `aprobada_para_uso` puede alimentar alertas normativas automáticas. Las demás pueden aparecer como documentación informativa con su estado claramente mostrado.
 
+## F. Referencias entregadas por el usuario para evaluar la condición (2026-11-09)
+
+El usuario indicó que la condición de las pruebas eléctricas se calcula de acuerdo con estas normas y esta documentación (ADR-022). Se registran **como fueron entregadas**. Faltan la edición de cada una, la confirmación de su vigencia y las cláusulas o tablas que sustentan cada criterio. Estado de todas: `referencia_pendiente`.
+
+| Referencia | Título entregado | Uso previsto | Pendiente |
+|---|---|---|---|
+| IEEE Std 112 | IEEE Standard Test Procedure for Polyphase Induction Motors and Generators | Procedimientos de ensayo | Edición y cláusulas. El texto recibido decía «EEE Std 112» |
+| IEEE Std 1415 | IEEE Guide for Induction Machinery Maintenance Testing and Failure Analysis | Ensayos de mantenimiento y análisis de fallas | Edición y cláusulas |
+| IEEE Std 43 | IEEE Recommended practices for testing insulation resistance of rotating machinery | Resistencia de aislamiento, IP y step voltage | Edición. La sección A advierte que IEEE 43-2013 figura como inactiva en el catálogo de IEEE: confirmar cuál se usa |
+| IEEE Std 286 | IEEE Recommended practice for measurements of power factor tip-up of electrical machinery stator coil insulation | Factor de potencia y Tip-Up | Edición y cláusulas |
+| IEEE Std 519 | IEEE Recommended Practices and Requirements for Harmonic Control in Electrical Power Systems | THD de tensión y de corriente | Edición y cláusulas |
+| NEMA MG-1 | — | Desbalance de tensión y características del motor | Edición y secciones |
+| EPRI | «Motors» | Documentación de referencia | Identificar el documento y su edición |
+| DOBLE | Reference Book on Rotating Machinery | Factor de potencia, capacitancia y Tip-Up | Edición y páginas |
+| ABB-MARCOMBO | Técnicas para el mantenimiento y diagnóstico de máquinas eléctricas rotativas | Documentación de referencia | Edición y páginas |
+| ABECEDARIO | Motores de inducción, «Técnicas de mantenimiento predictivo» | Documentación de referencia | Identificar el documento y su edición |
+| ISO 10816 (1995) | Vibración mecánica. Evaluación de la vibración en una máquina mediante medidas en partes no rotativas | Vibraciones. No interviene en las pruebas eléctricas | Parte de la norma y clase de máquina. La sección B recoge las ediciones posteriores |
+
+La columna «Uso previsto» es la asociación habitual por tema, propuesta para ordenar el trabajo. **No afirma que una cláusula concreta contenga un límite concreto.** El informe del contratista cita además IEEE Std 115 e IEEE Std 62.2 para resistencia de devanados e inductancia; no están en la lista del usuario.
+
+Para que una regla calcule hace falta, por cada parámetro, la tabla de umbrales por nivel con su referencia, edición y cláusula (`docs/modules/ELECTRICAL_REPORT_IMPORT.md` §6.4). Ningún agente debe redactar esos valores de memoria.
+
 ## Advertencia académica y de seguridad
 Esta matriz es un punto de partida documentado para el diseño, no una declaración de conformidad de Termoguajira ni asesoramiento para intervenir un motor concreto. Las ediciones y la aplicabilidad deben confirmarse con el responsable técnico, los procedimientos de planta, el fabricante y las licencias disponibles antes de usar límites en un entorno operativo.

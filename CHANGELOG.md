@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## v0.12 — 2026-11-09 — Precisiones del usuario sobre FR-14 (solo documentación)
+- **Borrador modificable:** la distribución automática termina en una previsualización editable; el usuario aprueba o no cada sección. Las correcciones conservan el valor transcrito.
+- **Condición calculada (ADR-022):** la aplicación calcula la condición por ensayo y la global con reglas basadas en las normas y la documentación. Cambia el principio anterior de no clasificar. Sigue sin porcentajes de salud. **Bloqueada** hasta recibir los umbrales por nivel (D-11).
+- **Dos criterios activables:** por normativas y de la contratista, que se muestran lado a lado cuando ambos están activos (CA-39). El de la contratista no depende de la tabla de umbrales.
+- **Confirmado por el usuario:** la bomba de circulación C de la Unidad 2 existe; «Precaución» usa azul oscuro; el Hito 3D va primero.
+- **Referencias técnicas del usuario** registradas en `docs/NORMAS_TECNICAS.md` §F, sin edición ni cláusulas.
+- **Contrato JSON:** gráfica 2 corregida a 1,05 % y colores del tema llevados a la paleta GECELCA.
+- **Parámetros eléctricos:** lista cerrada, la del JSON. Descargas parciales salen del catálogo activo cuando se implemente.
+- **Guía visual** del usuario en `docs/reference/informe_motor_u1.guia-visual.html`; se toma la composición, no los colores.
+- **Unidad 2:** 19 motores, con las bombas de circulación A y B. Total inicial: 42.
+- **Marca:** isotipo «G» en blanco guardado en `frontend/public/assets/branding/`.
+- **SDD:** `spec.md` v0.12 (CA-35 a CA-39), AGENTS reglas 38, 40 y 43 a 46, ADR-021 actualizado y ADR-022 nuevo.
+
+## v0.11 — 2026-11-09 — Especificación de FR-14 e inventario de la Unidad 2 (solo documentación)
+- **FR-14 (nuevo):** informes consolidados de pruebas eléctricas por unidad, interpretados con la API de Claude y distribuidos por motor en ONLINE y OFFLINE. Especificado en `docs/modules/ELECTRICAL_REPORT_IMPORT.md` y ADR-021 (propuesta). **Sin código.**
+- **Contrato de salida:** `docs/contracts/informe-pruebas-motor-v1.0.ejemplo-u1.json`, entregado por el usuario.
+- **Criterios de aceptación** CA-27 a CA-34 y reglas 35 a 42 de AGENTS.
+- **Inventario de la Unidad 2:** 17 motores en `docs/UNIT2_MOTOR_INVENTORY.md` y `data/seeds/unidad_2_motores.csv`. No se cargó en la base. Total inicial: 40 motores (ampliado en la v0.12).
+- **ROADMAP:** hitos 5A a 5C; Hito 3D autorizado; orden 3D → 5A → 5B → 5C → Fase 4 propuesto.
+- **Termografía:** el usuario confirmó que dispone de HIKMICRO Analyzer; se documenta la vía de importación de su exportación.
+- **AGENTS.md:** sección «Por dónde empezar» para cualquier agente de IA.
+- **Commit** del Hito 3C con 2B y 2D (`ed15d6b`), autorizado por el usuario.
+
 ## v0.10 — 2026-11-09 — Hitos 2B y 2D: navegación por unidad y motor, DATA_MOTOR y carga por arrastre
 - **Inicio:** selección de unidad con **U1** y **U2** en grande y la cantidad real de motores.
 - **Unidad:** cuadrícula de **tres columnas** con solo el nombre de cada motor; adaptable a móvil; retirados opcionales.

@@ -13,11 +13,22 @@ La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior 
   - [x] Hito 3A — Núcleo: catálogo, parámetros, ejecuciones, mediciones, unidades, estados, correcciones y revisiones (API).
   - [x] Hito 3B — Pruebas eléctricas ONLINE/OFFLINE, cálculos PI/DAR, series, evidencias e interfaz.
   - [x] Hito 3C — Vibraciones, espectros desde CSV y termografía. La HIKMICRO M30 se detecta, pero sus temperaturas no se decodifican.
-  - [ ] Hito 3D — Historial técnico, evaluaciones y referencias normativas.
+  - [ ] Hito 3D — Historial técnico, evaluaciones y referencias normativas. **Autorizado por el usuario el 2026-11-09; sin empezar.**
 - [x] **Defectos D1 a D6 de la auditoría del 2026-11-03:** corregidos otra vez en el Hito 3B, recuperados del respaldo con pruebas de regresión.
 - [ ] **Fase 4 — Tendencias y reglas (FR-06, FR-07).**
-- [ ] **Fase 5 — IA acotada (FR-08, FR-09).**
+- [ ] **Fase 5 — IA acotada (FR-08, FR-09, FR-14).**
+  - [ ] Hito 5A — Informe consolidado por unidad: documento de unidad, contrato validable, lote de importación, adaptador simulado, emparejamiento con el inventario y **previsualización editable con aprobación o rechazo**. **Especificado; sin autorizar.**
+  - [ ] Hito 5B — Adaptador de la API de Claude: extracción por secciones, validación y registro de modelo y costo.
+  - [ ] Hito 5C — Consulta ONLINE y OFFLINE con la composición de la guía visual; catálogo ajustado a los parámetros del contrato; reglas de condición y condición global calculada (ADR-022). **El cálculo está bloqueado hasta recibir la tabla de criterios (D-11).**
+  - [ ] Resto de FR-08 y FR-09 (otros documentos y análisis con evidencia).
 - [ ] **Fase 6 — Validación, manuales y sustentación.**
+
+**Pendientes transversales (2026-11-09):**
+- Cargar la semilla de la Unidad 2 (19 motores).
+- Recibir los umbrales por nivel de cada parámetro eléctrico, con norma, edición y cláusula.
+- Usar en la interfaz el isotipo «G» recibido y recibir los demás logotipos.
+- Termografía: flujo para importar la exportación de HIKMICRO Analyzer como evidencia y contrastarla con la cámara.
+- Registrar las condiciones de uso de la API de Claude antes de procesar informes reales.
 
 Convención: [x] hecho, [ ] pendiente, [~] en curso, [!] bloqueado o con defectos conocidos. El plan por semanas se conserva abajo como referencia de contenido.
 
@@ -25,6 +36,11 @@ Convención: [x] hecho, [ ] pendiente, [~] en curso, [!] bloqueado o con defecto
 - Se añadió el Hito 2D a la Fase 2, porque el recorrido de navegación y el repositorio documental son la base de consulta sobre la que se apoyan PRUEBA_MOTOR y las fases siguientes.
 - La extracción automática de tablas técnicas desde los documentos queda en la Fase 5 (FR-08) y producirá borradores sobre el modelo de DATA_MOTOR.
 - Los números de migración siguen el orden de ejecución, no el de los hitos: 2B es `0007_attributes`.
+
+**Cambio de fases del 2026-11-09 (FR-14):**
+- El usuario pidió la importación de informes consolidados de pruebas eléctricas con la API de Claude. La Fase 3 excluye la IA y la extracción por API, así que el requisito se ubica en la Fase 5, dividido en los hitos 5A a 5C.
+- **Orden:** 3D primero, confirmado por el usuario el 2026-11-09. Después, propuesto: 5A → 5B → 5C → Fase 4. Las tendencias de la Fase 4 se benefician de los datos que aporte la importación. Este orden adelanta la Fase 5 respecto al plan por semanas de abajo.
+- El Hito 3D debe modelar las evaluaciones de forma que queden separadas la condición **calculada por regla**, la **declarada por un informe** y la evaluación **del ingeniero**. Su catálogo de referencias normativas es la base de las reglas de ADR-022, e incluye las referencias que entregó el usuario.
 
 ## Semana 1 — Cerrar alcance, fuente de datos y stack
 - Confirmar fecha de entrega, stack, entorno local y criterios del tutor.

@@ -2,7 +2,7 @@
 
 **Fase:** 3 — Sistema de registro, gestión e historial de pruebas predictivas.
 **Requisitos:** FR-04 y la parte de pruebas de FR-05. **Criterios:** CA-05, CA-06 y CA-08.
-**Estado:** Hitos 3A (núcleo), 3B (pruebas eléctricas) y 3C (vibraciones y termografía) implementados el 2026-11-08. Hito 3D pendiente de autorización.
+**Estado:** Hitos 3A (núcleo), 3B (pruebas eléctricas) y 3C (vibraciones y termografía) implementados el 2026-11-08. Hito 3D autorizado por el usuario el 2026-11-09; sin empezar.
 
 ## 1. Propósito
 
@@ -29,7 +29,7 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 
 1. **No se transfieren pruebas.** El motor se fija al crear la prueba; ningún endpoint lo cambia.
 2. **No se elimina nada.** No hay endpoints de borrado. Una medición se anula con motivo y sigue visible.
-3. **Separación de conceptos.** El valor medido, el valor calculado (`value_kind`), el rango informativo (solo advierte) y la evaluación del ingeniero (Hito 3D) se guardan por separado. El sistema no clasifica ni calcula índices de salud.
+3. **Separación de conceptos.** El valor medido, el valor calculado (`value_kind`), el rango informativo (solo advierte) y la evaluación del ingeniero (Hito 3D) se guardan por separado. El sistema no clasifica ni calcula índices de salud. **Cambio del 2026-11-09 (ADR-022):** por decisión del usuario, las pruebas eléctricas sí se clasifican en normal, observación, precaución o severo mediante reglas con fuente y aprobador, y se calcula la condición global del motor. Se mantiene la separación de conceptos y la prohibición de índices numéricos de salud.
 4. **Valor original intacto.** Se guardan el texto y la unidad tal como aparecen en la fuente; la unidad canónica y el valor normalizado son adicionales (ADR-016).
 5. **Procedencia.** Cada medición indica su origen: digitada, transcrita de informe, extraída de metadatos, extraída por parser o calculada. Un dato transcrito exige la referencia del informe y admite su ubicación (página, tabla, hoja).
 6. **Estados.** Borrador → pendiente de revisión → aprobada o rechazada; «sustituida» cuando una revisión aprobada la reemplaza (ADR-015).
@@ -93,6 +93,7 @@ Un termograma cargado con `role = thermogram` se lee automáticamente al cargarl
 ## 6. Limitaciones conocidas
 
 - Las evaluaciones técnicas, las referencias normativas y las subsecciones del historial llegan en 3D.
+- La importación de informes consolidados con IA (FR-14) está especificada en `ELECTRICAL_REPORT_IMPORT.md`. Al diseñar 3D deben quedar separadas la condición **calculada por regla**, la **declarada por un informe** y la evaluación **del ingeniero**.
 - Termografía: ninguna imagen se decodifica a temperaturas por píxel (ADR-019).
 - El catálogo eléctrico está cargado con validación técnica pendiente.
 - Sin usuarios ni roles: la autoaprobación se marca pero no se impide.

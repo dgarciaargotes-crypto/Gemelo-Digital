@@ -115,4 +115,8 @@ Las decisiones aprobadas por el usuario se registran aquí y, cuando requieren d
 
 Detalle en `docs/decisions/ADR-014-nucleo-generico-de-pruebas.md`, `ADR-015-estados-y-revisiones.md`, `ADR-016-registro-de-unidades.md` y `ADR-017-fechas-utc-en-pruebas.md`.
 
+## ADR-018 a ADR-022
+
+Archivos propios en `docs/decisions/`: ADR-018 (evidencias, series y cálculos), ADR-019 (lector térmico y borrador), ADR-020 (navegación por unidad y motor), **ADR-021 (informes consolidados con IA; propuesta, sin implementar)** y **ADR-022 (condición calculada por reglas; aceptada en su principio, sin implementar)**.
+
 **Nota de numeración:** la Fase 3 anterior (expediente técnico), deshecha por decisión del usuario el 2026-11-08, usó también los números ADR-014 a ADR-017 para otras decisiones. Esos archivos solo existen en la rama `respaldo/fase3-expediente` y no están vigentes.

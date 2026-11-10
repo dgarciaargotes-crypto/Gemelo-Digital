@@ -11,8 +11,8 @@
 2. `U1-SEED-###` es una clave temporal para importar y revisar este listado. **No es el tag oficial de planta ni debe mostrarse como identificación técnica definitiva.**
 3. La inclusión en la lista no demuestra por sí sola tensión nominal de media tensión, fabricante, modelo, número de serie, ubicación exacta, condición operativa ni criticidad. Estos campos quedan pendientes hasta contrastarlos con placa, planos, inventario autorizado o inspección.
 4. No se deben cargar pruebas históricas a un motor solo por similitud de nombre. Se requiere confirmar el identificador/alias del informe.
-5. El listado de Unidad 2 queda pendiente. El modelo y las pantallas deben aceptar incorporación posterior sin cambios de código ni límites fijos.
-6. El total de activos se considera **más de 30 entre las dos unidades**, según información del usuario; el número exacto debe conciliarse después de incorporar Unidad 2 y depurar duplicados.
+5. El listado de Unidad 2 se recibió el 2026-11-09 (19 motores, con las bombas de circulación A y B): ver `docs/UNIT2_MOTOR_INVENTORY.md`. Texto original de esta regla: «El listado de Unidad 2 queda pendiente.» El modelo y las pantallas deben aceptar incorporación posterior sin cambios de código ni límites fijos.
+6. Total inicial al 2026-11-09: **42 motores** (23 en U1 y 19 en U2). Antes se consideraba **más de 30 entre las dos unidades**, según información del usuario; el número exacto debe conciliarse después de incorporar Unidad 2 y depurar duplicados.
 
 ## Listado entregado
 
