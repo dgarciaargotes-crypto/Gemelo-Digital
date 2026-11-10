@@ -38,3 +38,15 @@ export function formatDocumentDate(value: string | null): string | null {
     new Date(year, month - 1, day),
   )
 }
+
+/** Categoría sugerida por la extensión; el usuario la confirma antes de cargar. */
+export function suggestCategory(name: string): DocumentCategory {
+  const extension = name.toLowerCase().split('.').pop() ?? ''
+  if (extension === 'csv' || extension === 'xlsx') return 'test_data'
+  if (extension === 'jpg' || extension === 'jpeg' || extension === 'png') return 'photo'
+  if (/placa|nameplate/i.test(name)) return 'nameplate'
+  if (/datasheet|hoja/i.test(name)) return 'datasheet'
+  if (/manual/i.test(name)) return 'manual'
+  if (/plano|drawing/i.test(name)) return 'dimensional_drawing'
+  return 'technical_report'
+}

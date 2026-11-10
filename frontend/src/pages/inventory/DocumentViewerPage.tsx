@@ -1,6 +1,8 @@
 import { Suspense, lazy } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
+import { Tabs } from '../../components/ui/Tabs'
+
 import { Alert } from '../../components/ui/Alert'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
@@ -9,6 +11,8 @@ import { assetsApi } from '../../features/assets/api'
 import { NOT_REGISTERED, formatShortDate } from '../../features/assets/labels'
 import { useResource } from '../../features/assets/useResource'
 import { documentsApi } from '../../features/documents/api'
+import { DocumentDataView } from '../../features/documents/DocumentDataView'
+import { ImageViewer } from '../../features/documents/ImageViewer'
 import {
   DOCUMENT_CATEGORY_LABELS,
   formatBytes,
@@ -35,13 +39,7 @@ function Preview({ documentId, version }: { documentId: string; version: Documen
     )
   }
   if (version.mime_type.startsWith('image/')) {
-    return (
-      <div className={styles.viewer}>
-        <div className={styles.stage} tabIndex={0} aria-label="Vista de la imagen">
-          <img className={styles.image} src={url} alt={version.original_filename} />
-        </div>
-      </div>
-    )
+    return <ImageViewer url={url} title={version.original_filename} />
   }
   return (
     <Alert tone="info" title="Sin vista previa para este formato">
@@ -53,7 +51,8 @@ function Preview({ documentId, version }: { documentId: string; version: Documen
 
 export function DocumentViewerPage() {
   const { assetId = '', documentId = '' } = useParams()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const view = params.get('vista') === 'tabla' ? 'tabla' : 'original'
   const document = useResource((signal) => documentsApi.get(documentId, signal), documentId)
   const asset = useResource((signal) => assetsApi.get(assetId, signal), assetId)
   const data = document.data
@@ -75,11 +74,16 @@ export function DocumentViewerPage() {
         description={data ? DOCUMENT_CATEGORY_LABELS[data.category] : undefined}
         breadcrumbs={[
           { label: 'Inicio', to: '/' },
-          { label: 'Inventario', to: '/inventario' },
-          {
-            label: asset.data?.name ?? 'Motor',
-            to: `/inventario/${assetId}?tab=documentos`,
-          },
+          ...(asset.data
+            ? [
+                {
+                  label: asset.data.unit.name,
+                  to: `/unidades/${asset.data.unit.code.toLowerCase()}`,
+                },
+                { label: asset.data.name, to: `/motores/${assetId}` },
+              ]
+            : []),
+          { label: 'Documentación', to: `/motores/${assetId}/documentacion` },
           { label: data?.title ?? 'Documento' },
         ]}
       />
@@ -96,7 +100,26 @@ export function DocumentViewerPage() {
             {isCurrent ? null : <StatusPill tone="neutral">Versión anterior</StatusPill>}
             {data.status === 'archived' ? <StatusPill tone="neutral">Archivado</StatusPill> : null}
           </div>
-          <div className={styles.viewerLayout}>
+          <Tabs
+            label="Forma de ver el documento"
+            tabs={[
+              { id: 'original', label: 'Documento original' },
+              { id: 'tabla', label: 'Datos en tabla' },
+            ]}
+            active={view}
+            onChange={(id) => {
+              const next = new URLSearchParams(params)
+              if (id === 'tabla') next.set('vista', 'tabla')
+              else next.delete('vista')
+              setParams(next, { replace: true })
+            }}
+          >
+            {view === 'tabla' ? <DocumentDataView assetId={assetId} documentId={data.id} /> : null}
+          </Tabs>
+          <div
+            className={styles.viewerLayout}
+            style={view === 'tabla' ? { display: 'none' } : undefined}
+          >
             <Preview key={version.id} documentId={data.id} version={version} />
             <div className={inventory.stack}>
               <Panel title="Metadatos">

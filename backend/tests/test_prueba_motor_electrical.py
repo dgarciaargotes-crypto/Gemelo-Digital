@@ -138,6 +138,7 @@ def submit_and_approve(client, execution):
 
 
 def test_electrical_catalog_is_complete_pending_and_without_limits(client, types):
+    types = {code: item for code, item in types.items() if item["category"] == "electrical"}
     offline = {
         "IR",
         "PI",
@@ -163,7 +164,7 @@ def test_electrical_catalog_is_complete_pending_and_without_limits(client, types
 def test_catalog_seed_is_idempotent(app, catalog):
     with app.state.session_factory() as session:
         again = seed_electrical_catalog(session)
-    assert again.created == [] and len(again.skipped) == 11
+    assert again.created == [] and len(again.skipped) == 13
 
 
 def test_original_and_corrected_winding_resistance_are_separate(client, types):
@@ -649,3 +650,31 @@ def test_electrical_records_persist_after_restart(app, client, types, tmp_path):
             assert verify["all_ok"] is True
     finally:
         restarted.state.engine.dispose()
+
+
+def test_document_usages_show_where_a_document_is_cited(client, types):
+    asset = make_asset(client)
+    document = library_upload(client, asset, name="informe-uso-demo.pdf")
+    execution = start(client, asset, types["IR"])
+    execution = client.post(
+        f"{API}/test-executions/{execution['id']}/evidence",
+        json={"version": execution["row_version"], "document_id": document["id"], "role": "report"},
+    ).json()
+    add(
+        client,
+        execution,
+        {
+            **ir("1500", "MΩ", 60),
+            "origin": "transcribed_report",
+            "source_document_id": document["id"],
+            "source_locator": "Página 2",
+        },
+    )
+    usages = client.get(f"{API}/documents/{document['id']}/test-usages").json()
+    assert [item["role"] for item in usages["evidence"]] == ["report"]
+    assert usages["evidence"][0]["test_type"] == "Resistencia de aislamiento (IR)"
+    measurement = usages["measurements"][0]
+    assert (measurement["parameter_code"], measurement["raw_value"]) == ("IR", "1500")
+    assert measurement["source_locator"] == "Página 2"
+    assert usages["series"] == []
+    assert client.get(f"{API}/documents/no-existe/test-usages").status_code == 404

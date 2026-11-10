@@ -85,3 +85,46 @@ export function darkPixels(page: Page): Promise<number> {
     return dark
   })
 }
+
+/**
+ * JPEG SINTÉTICO con la estructura de bloques observada en una HIKMICRO
+ * (HDRI, HMID, HIPT y marca final). Modelo y serie son de DEMOSTRACIÓN.
+ */
+export function syntheticRadiometricJpeg(): Buffer {
+  const segment = (marker: number, payload: Buffer) => {
+    const head = Buffer.alloc(4)
+    head[0] = 0xff
+    head[1] = marker
+    head.writeUInt16BE(payload.length + 2, 2)
+    return Buffer.concat([head, payload])
+  }
+  const sof = segment(0xc0, Buffer.from([8, 0, 48, 0, 64, 1, 1, 0x11, 0]))
+  const sos = segment(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0]))
+  const jpeg = Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    sof,
+    sos,
+    Buffer.from([0x12, 0x34, 0xff, 0xd9]),
+  ])
+  const hdri = Buffer.alloc(4 + 16 + 24 + 96)
+  hdri.write('HDRI', 0, 'latin1')
+  hdri.writeUInt32LE(8, 12)
+  hdri.writeUInt32LE(6, 16)
+  const model = 'DEMO-SINTETICO-01'
+  const hmid = Buffer.from(
+    `HMID|${'\0'.repeat(23)}${model}${'\0'.repeat(30)}${model}DEMO123\0`,
+    'latin1',
+  )
+  const hipt = Buffer.alloc(164)
+  hipt.write('HIPT', 0, 'latin1')
+  hipt.writeFloatLE(0.95, 40)
+  hipt.writeFloatLE(120, 128)
+  hipt.writeFloatLE(20, 132)
+  return Buffer.concat([
+    jpeg,
+    hdri,
+    hmid,
+    hipt,
+    Buffer.from(' V9.9.9build 260101 RADIOMETRICIMAGE', 'latin1'),
+  ])
+}

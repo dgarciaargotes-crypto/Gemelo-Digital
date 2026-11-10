@@ -161,6 +161,14 @@ Restricciones:
 - Subtítulo blanco regular.
 - En la app, la portada da acceso al contexto funcional del Gemelo Digital; no debe cambiar el nombre de la aplicación a "Medidas de Generación".
 
+### Patrones de navegación (FR-12 y FR-13, 2026-11-09)
+
+- **Selección de unidad:** dos recuadros con el degradado azul del menú lateral; código «U1» o «U2» en Urbanist ExtraBold de 5 a 9 rem, nombre y cantidad real de motores. Una columna en móvil.
+- **Cuadrícula de motores:** tres columnas en escritorio, dos hasta 900 px y una hasta 560 px. Recuadro blanco con borde superior azul `#0050B6` y solo el nombre del motor; los retirados en gris neutro.
+- **Opciones del motor y categorías de pruebas:** tarjetas grandes con icono en círculo azul claro, título, descripción y conteo.
+- **Zona de arrastrar y soltar:** borde discontinuo; al arrastrar, borde azul y fondo informativo. Siempre lleva el botón «Seleccionar desde el equipo» (44 px mínimo, accesible por teclado).
+- **Alternancia documento ↔ datos:** pestañas tipo píldora del sistema («Documento original» | «Datos en tabla»). Las tablas usan la cabecera `#002F6D`.
+
 ### Encabezado de contenido
 
 - Franja superior azul `#0050B6`.

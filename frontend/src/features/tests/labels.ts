@@ -108,7 +108,31 @@ export const EVENT_LABELS: Record<string, string> = {
   rejected: 'Rechazada',
   revision_requested: 'Corrección solicitada',
   superseded: 'Sustituida por una revisión',
+  thermal_image_analyzed: 'Imagen analizada (metadatos)',
+  extraction_accepted: 'Valor propuesto aceptado',
+  extraction_rejected: 'Valor propuesto rechazado',
+  thermal_point_added: 'Punto marcado en la imagen',
+  thermal_point_voided: 'Punto retirado de la imagen',
 }
+
+export const THERMAL_STATUS_LABELS: Record<string, string> = {
+  common_image: 'Imagen común: sin datos térmicos',
+  radiometric_detected_not_decoded: 'Radiométrica detectada · no decodificada',
+  radiometric_decoded: 'Radiométrica decodificada',
+  unknown_format: 'Formato desconocido',
+}
+
+export const CONFIDENCE_LABELS: Record<string, string> = {
+  declarada_en_metadato: 'Declarado en el metadato',
+  corroborada_en_muestra: 'Posición corroborada en una muestra',
+}
+
+export const VIBRATION_POINTS = [
+  'Lado acople',
+  'Lado libre',
+  'Rodamiento lado acople',
+  'Rodamiento lado libre',
+]
 
 export const CHANGE_LABELS: Record<string, string> = {
   created: 'Alta',

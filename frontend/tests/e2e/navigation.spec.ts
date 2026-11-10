@@ -21,7 +21,7 @@ test.describe('Navegación', () => {
     await nav.getByRole('link', { name: 'Unidad 2' }).click()
     await expect(page).toHaveURL(/\/unidades\/u2$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Unidad 2' })).toBeVisible()
-    await expect(page.getByText('Listado pendiente')).toBeVisible()
+    await expect(page.getByText(/No se muestran registros inventados/)).toBeVisible()
 
     await nav.getByRole('link', { name: 'Inventario' }).click()
     await expect(page).toHaveURL(/\/inventario$/)
@@ -47,7 +47,7 @@ test.describe('Navegación', () => {
     await nav.getByRole('link', { name: 'Inicio' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Gemelo Digital Inteligente' }),
+      page.getByRole('heading', { level: 1, name: 'Seleccione la unidad de generación' }),
     ).toBeVisible()
   })
 

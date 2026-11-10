@@ -15,7 +15,7 @@ const ROUTES = [
 test.describe('Accesibilidad', () => {
   test('permite recorrer la navegación principal con teclado', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('main').getByRole('link', { name: /^Unidad 1/ })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: /U1.*Unidad 1/ })).toBeVisible()
 
     const skipLink = page.getByRole('link', { name: 'Saltar al contenido principal' })
     let reachedSkipLink = false

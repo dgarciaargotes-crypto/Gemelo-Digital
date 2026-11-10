@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { DocumentIcon } from '../../components/icons/Icons'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { DropZone } from '../../components/ui/DropZone'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { SelectField, TextField } from '../../components/ui/Field'
 import { Panel } from '../../components/ui/Panel'
@@ -13,8 +14,14 @@ import { NOT_REGISTERED, formatShortDate } from '../assets/labels'
 import type { AssetDetail } from '../assets/types'
 import { useResource } from '../assets/useResource'
 import { documentsApi } from './api'
-import { DOCUMENT_CATEGORY_LABELS, formatBytes, formatDocumentDate } from './labels'
+import {
+  ACCEPTED_EXTENSIONS,
+  DOCUMENT_CATEGORY_LABELS,
+  formatBytes,
+  formatDocumentDate,
+} from './labels'
 import type { DocumentItem, DocumentUploadResult } from './types'
+import { BatchUploadDialog } from './BatchUploadDialog'
 import { UploadDialog } from './UploadDialog'
 import styles from './Documents.module.css'
 
@@ -30,6 +37,7 @@ export function DocumentLibrary({
   const [includeArchived, setIncludeArchived] = useState(false)
   const [reload, setReload] = useState(0)
   const [uploading, setUploading] = useState(false)
+  const [dropped, setDropped] = useState<File[] | null>(null)
   const [versionOf, setVersionOf] = useState<DocumentItem | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -76,6 +84,14 @@ export function DocumentLibrary({
       action={<Button onClick={() => setUploading(true)}>Cargar documento</Button>}
     >
       <div className={styles.library}>
+        {asset.status !== 'retired' ? (
+          <DropZone
+            onFiles={setDropped}
+            accept={ACCEPTED_EXTENSIONS}
+            title="Arrastre aquí documentos de este motor"
+            hint="PDF, Word, Excel, CSV, JPG o PNG, hasta 200 MB cada uno. Se guardan sin modificarse."
+          />
+        ) : null}
         {warnings.map((warning) => (
           <Alert key={warning} tone="info" title="Archivo repetido">
             {warning}
@@ -141,7 +157,7 @@ export function DocumentLibrary({
                       <td>
                         <Link
                           className={styles.title}
-                          to={`/inventario/${asset.id}/documentos/${document.id}`}
+                          to={`/motores/${asset.id}/documentacion/${document.id}`}
                         >
                           {document.title}
                         </Link>
@@ -211,6 +227,14 @@ export function DocumentLibrary({
 
       {uploading ? (
         <UploadDialog assetId={asset.id} onClose={() => setUploading(false)} onDone={uploaded} />
+      ) : null}
+      {dropped ? (
+        <BatchUploadDialog
+          assetId={asset.id}
+          files={dropped}
+          onClose={() => setDropped(null)}
+          onDone={changed}
+        />
       ) : null}
       {versionOf ? (
         <UploadDialog

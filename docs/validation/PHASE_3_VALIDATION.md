@@ -1,6 +1,6 @@
 # Validación de la Fase 3 — PRUEBA_MOTOR
 
-**Alcance de este informe:** Hito 3A (núcleo de pruebas) y Hito 3B (pruebas eléctricas). El Hito 3B está en la sección 7.
+**Alcance de este informe:** hitos 3A (núcleo), 3B (pruebas eléctricas, §7) y 3C (vibraciones y termografía, §8).
 **Fecha de ejecución:** 2026-11-08.
 **Entorno:** Windows 11 · Python 3.14.3 · Node 26.13.
 
@@ -187,3 +187,80 @@ Los puntos 6, 8, 9 y 10 (vibraciones y termografía) corresponden al Hito 3C.
 4. La gráfica representa una sola serie; las tendencias entre pruebas son de la Fase 4.
 5. DATA_MOTOR extensible (FR-02) sigue sin implementar.
 6. La búsqueda del visor PDF resalta el fragmento completo de texto, no solo el término (heredado del respaldo).
+
+---
+
+## 8. Hito 3C — Vibraciones y termografía
+
+**Fecha:** 2026-11-08. **Autorización:** «Autorizo todo», junto con la imagen de una HIKMICRO M30 y el commit del 3B (`10a2298`).
+
+### 8.1 Resumen
+
+| Suite | Resultado |
+|---|---|
+| Backend (`pytest`) | **154 aprobadas / 0 fallidas**: 17 nuevas en `test_prueba_motor_vib_thermo.py` |
+| Modelos frente a migraciones (`0006`) e ida y vuelta | Sin diferencias; correcto |
+| `ruff check` | Sin hallazgos |
+| Vitest | 30 aprobadas |
+| E2E con API simulada | 31 aprobadas |
+| E2E contra backend real | **13 aprobadas** (2 nuevas: vibraciones con CSV y termografía sintética), con axe sin violaciones |
+| ESLint, `tsc -b`, Prettier, `npm audit` | Sin hallazgos; 0 vulnerabilidades |
+
+### 8.2 Criterios de la sección 13
+
+| # | Requisito | Prueba |
+|---|---|---|
+| 6 | Varios puntos de vibración | `test_registers_several_points_and_directions` (5 puntos y direcciones, in/s normalizado, duplicado 409); E2E de vibraciones |
+| 7 | Múltiples documentos | CSV de espectro y termogramas como evidencias |
+| 8 | Registrar termografías | `test_plain_jpeg_is_only_an_image…`, `test_hikmicro_like_image…`; E2E de termografía |
+| 9 | Leer metadatos compatibles | `test_reader_classifies_each_kind_of_image`, `test_reader_reads_exif_and_marks_local_time`, `test_exif_camera_and_flir_segment`, `test_accepting_a_value_creates_an_extracted_measurement` |
+| 10 | Imágenes sin metadatos térmicos | `test_plain_jpeg_is_only_an_image_and_produces_no_temperatures`; PNG y formato desconocido |
+| 11 y 12 | Datos incompatibles y unidades | `test_imports_spectrum_from_csv_evidence` (columna inexistente), `test_csv_import_requires_a_csv_evidence`, `test_analysis_rules`, `test_units_without_si_input_still_normalize` |
+| 15 | Corregir conservando historial | El rechazo exige motivo; los puntos se retiran con motivo; `test_review_locks_the_draft_and_revision_keeps_images` |
+| 20 | Integridad de evidencias | `test_original_is_never_modified_by_the_analysis` |
+
+También se comprobó:
+- El lector nunca propone temperaturas, con ninguno de los cinco tipos de archivo.
+- Un PDF no se analiza como imagen, y una imagen no se analiza dos veces.
+- Una fotografía solo se lee a petición.
+- Una prueba aprobada bloquea el borrador.
+- Una revisión copia análisis y puntos.
+
+### 8.3 Validación con la imagen real de la HIKMICRO M30
+
+La imagen se analizó en local y luego en un backend temporal, que se borró junto con el resto de espacios temporales de pruebas (22 en total). No está en el repositorio ni en la base del usuario.
+
+| Comprobación | Resultado |
+|---|---|
+| Estado | `radiometric_detected_not_decoded` |
+| Fabricante y modelo | HIKMICRO, HM-TP23-10VF/W-M30 |
+| Identificador | 20230602AAWRL06187813 |
+| Matriz térmica | 384 × 288, sin decodificar |
+| Emisividad propuesta | 0,97 (igual a «ε:0.97» de la pantalla) |
+| Escala de colores | 30 a 150 °C (igual a la pantalla), marcada como «no es una medición» |
+| Temperaturas | Ninguna calculada. La pantalla (Máx 81,3 / Mín 48,8 / Centro 66,1 °C) no se reproduce con conversiones simples de los valores en bruto |
+| Punto en (0,5; 0,5) | Cae sobre la cruz «Cen» de la cámara |
+| SHA-256 tras lectura y carga | Sin cambios; integridad verificada |
+
+### 8.4 Base local
+
+- Respaldo previo: `data/runtime/gemelo.backup-pre-0006-thermal.db`.
+- Migrada a `0006_thermal`, con el catálogo ampliado de forma idempotente.
+- Resultado: 13 tipos, 69 parámetros y 23 motores.
+
+### 8.5 Defectos encontrados durante el hito
+
+| # | Defecto | Solución |
+|---|---|---|
+| F9 | in/s y pC no se normalizaban, en silencio, desde el Hito 3A: su familia no tenía unidad base | Base explícita (m/s, C) y prueba de regresión |
+| F10 | El texto EXIF con tildes se leía como Latin-1 | Se intenta UTF-8 y luego Latin-1 |
+| F11 | `ruff format app` volvió a tocar archivos ajenos | Revertidos; solo se formatean archivos concretos |
+| F12 | Con el equipo cargado, dos E2E del visor PDF superaron 30 s, aunque pasan solas en 21 s | Tiempo máximo de 60 s en la suite real. Queda documentado como fragilidad conocida de tiempo |
+
+### 8.6 Limitaciones
+
+1. **Sin temperaturas por píxel:** el formato HIKMICRO no está documentado. Hace falta HIKMICRO Analyzer o un SDK oficial, y validar contra la cámara.
+2. Las posiciones de `HIPT` vienen de una sola muestra (firmware V5.5.87).
+3. Sin OCR de la superposición: las temperaturas de la pantalla se transcriben a mano.
+4. La importación de espectros solo acepta CSV, no XLSX.
+5. Validación técnica pendiente de los 13 tipos del catálogo.

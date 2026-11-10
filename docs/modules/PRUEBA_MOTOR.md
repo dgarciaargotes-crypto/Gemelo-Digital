@@ -2,7 +2,7 @@
 
 **Fase:** 3 — Sistema de registro, gestión e historial de pruebas predictivas.
 **Requisitos:** FR-04 y la parte de pruebas de FR-05. **Criterios:** CA-05, CA-06 y CA-08.
-**Estado:** Hitos 3A (núcleo) y 3B (pruebas eléctricas) implementados el 2026-11-08. Hitos 3C y 3D pendientes de autorización.
+**Estado:** Hitos 3A (núcleo), 3B (pruebas eléctricas) y 3C (vibraciones y termografía) implementados el 2026-11-08. Hito 3D pendiente de autorización.
 
 ## 1. Propósito
 
@@ -14,7 +14,7 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 |---|---|---|
 | 3A — Núcleo | Catálogo de tipos y parámetros, ejecuciones, mediciones tipadas, unidades, estados, correcciones con historial, revisiones y API | ✅ Implementado |
 | 3B — Pruebas eléctricas | Catálogo ONLINE y OFFLINE, formularios por fase, series de varios puntos, cálculo de PI y DAR, evidencias documentales, interfaz | ✅ Implementado (ver `ELECTRICAL_TESTS.md`) |
-| 3C — Vibraciones y termografías | Puntos y direcciones, espectros desde CSV, imágenes, lectura de metadatos (HIKMICRO M30), borrador de extracción revisable | Pendiente |
+| 3C — Vibraciones y termografías | Puntos y direcciones, espectros desde CSV, imágenes, lectura de metadatos (HIKMICRO M30), borrador de extracción revisable, puntos sobre la imagen | ✅ Implementado (ver `VIBRATION_TESTS.md` y `THERMOGRAPHY_TESTS.md`) |
 | 3D — Historial técnico | Vista cronológica, filtros, detalle, evaluaciones técnicas, referencias normativas, distinción visual de estados | Pendiente |
 
 ## 3. Conceptos
@@ -69,6 +69,13 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 | `GET /api/v1/test-series/{id}`, `POST …/void` | Consultar una serie con sus puntos; anularla — 3B |
 | `POST /api/v1/test-executions/{id}/calculations` | Calcular PI o DAR desde lecturas registradas — 3B |
 
+| `POST /api/v1/test-executions/{id}/thermal-images` | Leer metadatos de una imagen citada (borrador) — 3C |
+| `POST /api/v1/thermal-items/{id}/accept`, `…/reject` | Aceptar o rechazar un valor propuesto — 3C |
+| `POST /api/v1/thermal-images/{id}/points`, `POST /api/v1/thermal-points/{id}/void` | Marcar o retirar puntos T1…Tn sobre la vista — 3C |
+| `POST /api/v1/test-executions/{id}/series/from-csv` | Importar un espectro desde un CSV citado — 3C |
+
+Un termograma cargado con `role = thermogram` se lee automáticamente al cargarlo.
+
 ### Interfaz (3B)
 
 - Pestaña **PRUEBA_MOTOR** en la ficha del motor (`/inventario/{id}?tab=pruebas`): lista cronológica con filtros de categoría, modalidad, estado y orden, y registro de pruebas nuevas.
@@ -85,7 +92,8 @@ Cada motor tiene un historial individual con todas las pruebas predictivas y pre
 
 ## 6. Limitaciones conocidas
 
-- Vibraciones y termografías llegan en 3C, y las evaluaciones técnicas y referencias normativas en 3D.
+- Las evaluaciones técnicas, las referencias normativas y las subsecciones del historial llegan en 3D.
+- Termografía: ninguna imagen se decodifica a temperaturas por píxel (ADR-019).
 - El catálogo eléctrico está cargado con validación técnica pendiente.
 - Sin usuarios ni roles: la autoaprobación se marca pero no se impide.
 - La prohibición de transferir pruebas se aplica en la API, no con un disparador SQL.

@@ -6,7 +6,7 @@ test.describe('Diseño adaptable', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    await expect(page.getByRole('main').getByRole('link', { name: /^Unidad 1/ })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: /U1.*Unidad 1/ })).toBeVisible()
 
     const sidebar = page.locator('aside')
     await expect(sidebar).toBeVisible()

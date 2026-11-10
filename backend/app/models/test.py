@@ -34,12 +34,14 @@ from app.models.enums import (
     CATALOG_VALIDATION_VALUES,
     EVIDENCE_ROLE_VALUES,
     EXECUTION_STATUS_VALUES,
+    EXTRACTION_ITEM_STATUS_VALUES,
     MEASUREMENT_DIRECTION_VALUES,
     MEASUREMENT_ORIGIN_VALUES,
     MEASUREMENT_STATUS_VALUES,
     PARAMETER_DATA_TYPE_VALUES,
     TEST_CATEGORY_VALUES,
     TEST_MODALITY_VALUES,
+    THERMAL_STATUS_VALUES,
     VALUE_KIND_VALUES,
 )
 
@@ -504,3 +506,112 @@ class TestSeriesPoint(Base):
     x_raw: Mapped[str] = mapped_column(String(60), nullable=False)
     y_raw: Mapped[str] = mapped_column(String(60), nullable=False)
     elapsed_seconds: Mapped[Decimal | None] = mapped_column(Numeric(14, 3), nullable=True)
+
+
+class ThermalImageAnalysis(Base):
+    """Lectura de metadatos de una imagen citada como evidencia (Hito 3C, ADR-019)."""
+
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "thermal_image_analyses"
+    __table_args__ = (
+        CheckConstraint(_in("status", THERMAL_STATUS_VALUES), name="status"),
+        UniqueConstraint("evidence_id", name="uq_thermal_image_analyses_evidence"),
+        Index("ix_thermal_image_analyses_execution", "execution_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    execution_id: Mapped[str] = mapped_column(
+        ForeignKey("test_executions.id", ondelete="RESTRICT"), nullable=False
+    )
+    evidence_id: Mapped[str] = mapped_column(
+        ForeignKey("test_evidence.id", ondelete="RESTRICT"), nullable=False
+    )
+    document_version_id: Mapped[str] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(40), nullable=False)
+    image_format: Mapped[str] = mapped_column(String(20), nullable=False)
+    manufacturer: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    camera_model: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    camera_serial: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    captured_at_local: Mapped[str | None] = mapped_column(String(25), nullable=True)
+    width: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    height: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    thermal_width: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    thermal_height: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    decoder: Mapped[str] = mapped_column(String(120), nullable=False)
+    notes: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    # Metadatos tal como se leyeron (EXIF, XMP, bloques): registro de procedencia.
+    raw_metadata: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    title: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    inspected_point: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)
+
+    evidence = relationship("TestEvidence", lazy="joined")
+    items = relationship(
+        "ThermalExtractionItem",
+        cascade="save-update, merge",
+        order_by=lambda: ThermalExtractionItem.id,
+        lazy="selectin",
+    )
+    points = relationship(
+        "ThermalImagePoint",
+        cascade="save-update, merge",
+        order_by=lambda: ThermalImagePoint.id,
+        lazy="selectin",
+    )
+
+
+class ThermalExtractionItem(Base):
+    """Borrador de extracción: un valor propuesto que alguien acepta o rechaza."""
+
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "thermal_extraction_items"
+    __table_args__ = (CheckConstraint(_in("status", EXTRACTION_ITEM_STATUS_VALUES), name="status"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("thermal_image_analyses.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    field: Mapped[str] = mapped_column(String(40), nullable=False)
+    label: Mapped[str] = mapped_column(String(160), nullable=False)
+    value: Mapped[str] = mapped_column(String(160), nullable=False)
+    unit: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    target: Mapped[str] = mapped_column(String(60), nullable=False)
+    source_locator: Mapped[str] = mapped_column(String(160), nullable=False)
+    confidence: Mapped[str] = mapped_column(String(40), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    measurement_id: Mapped[str | None] = mapped_column(
+        ForeignKey("test_measurements.id", ondelete="RESTRICT"), nullable=True
+    )
+    reviewed_by_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class ThermalImagePoint(Base):
+    """Marcador T1…Tn sobre la imagen: capa de la vista, el original no cambia."""
+
+    __test__ = False  # evita que pytest lo confunda con una clase de prueba
+    __tablename__ = "thermal_image_points"
+    __table_args__ = (
+        CheckConstraint("x_ratio >= 0 AND x_ratio <= 1", name="x_ratio_range"),
+        CheckConstraint("y_ratio >= 0 AND y_ratio <= 1", name="y_ratio_range"),
+        CheckConstraint(_in("status", MEASUREMENT_STATUS_VALUES), name="status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("thermal_image_analyses.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    label: Mapped[str] = mapped_column(String(20), nullable=False)
+    x_ratio: Mapped[Decimal] = mapped_column(Numeric(7, 6), nullable=False)
+    y_ratio: Mapped[Decimal] = mapped_column(Numeric(7, 6), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    void_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)

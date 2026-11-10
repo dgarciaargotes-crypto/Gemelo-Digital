@@ -343,6 +343,25 @@ def test_successor_does_not_inherit_documents_and_retired_keeps_them(client):
     assert client.get(f"{ASSETS}/{asset['id']}/documents").json()["total"] == 1
 
 
+def test_attribute_can_cite_a_document_of_the_same_asset_only(client, asset_id):
+    document = upload(client, asset_id, title="Datasheet sintético").json()["document"]
+    other = create_asset(client, plant_tag="TAG-X", serial_number="X")
+    other_document = upload(client, other["id"]).json()["document"]
+    url = f"{ASSETS}/{asset_id}/attributes/frame"
+    body = {"value": "Carcasa", "source_type": "datasheet", "source_reference": "Página 2"}
+
+    foreign = client.put(url, json={**body, "source_document_id": other_document["id"]})
+    assert foreign.status_code == 422
+    assert foreign.json()["error"]["code"] == "invalid_source_document"
+
+    saved = client.put(url, json={**body, "source_document_id": document["id"]})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["source_document"] == {
+        "id": document["id"],
+        "title": "Datasheet sintético",
+    }
+
+
 def test_unknown_asset_and_document(client):
     assert upload(client, "no-existe").status_code == 404
     assert client.get(f"{DOCUMENTS}/no-existe").status_code == 404

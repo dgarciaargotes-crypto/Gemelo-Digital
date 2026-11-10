@@ -173,6 +173,46 @@ export const testsApi = {
       `${API}/test-executions/${enc(id)}/evidence/verify`,
     ),
 
+  analyzeImage: (
+    id: string,
+    body: {
+      version: number
+      evidence_id: string
+      title?: string | null
+      inspected_point?: string | null
+      description?: string | null
+    },
+  ) => post<ExecutionDetail>(`${API}/test-executions/${enc(id)}/thermal-images`, body),
+  acceptItem: (itemId: number, version: number, reviewer_name: string) =>
+    post<ExecutionDetail>(`${API}/thermal-items/${itemId}/accept`, { version, reviewer_name }),
+  rejectItem: (itemId: number, version: number, reviewer_name: string, reason: string) =>
+    post<ExecutionDetail>(`${API}/thermal-items/${itemId}/reject`, {
+      version,
+      reviewer_name,
+      reason,
+    }),
+  addPoint: (
+    analysisId: string,
+    body: { version: number; label: string; x: string; y: string; description?: string | null },
+  ) => post<ExecutionDetail>(`${API}/thermal-images/${enc(analysisId)}/points`, body),
+  voidPoint: (pointId: number, version: number, reason: string) =>
+    post<ExecutionDetail>(`${API}/thermal-points/${pointId}/void`, { version, reason }),
+  importCsv: (
+    id: string,
+    body: {
+      version: number
+      evidence_id: string
+      parameter_code: string
+      x_column: string
+      y_column: string
+      x_unit: string
+      y_unit: string
+      phase?: string | null
+      measurement_point?: string | null
+      direction?: string | null
+    },
+  ) => post<ExecutionDetail>(`${API}/test-executions/${enc(id)}/series/from-csv`, body),
+
   submit: (id: string, version: number) =>
     post<ExecutionDetail>(`${API}/test-executions/${enc(id)}/submit`, { version }),
   returnToDraft: (id: string, version: number, reason: string) =>

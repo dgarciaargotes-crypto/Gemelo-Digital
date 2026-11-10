@@ -1,42 +1,35 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { THEME_STORAGE_KEY } from '../../src/features/theme/theme-context'
-import { mockApi, renderApp } from './test-utils'
+import { makeAsset, mockApi, renderApp } from './test-utils'
 
 describe('Aplicación', () => {
-  it('muestra el inicio con las unidades y el estado real de la API', async () => {
+  it('inicia con la selección de unidad: U1 y U2 en grande', async () => {
     mockApi()
     renderApp('/')
 
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: /gemelo digital inteligente/i,
-      }),
+      await screen.findByRole('heading', { level: 1, name: /seleccione la unidad de generación/i }),
     ).toBeInTheDocument()
+    const units = screen.getByRole('navigation', { name: 'Unidades de generación' })
+    expect(within(units).getByText('U1')).toBeInTheDocument()
+    expect(within(units).getByText('U2')).toBeInTheDocument()
     expect(
-      await screen.findByText('Unidad generadora 1 de la Central Termoguajira.'),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByText('Unidad generadora 2 de la Central Termoguajira.'),
-    ).toBeInTheDocument()
+      await within(units).findByRole('link', { name: /U1.*Unidad 1.*Sin motores registrados/ }),
+    ).toHaveAttribute('href', '/unidades/u1')
     expect(await screen.findByText('Operativo')).toBeInTheDocument()
-    expect(screen.getByText('gemelo-digital-api')).toBeInTheDocument()
     expect(document.title).toContain('Inicio')
   })
 
-  it('presenta la ficha de Unidad 1 sin inventar motores', async () => {
+  it('presenta Unidad 1 sin inventar motores', async () => {
     mockApi()
     renderApp('/unidades/u1')
 
     expect(await screen.findByRole('heading', { level: 1, name: /unidad 1/i })).toBeInTheDocument()
     expect(
-      await screen.findByText('Unidad generadora 1 de la Central Termoguajira.'),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByRole('heading', { name: 'No hay motores registrados en U1' }),
+      await screen.findByRole('heading', { name: 'Sin motores registrados' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Unidad 1' })).toHaveAttribute('aria-current', 'page')
     expect(document.title).toContain('Unidad 1')
@@ -47,10 +40,45 @@ describe('Aplicación', () => {
     renderApp('/unidades/u2')
 
     expect(await screen.findByRole('heading', { level: 1, name: /unidad 2/i })).toBeInTheDocument()
-    expect(screen.getByText(/No se muestran registros inventados/)).toBeInTheDocument()
+    expect(await screen.findByText(/No se muestran registros inventados/)).toBeInTheDocument()
+  })
+
+  it('muestra los motores de la unidad en recuadros y el menú del motor', async () => {
+    const motors = [
+      makeAsset({ id: 'm-1', name: 'Motor DEMO 1' }),
+      makeAsset({ id: 'm-2', name: 'Motor DEMO 2' }),
+      makeAsset({ id: 'm-3', name: 'Motor DEMO 3' }),
+      makeAsset({ id: 'm-4', name: 'Motor DEMO 4' }),
+    ]
+    mockApi({ assets: motors })
+    const user = userEvent.setup()
+    renderApp('/unidades/u1')
+
+    const grid = await screen.findByRole('list', { name: 'Motores de la Unidad 1' })
+    const tiles = within(grid).getAllByRole('link')
+    expect(tiles.map((tile) => tile.textContent)).toEqual([
+      'Motor DEMO 1',
+      'Motor DEMO 2',
+      'Motor DEMO 3',
+      'Motor DEMO 4',
+    ])
+    await user.click(tiles[0])
+    const menu = await screen.findByRole('navigation', { name: 'Opciones del motor Motor DEMO 1' })
+    expect(within(menu).getByRole('link', { name: /consultar documentación/i })).toHaveAttribute(
+      'href',
+      '/motores/m-1/documentacion',
+    )
+    await user.click(within(menu).getByRole('link', { name: /consultar pruebas realizadas/i }))
+    const categories = await screen.findByRole('navigation', { name: 'Categorías de pruebas' })
     expect(
-      await screen.findByRole('heading', { name: 'No hay motores registrados en U2' }),
-    ).toBeInTheDocument()
+      within(categories)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual([
+      '/motores/m-1/pruebas/electricas',
+      '/motores/m-1/pruebas/vibraciones',
+      '/motores/m-1/pruebas/termograficas',
+    ])
   })
 
   it('muestra el inventario vacío sin filas de ejemplo', async () => {
@@ -109,14 +137,6 @@ describe('Aplicación', () => {
 
     expect(await screen.findByText(/No fue posible contactar la API/)).toBeInTheDocument()
     expect(await screen.findByText('Sin conexión')).toBeInTheDocument()
-  })
-
-  it('muestra un error de unidades con acción de reintento', async () => {
-    mockApi({ failUnits: true })
-    renderApp('/')
-
-    expect(await screen.findByText('No fue posible cargar las unidades')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
   })
 
   it('muestra una página 404 con retorno al inicio', async () => {

@@ -1,157 +1,138 @@
-import { useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 
-import { CheckIcon, DocumentIcon, SettingsIcon, UnitIcon } from '../components/icons/Icons'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/ui/EmptyState'
 import { LinkButton } from '../components/ui/LinkButton'
 import { PageHeader } from '../components/ui/PageHeader'
-import { Panel } from '../components/ui/Panel'
-import { PendingModuleCard } from '../components/ui/PendingModuleCard'
-import { StatusPill } from '../components/ui/StatusPill'
-import { AssetInventory } from '../features/assets/AssetInventory'
-import { useUnits } from '../features/units/useUnits'
+import { assetsApi } from '../features/assets/api'
+import type { Asset } from '../features/assets/types'
+import { useResource } from '../features/assets/useResource'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { formatUnitTitle } from '../utils/format'
-import styles from './UnitPage.module.css'
 import { NotFoundPage } from './NotFoundPage'
+import styles from './UnitPage.module.css'
 
 const VALID_CODES = new Set(['U1', 'U2'])
+const PAGE_SIZE = 100
 
+/** Todos los motores de la unidad: la API pagina de 100 en 100. */
+async function loadAllMotors(unit: string, signal: AbortSignal): Promise<Asset[]> {
+  const motors: Asset[] = []
+  for (let page = 1; ; page += 1) {
+    const result = await assetsApi.list(
+      { unit, page, page_size: PAGE_SIZE, sort_by: 'name', sort_dir: 'asc' },
+      signal,
+    )
+    motors.push(...result.items)
+    if (motors.length >= result.total || result.items.length === 0) return motors
+  }
+}
+
+/**
+ * Motores de una unidad en una cuadrícula de tres columnas (spec §5.0, FR-12).
+ * Cada recuadro muestra solo el nombre del motor y abre su menú.
+ */
 export function UnitPage() {
   const { unitCode } = useParams()
   const code = unitCode?.toUpperCase() ?? ''
   const isValid = VALID_CODES.has(code)
   const title = isValid ? formatUnitTitle(code) : 'Unidad no encontrada'
-
+  const [showRetired, setShowRetired] = useState(false)
   useDocumentTitle(title)
-  const { units, loading, error, reload } = useUnits()
 
-  if (!isValid) {
-    return <NotFoundPage />
-  }
+  const motors = useResource(
+    (signal) => (isValid ? loadAllMotors(code, signal) : Promise.resolve([])),
+    code,
+  )
 
-  const unit = units.find((item) => item.code === code)
-  const unitNumber = code.replace(/^U/i, '')
-  const inventoryNote =
-    code === 'U1'
-      ? 'Los motores de la Unidad 1 provienen de un listado preliminar de 23 posiciones. Tags oficiales, datos de placa, tensión y estado operativo siguen pendientes de verificación.'
-      : 'El listado de motores de la Unidad 2 aún no ha sido suministrado. No se muestran registros inventados; los motores pueden registrarse o importarse cuando se disponga del listado.'
+  if (!isValid) return <NotFoundPage />
+
+  const all = motors.data ?? []
+  const retiredCount = all.filter((motor) => motor.status === 'retired').length
+  const visible = showRetired ? all : all.filter((motor) => motor.status !== 'retired')
 
   return (
     <div className={styles.page}>
       <PageHeader
-        eyebrow="Operación · Unidades 1 y 2"
+        eyebrow="Unidad de generación"
         title={title}
-        description="Contexto registrado de la unidad generadora y estado de los módulos que se incorporarán en fases posteriores."
+        description="Seleccione un motor para consultar su documentación o sus pruebas."
         breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: title }]}
+        actions={
+          <LinkButton to={`/inventario?unit=${code}`} variant="secondary">
+            Administrar inventario
+          </LinkButton>
+        }
       />
 
-      {loading ? (
-        <Panel title="Ficha de la unidad" description="Información del catálogo local.">
-          <p className={styles.loading} role="status">
-            Cargando información de la unidad…
-          </p>
-        </Panel>
-      ) : null}
-
-      {error ? (
+      {motors.error ? (
         <Alert
           tone="error"
-          title="No fue posible consultar la unidad"
+          title="No fue posible cargar los motores"
           action={
-            <Button variant="secondary" onClick={reload}>
+            <Button variant="secondary" onClick={motors.reload}>
               Reintentar
             </Button>
           }
         >
-          {error}
+          {motors.error}
         </Alert>
       ) : null}
 
-      {!loading && !error && !unit ? (
-        <Alert tone="info" title="Unidad no registrada">
-          La unidad {title} no aparece en el catálogo de esta instalación.
-        </Alert>
+      {motors.loading && !motors.data ? <p className={styles.muted}>Cargando motores…</p> : null}
+
+      {motors.data && visible.length === 0 ? (
+        <EmptyState
+          title="Sin motores registrados"
+          description={
+            code === 'U2'
+              ? 'El listado de motores de la Unidad 2 aún no se ha suministrado. No se muestran registros inventados.'
+              : 'Esta unidad no tiene motores activos registrados.'
+          }
+          badge="Sin registros"
+          action={<LinkButton to="/inventario/nuevo">Registrar motor</LinkButton>}
+        />
       ) : null}
 
-      {unit ? (
+      {visible.length ? (
         <>
-          <Panel title="Ficha de la unidad" description="Datos disponibles en el catálogo local.">
-            <dl className={styles.details}>
-              <div>
-                <dt>Código</dt>
-                <dd>
-                  <span className={styles.code}>{unit.code}</span>
-                </dd>
-              </div>
-              <div>
-                <dt>Nombre</dt>
-                <dd>{unit.name}</dd>
-              </div>
-              <div className={styles.wide}>
-                <dt>Descripción</dt>
-                <dd>{unit.description ?? 'Sin descripción registrada.'}</dd>
-              </div>
-              <div>
-                <dt>Estado del catálogo</dt>
-                <dd>
-                  <StatusPill tone="neutral">Registrada</StatusPill>
-                </dd>
-              </div>
-            </dl>
-          </Panel>
-
-          <Panel
-            title="Inventario de motores"
-            description={`Motores registrados en la Unidad ${unitNumber}.`}
-            action={
-              <LinkButton to={`/inventario/nuevo?unidad=${code}`} variant="secondary">
-                Agregar motor a {code}
-              </LinkButton>
-            }
-          >
-            <div className={styles.inventoryBody}>
-              <Alert tone="info" title={code === 'U1' ? 'Listado preliminar' : 'Listado pendiente'}>
-                {inventoryNote}
-              </Alert>
-              <AssetInventory fixedUnit={code} />
-            </div>
-          </Panel>
-
-          <section className={styles.modules} aria-labelledby="modulos-titulo">
-            <div className={styles.sectionHeader}>
-              <h2 id="modulos-titulo" className={styles.sectionTitle}>
-                Módulos previstos
-              </h2>
-              <p className={styles.sectionNote}>
-                Se incorporarán de forma incremental; ningún módulo genera datos sin una fuente
-                validada.
-              </p>
-            </div>
-            <div className={styles.modulesGrid}>
-              <PendingModuleCard
-                title="DATA_MOTOR"
-                description="Ficha técnica, datos de placa, ubicación, documentos y atributos extensibles."
-                icon={<UnitIcon />}
-              />
-              <PendingModuleCard
-                title="PRUEBA_MOTOR"
-                description="Ejecuciones, parámetros, unidades originales, procedencia y aprobación."
-                icon={<CheckIcon />}
-              />
-              <PendingModuleCard
-                title="Documentos e historial"
-                description="Originales privados, visor PDF.js, línea de tiempo e intervenciones."
-                icon={<DocumentIcon />}
-              />
-              <PendingModuleCard
-                title="Reglas técnicas"
-                description="Norma, edición, alcance, umbral y aprobador antes de evaluar condición."
-                icon={<SettingsIcon />}
-              />
-            </div>
-          </section>
+          <p className={styles.muted}>
+            {visible.length} {visible.length === 1 ? 'motor' : 'motores'}
+            {code === 'U1'
+              ? ' · Listado preliminar: tags y datos de placa pendientes de verificación.'
+              : ''}
+          </p>
+          <ul className={styles.grid} aria-label={`Motores de la ${title}`}>
+            {visible.map((motor) => (
+              <li key={motor.id}>
+                <Link
+                  className={
+                    motor.status === 'retired' ? `${styles.tile} ${styles.retired}` : styles.tile
+                  }
+                  to={`/motores/${motor.id}`}
+                >
+                  {motor.name}
+                  {motor.status === 'retired' ? (
+                    <span className="visually-hidden"> (retirado)</span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </>
+      ) : null}
+
+      {retiredCount ? (
+        <label className={styles.toggle}>
+          <input
+            type="checkbox"
+            checked={showRetired}
+            onChange={(event) => setShowRetired(event.target.checked)}
+          />
+          Mostrar motores retirados ({retiredCount})
+        </label>
       ) : null}
     </div>
   )

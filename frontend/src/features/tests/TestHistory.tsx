@@ -179,8 +179,16 @@ function NewTestDialog({
 }
 
 /** Pestaña PRUEBA_MOTOR de la ficha: todas las pruebas del motor. */
-export function TestHistory({ asset }: { asset: AssetDetail }) {
-  const [category, setCategory] = useState<TestCategory | ''>('')
+export function TestHistory({
+  asset,
+  fixedCategory,
+}: {
+  asset: AssetDetail
+  /** Cuando se abre desde el menú de pruebas, la categoría queda fija. */
+  fixedCategory?: TestCategory
+}) {
+  const [chosenCategory, setCategory] = useState<TestCategory | ''>('')
+  const category = fixedCategory ?? chosenCategory
   const [modality, setModality] = useState<TestModality | ''>('')
   const [status, setStatus] = useState<ExecutionStatus | ''>('')
   const [order, setOrder] = useState<'asc' | 'desc'>('desc')
@@ -200,18 +208,20 @@ export function TestHistory({ asset }: { asset: AssetDetail }) {
   return (
     <div className={styles.stack}>
       <div className={styles.toolbar}>
-        <SelectField
-          label="Categoría"
-          value={category}
-          onChange={(event) => setCategory(event.target.value as TestCategory | '')}
-        >
-          <option value="">Todas</option>
-          {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
+        {fixedCategory ? null : (
+          <SelectField
+            label="Categoría"
+            value={category}
+            onChange={(event) => setCategory(event.target.value as TestCategory | '')}
+          >
+            <option value="">Todas</option>
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+        )}
         <SelectField
           label="Modalidad"
           value={modality}
@@ -308,7 +318,11 @@ export function TestHistory({ asset }: { asset: AssetDetail }) {
       {types.data ? (
         <NewTestDialog
           asset={asset}
-          types={types.data}
+          types={
+            fixedCategory
+              ? types.data.filter((type) => type.category === fixedCategory)
+              : types.data
+          }
           open={creating}
           onClose={() => setCreating(false)}
         />

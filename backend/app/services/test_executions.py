@@ -472,19 +472,25 @@ def _successor(session: Session, execution_id: str) -> TestExecution | None:
 def _copy_evidence_and_series(
     session: Session, original: TestExecution, revision: TestExecution, *, actor: str
 ) -> None:
+    # Importación local: test_thermal depende de este módulo.
+    from app.services.test_thermal import copy_analyses
+
+    evidence_map: dict[str, TestEvidence] = {}
     for link in original.evidence:
         if link.status != MeasurementStatus.ACTIVE.value:
             continue
-        session.add(
-            TestEvidence(
-                execution_id=revision.id,
-                document_id=link.document_id,
-                document_version_id=link.document_version_id,
-                role=link.role,
-                description=link.description,
-                created_by=actor,
-            )
+        new_link = TestEvidence(
+            execution_id=revision.id,
+            document_id=link.document_id,
+            document_version_id=link.document_version_id,
+            role=link.role,
+            description=link.description,
+            created_by=actor,
         )
+        session.add(new_link)
+        evidence_map[link.id] = new_link
+    session.flush()
+    copy_analyses(session, evidence_map, revision, actor)
     for series in original.series:
         if series.status != MeasurementStatus.ACTIVE.value:
             continue
@@ -1190,3 +1196,63 @@ def history(session: Session, execution_id: str) -> tuple[list[Any], list[TestMe
         ).all()
     )
     return events, changes
+
+
+def document_usages(session: Session, document_id: str) -> dict[str, Any]:
+    """Dónde se usa un documento en PRUEBA_MOTOR: evidencias, mediciones y series."""
+
+    document = session.get(Document, document_id)
+    if document is None:
+        raise ApiError(404, "document_not_found", "El documento no existe.")
+    version_ids = [version.id for version in document.versions]
+    evidence = session.scalars(
+        select(TestEvidence).where(TestEvidence.document_id == document_id)
+    ).all()
+    measurements = session.scalars(
+        select(TestMeasurement).where(TestMeasurement.source_document_version_id.in_(version_ids))
+    ).all()
+    series = session.scalars(
+        select(TestSeries).where(TestSeries.source_document_version_id.in_(version_ids))
+    ).all()
+
+    def brief(execution: TestExecution) -> dict[str, Any]:
+        return {
+            "execution_id": execution.id,
+            "test_type": execution.test_type.name,
+            "category": execution.test_type.category,
+            "executed_at": execution.executed_at,
+            "status": execution.status,
+            "revision_number": execution.revision_number,
+        }
+
+    return {
+        "evidence": [
+            {**brief(item.execution), "role": item.role, "evidence_status": item.status}
+            for item in evidence
+        ],
+        "measurements": [
+            {
+                **brief(item.execution),
+                "parameter_code": item.parameter.code,
+                "parameter_name": item.parameter.name,
+                "raw_value": item.raw_value,
+                "unit": item.unit,
+                "phase": item.phase,
+                "measurement_point": item.measurement_point,
+                "source_locator": item.source_locator,
+                "origin": item.origin,
+                "measurement_status": item.status,
+            }
+            for item in measurements
+        ],
+        "series": [
+            {
+                **brief(item.execution),
+                "parameter_name": item.parameter.name,
+                "point_count": item.point_count,
+                "source_locator": item.source_locator,
+                "series_status": item.status,
+            }
+            for item in series
+        ],
+    }

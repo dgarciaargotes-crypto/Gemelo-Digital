@@ -61,6 +61,10 @@ No todos los formatos contienen todos estos campos. Cada valor debe incluir orig
 - Para una imagen compatible, los parámetros se contrastan contra software/fuente del fabricante y se conserva la procedencia.
 - Las tendencias de temperatura no mezclan imágenes sin datos comparables ni confunden la temperatura de paleta con temperatura medida.
 
+## 6 bis. Implementación (2026-11-08)
+
+Lector propio y adaptadores HIKMICRO y FLIR no decodificantes: `docs/modules/THERMOGRAPHY_TESTS.md` y ADR-019. La HIKMICRO M30 de planta produce JPEG radiométricos propietarios; sus temperaturas requieren HIKMICRO Analyzer o un SDK oficial.
+
 ## 7. Referencias
 - FLIR, “Radiometric JPEG images”: https://flir.custhelp.com/app/answers/detail/a_id/1729
 - FLIR Science File SDK: https://flir.custhelp.com/app/answers/detail/a_id/6622/related/1

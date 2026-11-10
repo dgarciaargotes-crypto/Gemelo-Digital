@@ -2,16 +2,17 @@
 
 La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior a dos meses. Se reserva un plan base de seis semanas; ajustar al calendario del tutor. La memoria y los resultados académicos se documentan en paralelo al software.
 
-## Estado real (2026-11-08)
+## Estado real (2026-11-09)
 
 - [x] **Fase 1 — Base técnica:** API, unidades, navegación, marca y temas.
 - [x] **Fase 2, Hito 2A — Inventario (FR-01):** aprobado por el usuario el 2026-11-03.
-- [ ] **Fase 2, Hito 2B — DATA_MOTOR (FR-02):** no implementado. La versión construida antes se deshizo el 2026-11-08 (rama `respaldo/fase3-expediente`).
+- [x] **Fase 2, Hito 2B — DATA_MOTOR (FR-02):** recuperado de la rama `respaldo/fase3-expediente` el 2026-11-09 e integrado en la documentación técnica (migración `0007_attributes`).
 - [x] **Fase 2, Hito 2C — Documentos y PDF.js (FR-03):** recuperado del respaldo e incorporado en el Hito 3B (2026-11-08).
+- [x] **Fase 2, Hito 2D — Navegación por unidad y motor, documentación técnica y carga por arrastre (FR-12, FR-13):** hito nuevo, añadido por los requisitos del usuario del 2026-11-09 e implementado ese día.
 - [~] **Fase 3 — PRUEBA_MOTOR (FR-04):**
   - [x] Hito 3A — Núcleo: catálogo, parámetros, ejecuciones, mediciones, unidades, estados, correcciones y revisiones (API).
   - [x] Hito 3B — Pruebas eléctricas ONLINE/OFFLINE, cálculos PI/DAR, series, evidencias e interfaz.
-  - [ ] Hito 3C — Vibraciones y termografías (HIKMICRO M30).
+  - [x] Hito 3C — Vibraciones, espectros desde CSV y termografía. La HIKMICRO M30 se detecta, pero sus temperaturas no se decodifican.
   - [ ] Hito 3D — Historial técnico, evaluaciones y referencias normativas.
 - [x] **Defectos D1 a D6 de la auditoría del 2026-11-03:** corregidos otra vez en el Hito 3B, recuperados del respaldo con pruebas de regresión.
 - [ ] **Fase 4 — Tendencias y reglas (FR-06, FR-07).**
@@ -19,6 +20,11 @@ La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior 
 - [ ] **Fase 6 — Validación, manuales y sustentación.**
 
 Convención: [x] hecho, [ ] pendiente, [~] en curso, [!] bloqueado o con defectos conocidos. El plan por semanas se conserva abajo como referencia de contenido.
+
+**Cambio de fases del 2026-11-09:**
+- Se añadió el Hito 2D a la Fase 2, porque el recorrido de navegación y el repositorio documental son la base de consulta sobre la que se apoyan PRUEBA_MOTOR y las fases siguientes.
+- La extracción automática de tablas técnicas desde los documentos queda en la Fase 5 (FR-08) y producirá borradores sobre el modelo de DATA_MOTOR.
+- Los números de migración siguen el orden de ejecución, no el de los hitos: 2B es `0007_attributes`.
 
 ## Semana 1 — Cerrar alcance, fuente de datos y stack
 - Confirmar fecha de entrega, stack, entorno local y criterios del tutor.

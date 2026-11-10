@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v0.10 — 2026-11-09 — Hitos 2B y 2D: navegación por unidad y motor, DATA_MOTOR y carga por arrastre
+- **Inicio:** selección de unidad con **U1** y **U2** en grande y la cantidad real de motores.
+- **Unidad:** cuadrícula de **tres columnas** con solo el nombre de cada motor; adaptable a móvil; retirados opcionales.
+- **Menú del motor:** «Consultar documentación» y «Consultar pruebas realizadas».
+- **Documentación técnica:**
+  - tabla de datos de placa;
+  - ficha técnica DATA_MOTOR con fuente por dato (recuperada del respaldo, migración `0007_attributes`, ADR-020);
+  - biblioteca con **arrastrar y soltar** varios archivos y categoría sugerida que el usuario confirma;
+  - visor con zoom para imágenes;
+  - pestañas **Documento original | Datos en tabla**, con los datos de la ficha y los resultados de pruebas que citan ese documento.
+- **Pruebas realizadas:** menú con tres categorías e historial por categoría. El registro de pruebas solo ofrece tipos de esa categoría. Arrastrar y soltar también en las evidencias de cada prueba.
+- **API:** DATA_MOTOR recuperado y `GET /documents/{id}/test-usages`.
+- **Corrección:** la ficha técnica recarga la lista de documentos al abrir el editor, para que un documento recién cargado pueda citarse como fuente.
+- **Documentación SDD:** FR-12, FR-13, CA-21 a CA-26, Hito 2D en el ROADMAP, `docs/modules/NAVEGACION_Y_DOCUMENTACION.md`, ADR-020 y AGENTS 32 a 34.
+
+## v0.9 — 2026-11-08 — Fase 3, Hito 3C: vibraciones y termografía
+- **Vibraciones:** tipo `VIBRATION` con velocidad RMS, aceleración, desplazamiento, frecuencia dominante, armónicos, espectros, velocidad de giro, estado operacional, temperatura del punto y sensor. Admite varios puntos y direcciones por ejecución, sin límites genéricos.
+- **Espectros desde CSV:** importación desde un CSV citado como evidencia, con origen «extraído de archivo» y cita del documento y de las columnas usadas.
+- **Termografía:** tipo `THERMOGRAPHY`. El termograma se lee al cargarlo con un lector propio de solo lectura (EXIF, XMP, IPTC y bloques de fabricante), sin dependencias nuevas.
+  - **HIKMICRO M30:** se detectan modelo, serie, firmware y la matriz de 384 × 288, que queda **sin decodificar**. Se proponen la emisividad y la escala de colores, ambas corroboradas en la muestra del usuario.
+  - **FLIR:** se detecta su segmento propio.
+  - **Revisión:** un borrador de extracción que se acepta o se rechaza con motivo, y puntos T1…Tn como capa sobre la imagen (ADR-019).
+  - **Original:** nunca se modifica.
+- **Correcciones:** EXIF en UTF-8; normalización de in/s y pC, que no tenían unidad base.
+- **Migración** `0006_thermal`; base local migrada con respaldo `gemelo.backup-pre-0006-thermal.db` y catálogo ampliado a 13 tipos.
+- **Pruebas:** backend 154/154 (17 nuevas), Vitest 30/30, E2E simuladas 31/31, E2E reales 13/13 y 0 vulnerabilidades. La imagen real se usó solo en validación local; no está en el repositorio.
+
 ## v0.8 — 2026-11-08 — Fase 3, Hito 3B: pruebas eléctricas
 - **Recuperado del respaldo**, con autorización del usuario:
   - correcciones D1 a D5: un motor retirado ya no se reactiva, un tag no repite alias ajenos, las horas salen en UTC con zona, los alias rechazados salen de la búsqueda y `%` y `_` dejan de funcionar como comodines;

@@ -1,6 +1,7 @@
 """Modelos registrados para SQLAlchemy y Alembic."""
 
 from app.models.asset import Asset, AssetAlias, AssetReplacement
+from app.models.attribute import AssetAttributeHistory, AssetAttributeValue, AttributeDefinition
 from app.models.audit_event import AuditEvent
 from app.models.document import Document, DocumentVersion
 from app.models.import_batch import ImportBatch, ImportRow
@@ -14,13 +15,19 @@ from app.models.test import (
     TestSeries,
     TestSeriesPoint,
     TestType,
+    ThermalExtractionItem,
+    ThermalImageAnalysis,
+    ThermalImagePoint,
 )
 from app.models.unit import Unit
 
 __all__ = [
     "Asset",
     "AssetAlias",
+    "AssetAttributeHistory",
+    "AssetAttributeValue",
     "AssetReplacement",
+    "AttributeDefinition",
     "AuditEvent",
     "Document",
     "DocumentVersion",
@@ -35,5 +42,8 @@ __all__ = [
     "TestSeries",
     "TestSeriesPoint",
     "TestType",
+    "ThermalExtractionItem",
+    "ThermalImageAnalysis",
+    "ThermalImagePoint",
     "Unit",
 ]

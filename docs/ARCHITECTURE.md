@@ -47,6 +47,18 @@ flowchart TD
     RULES --> DB
 ```
 
+### Rutas de la interfaz (2026-11-09, ADR-020)
+
+| Ruta | Pantalla |
+|---|---|
+| `/` | Selección de unidad (U1 y U2 en grande) |
+| `/unidades/{u1\|u2}` | Motores de la unidad en cuadrícula de tres columnas |
+| `/motores/{id}` | Menú del motor: documentación o pruebas |
+| `/motores/{id}/documentacion[/{documento}]` | Datos de placa, ficha técnica, biblioteca con arrastrar y soltar, visor y datos en tabla |
+| `/motores/{id}/pruebas[/{categoría}]` | Categorías de pruebas e historial por categoría |
+| `/inventario…` | Administración del inventario, importación y detalle de pruebas |
+| `/configuracion/{pruebas\|atributos}` | Catálogos configurables |
+
 ## 4. Módulos de backend
 - `assets`: unidades, motor, alias, campos extensibles, estado y reemplazos.
 - `documents`: metadatos, upload, hashing, permisos, versiones, storage adapter y procedencia.

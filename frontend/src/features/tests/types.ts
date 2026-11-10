@@ -195,6 +195,65 @@ export interface SeriesDetail extends Series {
   points: SeriesPoint[]
 }
 
+export type ThermalStatus =
+  'common_image' | 'radiometric_detected_not_decoded' | 'radiometric_decoded' | 'unknown_format'
+
+export interface ThermalItem {
+  id: number
+  field: string
+  label: string
+  value: string
+  unit: string | null
+  target: string
+  source_locator: string
+  confidence: string
+  note: string | null
+  status: 'pending' | 'accepted' | 'rejected'
+  measurement_id: string | null
+  reviewed_by_name: string | null
+  review_reason: string | null
+  reviewed_at: string | null
+}
+
+export interface ThermalPoint {
+  id: number
+  label: string
+  x_ratio: string
+  y_ratio: string
+  description: string | null
+  status: 'active' | 'voided'
+  void_reason: string | null
+}
+
+export interface ThermalImage {
+  id: string
+  evidence_id: string
+  document_id: string
+  version_number: number
+  original_filename: string
+  mime_type: string
+  sha256: string
+  status: ThermalStatus
+  image_format: string
+  manufacturer: string | null
+  camera_model: string | null
+  camera_serial: string | null
+  captured_at_local: string | null
+  width: number | null
+  height: number | null
+  thermal_width: number | null
+  thermal_height: number | null
+  decoder: string
+  notes: string[]
+  raw_metadata: Record<string, unknown>
+  title: string | null
+  inspected_point: string | null
+  description: string | null
+  created_at: string
+  items: ThermalItem[]
+  points: ThermalPoint[]
+}
+
 export interface RevisionLink {
   id: string
   revision_number: number
@@ -232,6 +291,7 @@ export interface ExecutionDetail extends ExecutionSummary {
   measurements: Measurement[]
   evidence: Evidence[]
   series: Series[]
+  thermal_images: ThermalImage[]
   revisions: RevisionLink[]
 }
 

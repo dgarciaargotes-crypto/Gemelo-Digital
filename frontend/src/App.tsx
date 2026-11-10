@@ -11,6 +11,13 @@ import { InventoryPage } from './pages/inventory/InventoryPage'
 import { ReplacementPage } from './pages/inventory/ReplacementPage'
 import { TestExecutionPage } from './pages/inventory/TestExecutionPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { AttributeCatalogPage } from './pages/AttributeCatalogPage'
+import {
+  MotorDocumentationPage,
+  MotorHubPage,
+  MotorTestCategoryPage,
+  MotorTestsPage,
+} from './pages/motor/MotorPages'
 import { SettingsPage } from './pages/SettingsPage'
 import { TestCatalogPage } from './pages/TestCatalogPage'
 import { UnitPage } from './pages/UnitPage'
@@ -29,9 +36,15 @@ export function App() {
         <Route path="inventario/:assetId/reemplazo" element={<ReplacementPage />} />
         <Route path="inventario/:assetId/documentos/:documentId" element={<DocumentViewerPage />} />
         <Route path="inventario/:assetId/pruebas/:executionId" element={<TestExecutionPage />} />
+        <Route path="motores/:assetId" element={<MotorHubPage />} />
+        <Route path="motores/:assetId/documentacion" element={<MotorDocumentationPage />} />
+        <Route path="motores/:assetId/documentacion/:documentId" element={<DocumentViewerPage />} />
+        <Route path="motores/:assetId/pruebas" element={<MotorTestsPage />} />
+        <Route path="motores/:assetId/pruebas/:categoria" element={<MotorTestCategoryPage />} />
         <Route path="documentacion" element={<DocumentationPage />} />
         <Route path="configuracion" element={<SettingsPage />} />
         <Route path="configuracion/pruebas" element={<TestCatalogPage />} />
+        <Route path="configuracion/atributos" element={<AttributeCatalogPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

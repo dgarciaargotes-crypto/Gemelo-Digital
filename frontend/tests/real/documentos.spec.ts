@@ -172,7 +172,7 @@ test.describe('Stack real: inventario y documentos', () => {
     await page.reload()
     await expect.poll(() => darkPixels(page), { timeout: 20_000 }).toBeGreaterThan(20)
     await expectNoOverflow(page)
-    await page.goto(`/inventario/${id}?tab=pruebas`)
+    await page.goto(`/motores/${id}/pruebas/electricas`)
     await expect(page.getByRole('button', { name: 'Registrar prueba' })).toBeVisible()
     await expectNoOverflow(page)
   })

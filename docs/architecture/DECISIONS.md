@@ -20,6 +20,8 @@ Las decisiones aprobadas por el usuario se registran aquí y, cuando requieren d
 | ADR-016 | Registro de magnitudes y unidades con conversiones exactas | Aceptada | 2026-11-08 |
 | ADR-017 | Fechas en UTC con zona en las tablas de PRUEBA_MOTOR | Aceptada | 2026-11-08 |
 | ADR-018 | Evidencias sobre la biblioteca documental, series de puntos y cálculos PI/DAR | Aceptada | 2026-11-08 |
+| ADR-019 | Lector termográfico propio, borrador revisable y adaptador HIKMICRO no decodificante | Aceptada | 2026-11-08 |
+| ADR-020 | Navegación centrada en unidad y motor, DATA_MOTOR recuperado y carga por arrastre | Aceptada | 2026-11-09 |
 
 ## ADR-006 — Identidad de activo
 

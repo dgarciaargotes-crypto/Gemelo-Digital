@@ -48,7 +48,7 @@ Backend (carpeta `backend`):
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m app.database.seed --all     # unidades, motores U1 y catálogo de pruebas
+.\.venv\Scripts\python.exe -m app.database.seed --all     # unidades, motores U1, catálogo de pruebas y atributos
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 .\.venv\Scripts\python.exe -m pytest
 ```
@@ -63,7 +63,7 @@ npm run test:e2e         # Playwright con API simulada
 npm run test:e2e:real    # Playwright contra el backend real, con base y almacenamiento temporales
 ```
 
-`python -m app.database.seed --test-catalog` carga solo el catálogo eléctrico de PRUEBA_MOTOR. La carga es idempotente y deja el catálogo con validación técnica pendiente.
+`python -m app.database.seed --attributes` carga solo los 19 atributos de DATA_MOTOR, sin valores. `python -m app.database.seed --test-catalog` carga solo el catálogo de PRUEBA_MOTOR. La carga es idempotente y deja el catálogo con validación técnica pendiente.
 
 ## Enfoque de desarrollo SDD
 

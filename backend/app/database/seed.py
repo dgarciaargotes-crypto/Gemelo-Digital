@@ -16,9 +16,11 @@ from sqlalchemy.orm import Session
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.errors import ApiError
 from app.core.text import normalize_key
+from app.database.attribute_catalog import ATTRIBUTE_CATALOG
 from app.database.session import build_engine, build_session_factory
 from app.database.test_catalog_seed import seed_electrical_catalog
 from app.models.asset import Asset
+from app.models.attribute import AttributeDefinition
 from app.models.unit import Unit
 from app.schemas.asset import AssetCreate
 from app.services import asset_imports, audit
@@ -190,6 +192,19 @@ def seed_u1_assets(session: Session, csv_path: Path | None = None) -> SeedResult
     return result
 
 
+def seed_attribute_catalog(session: Session) -> int:
+    """Crea las definiciones de DATA_MOTOR que falten. No modifica las existentes."""
+    existing = set(session.scalars(select(AttributeDefinition.key)).all())
+    created = 0
+    for order, item in enumerate(ATTRIBUTE_CATALOG, start=1):
+        if item["key"] in existing:
+            continue
+        session.add(AttributeDefinition(**item, sort_order=order * 10, created_by="seed-catalog"))
+        created += 1
+    session.commit()
+    return created
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Semillas locales del Gemelo Digital.")
     parser.add_argument("--units", action="store_true", help="Crear las unidades U1 y U2.")
@@ -199,9 +214,14 @@ def main(argv: list[str] | None = None) -> None:
         help="Cargar los 23 motores preliminares de U1 de forma idempotente.",
     )
     parser.add_argument(
+        "--attributes",
+        action="store_true",
+        help="Cargar el catálogo de atributos de DATA_MOTOR (sin valores).",
+    )
+    parser.add_argument(
         "--test-catalog",
         action="store_true",
-        help="Cargar el catálogo eléctrico inicial de PRUEBA_MOTOR (validación pendiente).",
+        help="Cargar el catálogo inicial de PRUEBA_MOTOR: eléctrico, vibraciones y termografía.",
     )
     parser.add_argument(
         "--all",
@@ -210,12 +230,15 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    only_catalog = args.test_catalog and not (args.units or args.assets_u1 or args.all)
+    only_catalog = (args.test_catalog or args.attributes) and not (
+        args.units or args.assets_u1 or args.all
+    )
     run_units = not only_catalog and (
         args.units or args.all or not (args.assets_u1 and not args.units)
     )
     run_assets = args.assets_u1 or args.all
     run_catalog = args.test_catalog or args.all
+    run_attributes = args.attributes or args.all
 
     settings = get_settings()
     engine = build_engine(settings.database_url)
@@ -232,10 +255,13 @@ def main(argv: list[str] | None = None) -> None:
                     f"Total: {result.total}; creados: {result.created}; "
                     f"omitidos por clave existente: {result.skipped}."
                 )
+            if run_attributes:
+                created = seed_attribute_catalog(session)
+                print(f"Catálogo de atributos de DATA_MOTOR. Nuevas definiciones: {created}.")
             if run_catalog:
                 summary = seed_electrical_catalog(session)
                 print(
-                    "Catálogo eléctrico de PRUEBA_MOTOR. "
+                    "Catálogo de PRUEBA_MOTOR. "
                     f"Creados: {', '.join(summary.created) or 'ninguno'}; "
                     f"ya existentes: {', '.join(summary.skipped) or 'ninguno'}."
                 )

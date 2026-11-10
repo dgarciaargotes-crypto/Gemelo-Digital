@@ -1,7 +1,7 @@
 # Módulo DATA_MOTOR — Ficha técnica ampliada (Hito 2B)
 
-**Estado:** **especificación de un hito futuro. No implementado.** No existen tablas, endpoints ni pantallas de DATA_MOTOR.
-**Última actualización:** 2026-11-02.
+**Estado:** **implementado** el 2026-11-09, recuperado de la rama `respaldo/fase3-expediente` (ADR-020). Migración `0007_attributes`; catálogo de 19 atributos con `seed --attributes`. Se consulta en «Consultar documentación» del motor y en la vista «Datos en tabla» de cada documento (`docs/modules/NAVEGACION_Y_DOCUMENTACION.md`).
+**Última actualización:** 2026-11-09.
 **Depende de:** `ASSET_MANAGEMENT` (UUID interno y datos base, implementados en 2A).
 **Inicio:** solo con autorización explícita, después de validar el Hito 2A.
 

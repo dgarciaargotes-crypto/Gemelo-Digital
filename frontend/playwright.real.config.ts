@@ -14,6 +14,9 @@ const python = resolve(
 // Contrato real frontend-backend: sin API simulada y con base temporal desechable.
 export default defineConfig({
   testDir: './tests/real',
+  // El primer dibujo de PDF.js bajo el servidor de desarrollo tarda varios segundos
+  // cuando el equipo está cargado; 30 s dejaba pruebas al límite.
+  timeout: 60_000,
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

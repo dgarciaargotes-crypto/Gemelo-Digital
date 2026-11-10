@@ -23,6 +23,7 @@ import {
 import { MeasurementsPanel } from '../../features/tests/MeasurementsPanel'
 import { ReasonDialog } from '../../features/tests/ReasonDialog'
 import { StatusBadge } from '../../features/tests/TestHistory'
+import { ThermalPanel } from '../../features/tests/ThermalPanel'
 import type { ExecutionDetail, ExecutionFields } from '../../features/tests/types'
 import { useAssetDocuments } from '../../features/tests/helpers'
 import { CalculationPanel, EvidencePanel, SeriesPanel } from '../../features/tests/WorkPanels'
@@ -30,6 +31,13 @@ import styles from '../../features/tests/Tests.module.css'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { getErrorMessage } from '../../services/api'
 import { NotFoundPage } from '../NotFoundPage'
+
+const CATEGORY_PAGE: Record<string, { slug: string; label: string }> = {
+  electrical: { slug: 'electricas', label: 'Pruebas eléctricas' },
+  vibration: { slug: 'vibraciones', label: 'Pruebas de vibraciones' },
+  thermography: { slug: 'termograficas', label: 'Pruebas termográficas' },
+  other: { slug: 'otras', label: 'Otras pruebas' },
+}
 
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {
   return (
@@ -454,8 +462,24 @@ export function TestExecutionPage() {
         }
         breadcrumbs={[
           { label: 'Inicio', to: '/' },
-          { label: 'Inventario', to: '/inventario' },
-          { label: execution?.asset.name ?? 'Motor', to: `/inventario/${assetId}?tab=pruebas` },
+          ...(execution
+            ? [
+                {
+                  label: `Unidad ${execution.asset.unit_code.replace(/^U/i, '')}`,
+                  to: `/unidades/${execution.asset.unit_code.toLowerCase()}`,
+                },
+              ]
+            : []),
+          { label: execution?.asset.name ?? 'Motor', to: `/motores/${assetId}` },
+          { label: 'Pruebas realizadas', to: `/motores/${assetId}/pruebas` },
+          ...(execution
+            ? [
+                {
+                  label: CATEGORY_PAGE[execution.test_type.category].label,
+                  to: `/motores/${assetId}/pruebas/${CATEGORY_PAGE[execution.test_type.category].slug}`,
+                },
+              ]
+            : []),
           { label: execution?.test_type.name ?? 'Prueba' },
         ]}
       />
@@ -550,6 +574,7 @@ export function TestExecutionPage() {
             documents={documents.data?.items ?? []}
             onChange={onChange}
           />
+          <ThermalPanel execution={execution} onChange={onChange} />
           <ReviewPanel execution={execution} onChange={onChange} />
           <HistoryPanel executionId={execution.id} version={execution.row_version} />
           {editing ? (

@@ -1,7 +1,7 @@
 # Módulo DOCUMENT_MANAGEMENT — Biblioteca documental y visor PDF.js (Hito 2C)
 
 **Estado:** **implementado** el 2026-11-08 dentro del Hito 3B. Se recuperó de la rama `respaldo/fase3-expediente` sin el enlace con DATA_MOTOR, y se añadieron categorías para evidencias de prueba (ADR-018). Límite: 200 MB por archivo.
-**Última actualización:** 2026-11-08.
+**Última actualización:** 2026-11-09. Añadidos: carga por arrastrar y soltar con varios archivos y categoría sugerida que el usuario confirma (FR-13), zoom de imágenes, vista «Datos en tabla» por documento y consulta de usos en pruebas (`GET /documents/{id}/test-usages`). Ver `NAVEGACION_Y_DOCUMENTACION.md`.
 **Depende de:** `ASSET_MANAGEMENT` (UUID) y, para vincular la fuente de los valores de la ficha, `DATA_MOTOR` (2B).
 **Inicio:** solo con autorización explícita, después de 2B.
 

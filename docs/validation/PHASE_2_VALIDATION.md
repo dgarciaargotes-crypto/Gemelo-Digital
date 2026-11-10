@@ -91,3 +91,48 @@ No se registraron motores ficticios en la base local; las operaciones de escritu
 6. **Faltan `docs/SECURITY.md` y `docs/RISK_REGISTER.md`**, aunque `AGENTS.md` los cita. Deben crearse.
 7. Aún no existe una acción de interfaz para marcar un motor como «verificado»; se prevé con DATA_MOTOR (2B).
 8. El buscador global de la barra superior se oculta por debajo de 1200 px; en esos anchos se usa el buscador del inventario.
+
+---
+
+## Hitos 2B y 2D — DATA_MOTOR, navegación por unidad y motor y carga por arrastre (2026-11-09)
+
+**Origen:** requisitos 1 a 6 del usuario del 2026-11-09 (FR-12, FR-13, CA-21 a CA-26). **Decisión:** ADR-020.
+
+### Resultados
+
+| Suite | Resultado |
+|---|---|
+| Backend (`pytest`) | **171 aprobadas / 0 fallidas**: 15 de DATA_MOTOR recuperadas, 1 de cita documental entre atributo y documento, 1 nueva de usos de un documento en pruebas |
+| Modelos frente a migraciones (`0007_attributes`) e ida y vuelta | Sin diferencias; correcto |
+| Vitest | **33 aprobadas**: 4 de navegación actualizadas y 3 nuevas de arrastrar y soltar |
+| E2E con API simulada | **29 aprobadas**. Se retiraron 2 pruebas del catálogo de unidades del inicio anterior, que dejó de existir |
+| E2E contra backend real | **17 aprobadas**: 4 nuevas de navegación, con axe sin violaciones |
+| ESLint, `tsc -b`, Prettier, `npm audit` | Sin hallazgos; 0 vulnerabilidades |
+| Revisión visual con la base real | Inicio, U1 (23 motores en 3 columnas), menú del motor, documentación y pruebas, sin errores de consola. Móvil de 390 px sin desbordamiento |
+
+### Criterios
+
+| Criterio | Evidencia |
+|---|---|
+| CA-21: U1 y U2 en grande con cantidad real | Prueba unitaria «inicia con la selección de unidad…»; E2E real «la unidad muestra sus motores…» (23 motores) |
+| CA-22: cuadrícula de 3 columnas, solo el nombre | E2E real: `grid-template-columns` con 3 columnas y 23 enlaces; prueba unitaria con 4 recuadros que solo contienen el nombre |
+| CA-23: menú del motor | Prueba unitaria y E2E real: «Consultar documentación» y «Consultar pruebas realizadas» |
+| CA-24: datos de placa, tablas y alternancia | E2E real: tabla de placa; dato «Grado IP = IP55» que cita «datasheet-demo» y aparece en «Datos en tabla» de ese documento con su ubicación; pestañas «Documento original» y «Datos en tabla» |
+| CA-25: pruebas por categoría | E2E real: tres categorías con conteo; la termográfica solo ofrece «Inspección termográfica» |
+| CA-26: arrastrar y soltar | E2E real: un PDF soltado se clasifica como «Placa» por su nombre, se carga y se abre con PDF.js; pruebas unitarias de soltado, zona deshabilitada y archivo único |
+
+### Defectos encontrados
+
+| # | Defecto | Solución |
+|---|---|---|
+| N1 | El `aria-label` de los recuadros U1 y U2 no contenía el texto visible (axe: `label-content-name-mismatch`) | El nombre accesible sale del contenido, con separadores ocultos |
+| N2 | La ficha técnica no ofrecía como fuente un documento cargado después de abrir la página | La lista de documentos se recarga al abrir el editor |
+| N3 | «Cerrar» del diálogo de carga coincidía con la X del diálogo | Renombrado a «Listo» |
+| N4 | La biblioteca con la zona de arrastre quedaba al final de la página, después de 19 atributos | Orden: datos de placa, biblioteca y ficha técnica |
+| N5 | Chromium se cerró una vez al arrancar la suite real (0xC0000409) | Fallo del entorno; la suite pasó completa al repetirla |
+
+### Base local
+
+- Respaldo previo: `data/runtime/gemelo.backup-pre-0007-attributes.db`.
+- Migrada a `0007_attributes`, con 19 definiciones de atributos sin valores.
+- Se mantienen los 23 motores y 13 tipos de prueba, sin documentos.

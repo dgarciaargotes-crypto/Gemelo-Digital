@@ -1,7 +1,7 @@
 # Especificación del producto (SPEC)
 
 - **Proyecto:** Diseño de un gemelo digital inteligente para la gestión de condición de los motores de media tensión de la Central Termoguajira.
-- **Versión:** 0.8 — Fase 3, PRUEBA_MOTOR (hitos 3A y 3B). Identidad visual GECELCA Brand Spec 1.0.
+- **Versión:** 0.10 — Navegación por unidad y motor, DATA_MOTOR y carga por arrastre (hitos 2B y 2D), sobre PRUEBA_MOTOR (3A a 3C). Identidad visual GECELCA Brand Spec 1.0.
 - **Estado:** especificación base propuesta; requiere aprobación del tutor y validación técnica/corporativa cuando corresponda.
 - **Entregable de grado:** prototipo web funcional con intención de uso futuro en GECELCA.
 - **Plazo:** menos de dos meses; fecha exacta pendiente.
@@ -83,6 +83,27 @@ En modo local de demostración se permite autenticación de desarrollo clarament
 - Nunca generar un umbral automático solo a partir del nombre de una norma.
 - La configuración de una regla de condición requiere verificación del alcance del motor, método, instrumento, clase de máquina, condiciones de prueba y aprobación técnica.
 - Conservar la norma/versión usada para que una evaluación histórica no cambie silenciosamente al actualizarse la norma.
+
+**FR-12. Navegación por unidad y motor** (definido por el usuario el 2026-11-09)
+1. **Pantalla de inicio: selección de unidad.** Al iniciar, la aplicación presenta la elección entre **Unidad 1** y **Unidad 2** de la Central Termoguajira, con los rótulos **«U1»** y **«U2»** en tamaño grande. Elegir una abre su inventario de motores eléctricos de media tensión.
+2. **Inventario de la unidad:** cuadrícula de **tres columnas** y un número dinámico de filas, según la cantidad de motores registrados. Cada recuadro contiene **únicamente** el nombre o código del motor, en una interfaz sencilla, ordenada y fácil de navegar.
+3. **Menú del motor:** al seleccionar un motor se despliegan dos opciones, **Consultar documentación** y **Consultar pruebas realizadas**.
+4. **Documentación técnica:**
+   - visualización de documentos originales PDF y de imágenes, con zoom;
+   - consulta de los **datos de placa**;
+   - información técnica de los documentos organizada en **tablas**, con la opción de **alternar** entre el documento original y la tabla;
+   - datos como fabricante, modelo, potencia, tensión, corriente, velocidad, factor de potencia, frecuencia y demás características, cuando estén disponibles.
+
+   Cada dato conserva su fuente. La extracción automática pertenece a FR-08 y solo produce borradores.
+5. **Pruebas realizadas:** menú con tres categorías, **Pruebas eléctricas**, **Pruebas de vibraciones** y **Pruebas termográficas**. Cada una permite consultar los registros históricos con sus informes, mediciones, imágenes y resultados, para seguir la condición del motor en el tiempo.
+
+**FR-13. Repositorio documental con arrastrar y soltar** (definido por el usuario el 2026-11-09)
+- Carga de archivos **arrastrándolos y soltándolos** desde el escritorio o el explorador del sistema operativo, o seleccionándolos desde él.
+- Los archivos se adjuntan, se almacenan y quedan disponibles, organizados por **unidad, motor y categoría documental**.
+- La experiencia es similar a OneDrive o SharePoint: carga directa y múltiple, visualización en la aplicación, consulta posterior y gestión de PDF, imágenes y otros formatos técnicos compatibles.
+- Los documentos se integran con los módulos de documentación técnica y de pruebas realizadas.
+- Cada motor tiene su propia biblioteca. La aplicación funciona como repositorio centralizado y trazable.
+- Se mantienen las reglas de FR-03: originales inmutables, SHA-256, validación por contenido y límite de 200 MB por archivo.
 
 ### P1 — Demostración IA acotada, después de completar P0
 
@@ -192,6 +213,12 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **CA-18:** los grafismos oficiales se usan dentro de sus restricciones y no invaden tablas, gráficas ni textos largos.
 - **CA-19:** layout responsive: sidebar 264px desde 901px; barra móvil y menú off-canvas hasta 900px; no hay overflow horizontal de página.
 - **CA-20:** no se importa contenido ajeno de "Medidas de Generación"; la app conserva el alcance de motores de media tensión.
+- **CA-21:** el inicio muestra U1 y U2 en grande, cada una con la cantidad real de motores, y lleva a su unidad.
+- **CA-22:** la unidad muestra sus motores en una cuadrícula de tres columnas en escritorio, solo con su nombre, con filas según la cantidad y sin desbordamiento en móvil.
+- **CA-23:** el motor ofrece «Consultar documentación» y «Consultar pruebas realizadas».
+- **CA-24:** la documentación muestra los datos de placa y la ficha técnica en tablas con su fuente, y en cada documento se alterna entre el original (PDF o imagen con zoom) y sus datos en tabla.
+- **CA-25:** las pruebas se consultan por categoría (eléctricas, vibraciones, termográficas), con su historial.
+- **CA-26:** un archivo soltado sobre la biblioteca de un motor o sobre las evidencias de una prueba queda guardado sin modificarse, con su categoría, en la biblioteca de ese motor, y visible en la aplicación.
 
 ### Estado de implementación (2026-11-02)
 - **Hito 2A — Inventario (FR-01):** implementado y validado; pendiente de aprobación del usuario. Cubre CA-01, CA-02, CA-13 y la parte de alias, estado y reemplazo de CA-03. Evidencia en `docs/validation/PHASE_2_VALIDATION.md`.
@@ -201,9 +228,17 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 ### Estado de implementación (2026-11-08)
 - La Fase 3 anterior (estabilización, 2B y 2C) se deshizo por decisión del usuario; está respaldada en la rama `respaldo/fase3-expediente`. 2B y 2C vuelven a estar **no implementados**.
 - **Fase 3 — PRUEBA_MOTOR (FR-04):** hitos 3A (núcleo) y 3B (pruebas eléctricas, evidencias e interfaz) implementados y validados; 3C y 3D pendientes de autorización. Evidencia en `docs/validation/PHASE_3_VALIDATION.md`.
-- **FR-03 (documentos y PDF.js):** recuperado e implementado en 3B. CA-04 cumplido; CA-10 sigue parcial hasta 3C. **FR-02 (DATA_MOTOR extensible):** no implementado.
+- **FR-03 (documentos y PDF.js):** recuperado e implementado en 3B; CA-04 cumplido. **FR-02 (DATA_MOTOR extensible):** no implementado.
+- **Hito 3C (2026-11-08):** vibraciones y termografía.
+  - **CA-10 cumplido:** el original no se reescribe, y la aplicación distingue imagen común, radiométrica detectada no decodificada y formato desconocido.
+  - **FR-10 parcial:** se extraen metadatos, pero no hay matriz decodificada, porque falta el SDK o software oficial de HIKMICRO.
 - CA-05: cumplido para pruebas eléctricas, en la API y la interfaz: múltiples resultados, unidades originales, fuente documental y estado de aprobación.
 - CA-08: preparado (`is_official` solo en pruebas aprobadas); se verificará cuando existan tendencias.
+
+### Estado de implementación (2026-11-09)
+- **Hito 2D — Navegación por unidad y motor y carga por arrastre (FR-12, FR-13):** implementado. Cumple CA-21 a CA-26. Detalle en `docs/modules/NAVEGACION_Y_DOCUMENTACION.md`, ADR-020 y `docs/validation/PHASE_2_VALIDATION.md` §Hito 2D.
+- **Hito 2B — DATA_MOTOR (FR-02):** recuperado de la rama de respaldo e integrado en la documentación técnica (migración `0007_attributes`). FR-02 queda implementado, aunque los datos base del registro no tienen fuente por campo.
+- La extracción automática de tablas desde los documentos sigue en FR-08 (Fase 5).
 
 ## 11. Supuestos y decisiones pendientes
 - Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado pendiente. Total informado: más de 30; falta conciliación definitiva.

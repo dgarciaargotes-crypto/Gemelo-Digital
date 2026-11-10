@@ -1,4 +1,4 @@
-"""Catálogo eléctrico inicial de PRUEBA_MOTOR (Fase 3, Hito 3B).
+"""Catálogo inicial de PRUEBA_MOTOR: eléctrico (Hito 3B), vibraciones y termografía (Hito 3C).
 
 Origen: secciones 5.1 y 5.2 del prompt de la Fase 3 entregado por el usuario
 el 2026-11-08, y `docs/NORMAS_TECNICAS.md` para las referencias.
@@ -361,10 +361,140 @@ ELECTRICAL_CATALOG: list[dict] = [
 ]
 
 
+def vib(code: str, name: str, quantity: str, unit: str, **extra) -> dict:
+    return p(
+        code,
+        name,
+        quantity=quantity,
+        default_unit=unit,
+        uses_point=True,
+        uses_direction=True,
+        **extra,
+    )
+
+
+VIBRATION_CATALOG: list[dict] = [
+    {
+        "code": "VIBRATION",
+        "name": "Análisis de vibraciones",
+        "category": "vibration",
+        "modality": "online",
+        "description": PENDING
+        + "ISO 20816-1:2026 (guía general), ISO 20816-3:2026 cuando aplique al tipo de máquina, "
+        "velocidad, potencia, montaje y acoplamiento, e ISO 13373-1:2002 (procedimientos). "
+        "No se aplican límites genéricos: la evaluación es del ingeniero con el criterio aprobado.",
+        "parameters": [
+            vib("VELOCITY_RMS", "Velocidad RMS global", "vibration_velocity", "mm/s"),
+            vib("ACCELERATION", "Aceleración", "vibration_acceleration", "m/s²"),
+            vib("DISPLACEMENT", "Desplazamiento", "vibration_displacement", "µm"),
+            vib("DOMINANT_FREQUENCY", "Frecuencia dominante", "frequency", "Hz"),
+            p("HARMONICS", "Armónicos identificados", "text", uses_point=True, uses_direction=True),
+            p(
+                "SPECTRUM_VELOCITY",
+                "Espectro de velocidad",
+                quantity="vibration_velocity",
+                default_unit="mm/s",
+                series_x_quantity="frequency",
+                series_x_label="Frecuencia",
+                series_x_default_unit="Hz",
+                uses_point=True,
+                uses_direction=True,
+            ),
+            p(
+                "SPECTRUM_ACCELERATION",
+                "Espectro de aceleración",
+                quantity="vibration_acceleration",
+                default_unit="m/s²",
+                series_x_quantity="frequency",
+                series_x_label="Frecuencia",
+                series_x_default_unit="Hz",
+                uses_point=True,
+                uses_direction=True,
+            ),
+            p(
+                "RUNNING_SPEED",
+                "Velocidad de giro",
+                quantity="rotational_speed",
+                default_unit="rpm",
+            ),
+            p("OPERATING_STATE", "Estado operacional", "text"),
+            p(
+                "BEARING_TEMPERATURE",
+                "Temperatura en el punto",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+            p("SENSOR", "Sensor o transductor", "text"),
+        ],
+    },
+]
+
+THERMOGRAPHY_CATALOG: list[dict] = [
+    {
+        "code": "THERMOGRAPHY",
+        "name": "Inspección termográfica",
+        "category": "thermography",
+        "modality": "online",
+        "description": PENDING
+        + "ISO 18434-1:2008 y ASTM E1934-99a(2024). Las temperaturas se registran transcritas "
+        "del informe o de la pantalla de la cámara, o extraídas con un decodificador validado; "
+        "una imagen sin datos radiométricos decodificados no produce temperaturas.",
+        "parameters": [
+            p("EMISSIVITY", "Emisividad", quantity="dimensionless", uses_point=True),
+            p(
+                "REFLECTED_TEMPERATURE",
+                "Temperatura reflejada",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+            p(
+                "DISTANCE",
+                "Distancia al objetivo",
+                quantity="length",
+                default_unit="m",
+                uses_point=True,
+            ),
+            p(
+                "TMAX",
+                "Temperatura máxima",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+            p(
+                "TMIN",
+                "Temperatura mínima",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+            p(
+                "TAVG",
+                "Temperatura promedio",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+            p(
+                "POINT_TEMPERATURE",
+                "Temperatura en punto (T1, T2…)",
+                quantity="temperature",
+                default_unit="°C",
+                uses_point=True,
+            ),
+        ],
+    },
+]
+
+FULL_CATALOG = ELECTRICAL_CATALOG + VIBRATION_CATALOG + THERMOGRAPHY_CATALOG
+
+
 def seed_electrical_catalog(session: Session) -> SeedSummary:
     created: list[str] = []
     skipped: list[str] = []
-    for definition in ELECTRICAL_CATALOG:
+    for definition in FULL_CATALOG:
         if session.scalar(select(TestType.id).where(TestType.code == definition["code"])):
             skipped.append(definition["code"])
             continue

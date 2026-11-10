@@ -14,7 +14,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from app.core.config import Settings  # noqa: E402
 from app.database.base import Base  # noqa: E402
-from app.database.seed import seed_units  # noqa: E402
+from app.database.seed import seed_attribute_catalog, seed_units  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
@@ -30,6 +30,7 @@ def app(tmp_path):
     Base.metadata.create_all(application.state.engine)
     with application.state.session_factory() as session:
         seed_units(session)
+        seed_attribute_catalog(session)
     yield application
     application.state.engine.dispose()
 

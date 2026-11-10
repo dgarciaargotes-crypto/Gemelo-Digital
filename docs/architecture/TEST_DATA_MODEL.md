@@ -1,6 +1,6 @@
 # Modelo de datos de PRUEBA_MOTOR
 
-**Migraciones:** `0004_test_core` (Hito 3A) y `0005_documents_evidence` (Hito 3B), 2026-11-08. **Decisiones:** ADR-014 a ADR-018.
+**Migraciones:** `0004_test_core` (3A), `0005_documents_evidence` (3B) y `0006_thermal` (3C), 2026-11-08. **Decisiones:** ADR-014 a ADR-019.
 Las fechas usan `UTCDateTime`: se guardan en UTC y se devuelven con zona.
 
 ## 1. Diagrama
@@ -105,10 +105,20 @@ Una fila por alta (`created`), copia en revisión (`copied`), corrección (`corr
   - procedencia (`origin`, referencia, ubicación y versión de documento), `status` y `void_reason`.
 - **`test_series_points`:** `series_id`, `position` (única por serie), `x_value`, `y_value`, el texto original `x_raw` y `y_raw`, y `elapsed_seconds` opcional.
 
-## 9. Previsto en hitos siguientes
+## 9. Hito 3C (`0006_thermal`)
+
+- **`thermal_image_analyses`:** una por evidencia (`evidence_id` único). Guarda:
+  - versión exacta del archivo, estado de extracción (`common_image`, `radiometric_detected_not_decoded`, `radiometric_decoded`, `unknown_format`) y formato;
+  - fabricante, modelo, serie y hora local de captura, sin zona porque EXIF no la guarda;
+  - tamaño visible y de la matriz térmica, lector y versión, notas y metadatos crudos (JSON);
+  - título, punto inspeccionado y descripción.
+- **`thermal_extraction_items`:** borrador revisable con `field`, `label`, `value`, `unit`, `target` (`parameter:CODE`, `execution:instrument_*` o `info`), `source_locator`, `confidence`, `note`, `status` (`pending`, `accepted`, `rejected`), `measurement_id` y los datos de revisión.
+- **`thermal_image_points`:** `label`, `x_ratio` e `y_ratio` (restricción 0 a 1), descripción y estado. Son una capa de la vista, no se escriben en el archivo.
+- Una revisión copia los análisis, el borrador y los puntos activos sobre las evidencias copiadas.
+
+## 10. Previsto en hitos siguientes
 
 | Entidad | Hito | Propósito |
 |---|---|---|
-| `thermal_image_analyses` | 3C | Metadatos, estado de extracción y puntos T1…Tn |
 | `test_evaluations`, `evaluation_classifications` | 3D | Evaluación técnica con clasificación configurable |
 | `normative_references` | 3D | Organismo, código, edición, alcance, cláusula, fuente y estado |

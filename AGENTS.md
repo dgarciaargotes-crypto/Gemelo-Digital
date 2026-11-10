@@ -64,6 +64,10 @@ Construir incrementalmente un prototipo web para la gestión de condición de lo
 28. PRUEBA_MOTOR: toda fecha y hora nueva usa `UTCDateTime` (ADR-017); los rangos informativos de un parámetro nunca son criterios de aceptación (ADR-014); una prueba aprobada solo se corrige con una revisión (ADR-015); las unidades se validan y normalizan solo con factores exactos (ADR-016).
 29. Una evidencia de prueba cita una versión exacta de un documento del mismo motor; nunca copia ni modifica el archivo (ADR-018). PI y DAR solo se calculan con lecturas registradas, y el DAR exige los tiempos del procedimiento.
 30. Probar los flujos nuevos también con `npm run test:e2e:real`: la suite simulada no detecta cambios de contrato.
+31. Termografía: el lector solo propone valores con origen y confianza declarados; nada entra a la prueba sin aceptación humana. Ninguna imagen se marca `radiometric_decoded` sin un decodificador validado contra el software oficial (ADR-019). Las imágenes reales de planta no se incorporan al repositorio.
+32. Navegación obligatoria (FR-12): Inicio con U1 y U2 en grande → unidad en cuadrícula de tres columnas (solo el nombre del motor) → menú del motor (documentación o pruebas) → pruebas por categoría (eléctricas, vibraciones, termográficas). `/inventario` es administración; no sustituye este recorrido.
+33. Toda zona de arrastrar y soltar (FR-13) tiene alternativa por botón y teclado, guarda en la biblioteca del motor donde se soltó, conserva el original intacto y pide confirmar la categoría documental.
+34. Las tablas técnicas de un documento solo muestran datos registrados con su fuente (ficha DATA_MOTOR, mediciones transcritas). Nunca se completan con valores deducidos; la extracción automática es FR-08 y produce borradores.
 
 ## Requisitos mínimos de calidad
 - Validar tipos, tamaños, MIME, extensión y contenido del archivo.

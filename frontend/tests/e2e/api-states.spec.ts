@@ -36,37 +36,11 @@ test.describe('Estados de la API', () => {
     expect(api.healthRequests()).toBeGreaterThanOrEqual(2)
   })
 
-  test('muestra el estado vacío cuando no hay unidades registradas', async ({ page }) => {
-    await mockApi(page, { units: [] })
-    await page.goto('/')
-
-    const main = page.getByRole('main')
-    await expect(main.getByText('Catálogo vacío')).toBeVisible()
-    await expect(main.getByText('No hay unidades registradas en esta instalación.')).toBeVisible()
-  })
-
-  test('muestra el error de unidades y recupera el catálogo al reintentar', async ({ page }) => {
-    const api = await mockApi(page, { units: UNITS, unitsFailuresBeforeSuccess: 1 })
-    await page.goto('/')
-
-    const main = page.getByRole('main')
-    const alert = main.getByText('No fue posible cargar las unidades')
-    await expect(alert).toBeVisible()
-    await expect(main.getByText('No fue posible consultar las unidades.')).toBeVisible()
-
-    await main.getByRole('button', { name: 'Reintentar' }).click()
-
-    await expect(main.getByRole('link', { name: /^Unidad 1/ })).toBeVisible()
-    await expect(main.getByRole('link', { name: /^Unidad 2/ })).toBeVisible()
-    expect(api.unitRequests()).toBe(2)
-  })
-
   test('mantiene el estado saludable cuando la API responde correctamente', async ({ page }) => {
     const api = await mockApi(page, { health: HEALTH_OK, units: UNITS })
     await page.goto('/')
 
     await expect(page.getByRole('main').getByText('Operativo', { exact: true })).toBeVisible()
     expect(api.healthRequests()).toBeGreaterThanOrEqual(1)
-    expect(api.unitRequests()).toBeGreaterThanOrEqual(1)
   })
 })

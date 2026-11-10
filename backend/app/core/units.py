@@ -151,7 +151,9 @@ _ALIASES = {
     "adimensional": "1",
 }
 
-_BASE_BY_FAMILY: dict[str, str] = {}
+# Unidad base de cada familia: la de factor 1. Las familias cuya unidad SI no se
+# acepta como entrada declaran su base explícitamente (m/s, C).
+_BASE_BY_FAMILY: dict[str, str] = {"m_per_s": "m/s", "coulomb": "C"}
 for _unit in UNITS:
     if _unit.factor == 1 and _unit.family not in _BASE_BY_FAMILY:
         _BASE_BY_FAMILY[_unit.family] = _unit.symbol

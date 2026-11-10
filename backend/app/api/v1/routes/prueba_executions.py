@@ -20,12 +20,20 @@ from app.models.enums import (
     TestCategory,
     TestModality,
 )
-from app.models.test import TestEvidence, TestExecution, TestMeasurement, TestSeries
+from app.models.test import (
+    TestEvidence,
+    TestExecution,
+    TestMeasurement,
+    TestSeries,
+    ThermalImageAnalysis,
+)
 from app.schemas.test import (
     ApproveRequest,
     AssetBrief,
     AuditEventRead,
     CalculationRequest,
+    CsvSeriesImport,
+    DocumentTestUsages,
     EvidenceCheck,
     EvidenceLink,
     EvidenceRead,
@@ -52,10 +60,19 @@ from app.schemas.test import (
     SeriesRead,
     SourceDocumentRead,
     TestTypeBrief,
+    ThermalAnalyzeRequest,
+    ThermalImageRead,
+    ThermalItemAccept,
+    ThermalItemRead,
+    ThermalItemReject,
+    ThermalPointCreate,
+    ThermalPointRead,
+    ThermalPointVoid,
     VersionOnly,
 )
 from app.services import test_evidence as evidence_service
 from app.services import test_executions as service
+from app.services import test_thermal
 
 router = APIRouter(tags=["PRUEBA_MOTOR · Ejecuciones"])
 
@@ -143,6 +160,38 @@ def _series_fields(series: TestSeries) -> dict[str, Any]:
         "created_by": series.created_by,
         "created_at": series.created_at,
     }
+
+
+def _thermal(analysis: ThermalImageAnalysis) -> ThermalImageRead:
+    version = analysis.evidence.document_version
+    return ThermalImageRead(
+        id=analysis.id,
+        evidence_id=analysis.evidence_id,
+        document_id=analysis.evidence.document_id,
+        version_number=version.version_number,
+        original_filename=version.original_filename,
+        mime_type=version.mime_type,
+        sha256=version.sha256,
+        status=analysis.status,
+        image_format=analysis.image_format,
+        manufacturer=analysis.manufacturer,
+        camera_model=analysis.camera_model,
+        camera_serial=analysis.camera_serial,
+        captured_at_local=analysis.captured_at_local,
+        width=analysis.width,
+        height=analysis.height,
+        thermal_width=analysis.thermal_width,
+        thermal_height=analysis.thermal_height,
+        decoder=analysis.decoder,
+        notes=analysis.notes or [],
+        raw_metadata=analysis.raw_metadata or {},
+        title=analysis.title,
+        inspected_point=analysis.inspected_point,
+        description=analysis.description,
+        created_at=analysis.created_at,
+        items=[ThermalItemRead.model_validate(item) for item in analysis.items],
+        points=[ThermalPointRead.model_validate(point) for point in analysis.points],
+    )
 
 
 def _measurement(measurement: TestMeasurement) -> MeasurementRead:
@@ -243,6 +292,7 @@ def _detail(db: Session, execution: TestExecution) -> ExecutionDetail:
         measurements=[_measurement(m) for m in execution.measurements],
         evidence=[_evidence(item) for item in execution.evidence],
         series=[SeriesRead(**_series_fields(item)) for item in execution.series],
+        thermal_images=[_thermal(item) for item in test_thermal.analyses_of(db, execution.id)],
         revisions=[
             RevisionLink(
                 id=item.id,
@@ -491,6 +541,24 @@ def upload_evidence(
         actor=actor.identifier,
         max_bytes=request.app.state.settings.document_max_bytes,
     )
+    newest = execution.evidence[-1] if execution.evidence else None
+    if (
+        role == EvidenceRole.THERMOGRAM
+        and newest is not None
+        and newest.document_version.mime_type in test_thermal.IMAGE_MIME
+    ):
+        # Un termograma se lee al cargarlo: el resultado es solo un borrador.
+        execution = test_thermal.analyze_evidence(
+            db,
+            request.app.state.storage,
+            execution.id,
+            newest.id,
+            version=execution.row_version,
+            title=title,
+            inspected_point=None,
+            description=description,
+            actor=actor.identifier,
+        )
     return _detail(db, execution)
 
 
@@ -588,3 +656,162 @@ def calculate(
     return _detail(
         db, evidence_service.calculate(db, execution_id, payload, actor=actor.identifier)
     )
+
+
+# --- Termografía y espectros desde archivo (Hito 3C) ------------------------------
+
+
+@router.post(
+    "/test-executions/{execution_id}/thermal-images",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Leer los metadatos de una imagen citada como evidencia (borrador revisable)",
+)
+def analyze_thermal_image(
+    execution_id: str,
+    payload: ThermalAnalyzeRequest,
+    request: Request,
+    db: DbSession,
+    actor: ActorInfo,
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.analyze_evidence(
+            db,
+            request.app.state.storage,
+            execution_id,
+            payload.evidence_id,
+            version=payload.version,
+            title=payload.title,
+            inspected_point=payload.inspected_point,
+            description=payload.description,
+            actor=actor.identifier,
+        ),
+    )
+
+
+@router.post(
+    "/thermal-items/{item_id}/accept",
+    response_model=ExecutionDetail,
+    summary="Aceptar un valor propuesto: se registra como medición extraída de metadatos",
+)
+def accept_thermal_item(
+    item_id: int, payload: ThermalItemAccept, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.accept_item(
+            db,
+            item_id,
+            version=payload.version,
+            reviewer_name=payload.reviewer_name,
+            actor=actor.identifier,
+        ),
+    )
+
+
+@router.post(
+    "/thermal-items/{item_id}/reject",
+    response_model=ExecutionDetail,
+    summary="Rechazar un valor propuesto con motivo",
+)
+def reject_thermal_item(
+    item_id: int, payload: ThermalItemReject, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.reject_item(
+            db,
+            item_id,
+            version=payload.version,
+            reviewer_name=payload.reviewer_name,
+            reason=payload.reason,
+            actor=actor.identifier,
+        ),
+    )
+
+
+@router.post(
+    "/thermal-images/{analysis_id}/points",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Marcar un punto (T1, T2…) sobre la imagen sin modificar el original",
+)
+def add_thermal_point(
+    analysis_id: str, payload: ThermalPointCreate, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.add_point(
+            db,
+            analysis_id,
+            version=payload.version,
+            label=payload.label,
+            x=payload.x,
+            y=payload.y,
+            description=payload.description,
+            actor=actor.identifier,
+        ),
+    )
+
+
+@router.post(
+    "/thermal-points/{point_id}/void",
+    response_model=ExecutionDetail,
+    summary="Retirar un punto marcado con motivo",
+)
+def void_thermal_point(
+    point_id: int, payload: ThermalPointVoid, db: DbSession, actor: ActorInfo
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.void_point(
+            db, point_id, version=payload.version, reason=payload.reason, actor=actor.identifier
+        ),
+    )
+
+
+@router.post(
+    "/test-executions/{execution_id}/series/from-csv",
+    response_model=ExecutionDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Importar una serie (p. ej. un espectro) desde un CSV citado como evidencia",
+)
+def import_series_csv(
+    execution_id: str,
+    payload: CsvSeriesImport,
+    request: Request,
+    db: DbSession,
+    actor: ActorInfo,
+) -> ExecutionDetail:
+    return _detail(
+        db,
+        test_thermal.import_series_csv(
+            db,
+            request.app.state.storage,
+            execution_id,
+            version=payload.version,
+            evidence_id=payload.evidence_id,
+            parameter_code=payload.parameter_code,
+            x_column=payload.x_column,
+            y_column=payload.y_column,
+            x_unit=payload.x_unit,
+            y_unit=payload.y_unit,
+            phase=payload.phase,
+            measurement_point=payload.measurement_point,
+            direction=payload.direction.value if payload.direction else None,
+            actor=actor.identifier,
+        ),
+    )
+
+
+# --- Integración documentos ↔ pruebas (Hito 2D) -----------------------------------
+
+
+@router.get(
+    "/documents/{document_id}/test-usages",
+    response_model=DocumentTestUsages,
+    summary="Pruebas, mediciones y series que citan un documento",
+)
+def document_test_usages(document_id: str, db: DbSession) -> DocumentTestUsages:
+    return DocumentTestUsages(**service.document_usages(db, document_id))

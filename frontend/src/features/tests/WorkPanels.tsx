@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { DropZone } from '../../components/ui/DropZone'
 import { Dialog } from '../../components/ui/Dialog'
 import { Panel } from '../../components/ui/Panel'
 import { SelectField, TextAreaField, TextField } from '../../components/ui/Field'
@@ -11,7 +12,8 @@ import { getErrorMessage } from '../../services/api'
 import { useResource } from '../assets/useResource'
 import type { DocumentItem } from '../documents/types'
 import { testsApi } from './api'
-import { ORIGIN_LABELS, ROLE_CATEGORY, ROLE_LABELS, formatBytes } from './labels'
+import { DIRECTION_LABELS, ORIGIN_LABELS, ROLE_CATEGORY, ROLE_LABELS, formatBytes } from './labels'
+import { CsvImportDialog } from './CsvImportDialog'
 import { parsePoints } from './helpers'
 import { ReasonDialog } from './ReasonDialog'
 import { SeriesChart } from './SeriesChart'
@@ -351,6 +353,7 @@ export function SeriesPanel({
 }) {
   const parameters = testType.parameters.filter((parameter) => parameter.series_x_quantity !== null)
   const [adding, setAdding] = useState<ParameterDefinition | null>(null)
+  const [importing, setImporting] = useState<ParameterDefinition | null>(null)
   const [voiding, setVoiding] = useState<Series | null>(null)
   if (!parameters.length) return null
   const editable = execution.status === 'draft'
@@ -369,9 +372,14 @@ export function SeriesPanel({
                 {parameter.name} <span className={styles.muted}>{parameter.code}</span>
               </h3>
               {editable ? (
-                <Button variant="secondary" onClick={() => setAdding(parameter)}>
-                  Registrar serie
-                </Button>
+                <span className={styles.rowActions}>
+                  <Button variant="secondary" onClick={() => setAdding(parameter)}>
+                    Registrar serie
+                  </Button>
+                  <Button variant="ghost" onClick={() => setImporting(parameter)}>
+                    Importar desde CSV
+                  </Button>
+                </span>
               ) : null}
             </div>
             {series.length === 0 ? <p className={styles.muted}>Sin series registradas.</p> : null}
@@ -379,7 +387,14 @@ export function SeriesPanel({
               <div key={item.id} className={styles.listItem}>
                 <div className={styles.listItemHeader}>
                   <strong>
-                    {item.phase ? `Fase ${item.phase}` : 'Serie'} · {item.point_count} puntos
+                    {[
+                      item.phase ? `Fase ${item.phase}` : null,
+                      item.measurement_point,
+                      item.direction ? DIRECTION_LABELS[item.direction] : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Serie'}{' '}
+                    · {item.point_count} puntos
                   </strong>
                   <span className={styles.chips}>
                     <StatusPill tone="neutral">{ORIGIN_LABELS[item.origin]}</StatusPill>
@@ -403,6 +418,15 @@ export function SeriesPanel({
           </section>
         )
       })}
+      {importing ? (
+        <CsvImportDialog
+          parameter={importing}
+          execution={execution}
+          units={units}
+          onClose={() => setImporting(null)}
+          onChange={onChange}
+        />
+      ) : null}
       {adding ? (
         <AddSeriesDialog
           open
@@ -448,7 +472,9 @@ export function EvidencePanel({
 }) {
   const editable = execution.status === 'draft'
   const [file, setFile] = useState<File | null>(null)
-  const [role, setRole] = useState<EvidenceRole>('report')
+  const [role, setRole] = useState<EvidenceRole>(
+    execution.test_type.category === 'thermography' ? 'thermogram' : 'report',
+  )
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [existing, setExisting] = useState('')
@@ -460,6 +486,36 @@ export function EvidencePanel({
     execution.evidence.filter((item) => item.status === 'active').map((item) => item.version_id),
   )
   const available = documents.filter((document) => !linked.has(document.current_version.id))
+
+  /** Archivos soltados: cada uno se carga y se cita con el tipo de evidencia elegido. */
+  async function uploadDropped(files: File[]) {
+    setError(null)
+    let current = execution
+    for (const [index, dropped] of files.entries()) {
+      setProgress(0)
+      try {
+        current = await testsApi.uploadEvidence(
+          current.id,
+          {
+            version: current.row_version,
+            file: dropped,
+            role,
+            category: ROLE_CATEGORY[role],
+            title:
+              files.length === 1 && title.trim() ? title : dropped.name.replace(/\.[^.]+$/, ''),
+            description,
+          },
+          setProgress,
+        )
+        onChange(current)
+      } catch (caught) {
+        setError(`${dropped.name} (${index + 1} de ${files.length}): ${getErrorMessage(caught)}`)
+        break
+      } finally {
+        setProgress(null)
+      }
+    }
+  }
 
   async function uploadFile(event: FormEvent) {
     event.preventDefault()
@@ -592,6 +648,15 @@ export function EvidencePanel({
       )}
       {editable ? (
         <form className={styles.formGrid} onSubmit={uploadFile} noValidate>
+          <div className={styles.full}>
+            <DropZone
+              onFiles={uploadDropped}
+              accept=".pdf,.docx,.xlsx,.csv,.jpg,.jpeg,.png"
+              disabled={progress !== null}
+              title="Arrastre aquí informes, imágenes o archivos de datos"
+              hint="Se cargan a la biblioteca del motor y se citan como evidencia con el tipo elegido abajo."
+            />
+          </div>
           <SelectField
             label="Tipo de evidencia"
             value={role}

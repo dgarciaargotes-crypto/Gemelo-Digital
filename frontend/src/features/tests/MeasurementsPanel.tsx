@@ -8,7 +8,13 @@ import { StatusPill } from '../../components/ui/StatusPill'
 import { getErrorMessage } from '../../services/api'
 import type { DocumentItem } from '../documents/types'
 import { testsApi } from './api'
-import { DIRECTION_LABELS, ORIGIN_LABELS, formatSeconds, measurementValue } from './labels'
+import {
+  DIRECTION_LABELS,
+  ORIGIN_LABELS,
+  VIBRATION_POINTS,
+  formatSeconds,
+  measurementValue,
+} from './labels'
 import { ReasonDialog } from './ReasonDialog'
 import type {
   Direction,
@@ -166,11 +172,20 @@ function MeasurementForm({
         />
       ) : null}
       {parameter.uses_point ? (
-        <TextField
-          label="Punto de medición"
-          value={point}
-          onChange={(e) => setPoint(e.target.value)}
-        />
+        <>
+          <TextField
+            label="Punto de medición"
+            list={`points-${parameter.id}`}
+            value={point}
+            onChange={(e) => setPoint(e.target.value)}
+            hint="Lado acople, lado libre, rodamiento o la posición que defina."
+          />
+          <datalist id={`points-${parameter.id}`}>
+            {VIBRATION_POINTS.map((item) => (
+              <option key={item} value={item} />
+            ))}
+          </datalist>
+        </>
       ) : null}
       {parameter.uses_direction ? (
         <SelectField

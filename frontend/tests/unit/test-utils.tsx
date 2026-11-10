@@ -108,6 +108,12 @@ function assetsResponse(url: URL, assets: Asset[]): Promise<Response> | null {
       : json({ error: { code: 'asset_not_found', message: 'El motor solicitado no existe.' } }, 404)
   }
   if (/^\/api\/v1\/assets\/[^/]+\/audit$/.test(path)) return json({ items: [], total: 0 })
+  if (/^\/api\/v1\/assets\/[^/]+\/test-executions$/.test(path)) {
+    return json({ items: [], total: 0, page: 1, page_size: 50 })
+  }
+  if (/^\/api\/v1\/assets\/[^/]+\/attributes$/.test(path)) return json({ items: [] })
+  if (/^\/api\/v1\/assets\/[^/]+\/documents$/.test(path)) return json({ items: [], total: 0 })
+  if (path === '/api/v1/test-types') return json([])
   return null
 }
 

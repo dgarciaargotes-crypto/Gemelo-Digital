@@ -32,9 +32,9 @@ const ACCESSIBILITY_ITEMS = [
 ]
 
 const PHASE_SCOPE = [
-  'Incluido: inventario de motores, documentos originales con PDF.js y PRUEBA_MOTOR (catálogo, registro, mediciones, series, evidencias y revisión).',
-  'En construcción: vibraciones y termografías (Hito 3C) e historial técnico con evaluaciones y normas (Hito 3D).',
-  'No incluido: ficha técnica extensible DATA_MOTOR, tendencias, IA y autenticación.',
+  'Incluido: selección de unidad y motor, documentación técnica con datos de placa y tablas, biblioteca con arrastrar y soltar, visor PDF e imágenes, y PRUEBA_MOTOR por categoría.',
+  'Pendiente: historial técnico con evaluaciones y referencias normativas (Hito 3D).',
+  'No incluido: tendencias, IA, extracción automática de documentos y autenticación.',
 ]
 
 export function SettingsPage() {
@@ -82,11 +82,14 @@ export function SettingsPage() {
       </Panel>
 
       <Panel
-        title="Catálogo de pruebas"
-        description="Tipos de prueba y parámetros de PRUEBA_MOTOR. Se amplía sin cambiar el software."
+        title="Catálogos"
+        description="Tipos de prueba y parámetros de PRUEBA_MOTOR, y atributos técnicos de DATA_MOTOR. Se amplían sin cambiar el software."
       >
         <LinkButton to="/configuracion/pruebas" variant="secondary">
           Administrar catálogo de pruebas
+        </LinkButton>{' '}
+        <LinkButton to="/configuracion/atributos" variant="secondary">
+          Administrar atributos técnicos (DATA_MOTOR)
         </LinkButton>
       </Panel>
 

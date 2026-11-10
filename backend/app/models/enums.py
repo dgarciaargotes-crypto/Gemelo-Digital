@@ -46,6 +46,44 @@ VERIFICATION_STATUS_VALUES = tuple(status.value for status in VerificationStatus
 ALIAS_STATUS_VALUES = tuple(status.value for status in AliasStatus)
 
 
+class AttributeCategory(StrEnum):
+    MANUFACTURER = "manufacturer"
+    ELECTRICAL = "electrical"
+    MECHANICAL = "mechanical"
+    OTHER = "other"
+
+
+class AttributeDataType(StrEnum):
+    DECIMAL = "decimal"
+    INTEGER = "integer"
+    TEXT = "text"
+    ENUM = "enum"
+    BOOLEAN = "boolean"
+    DATE = "date"
+
+
+class AttributeSourceType(StrEnum):
+    NAMEPLATE = "nameplate"
+    DATASHEET = "datasheet"
+    MANUAL = "manual"
+    DRAWING = "drawing"
+    REPORT = "report"
+    FIELD_INSPECTION = "field_inspection"
+    OTHER = "other"
+
+
+class AttributeVerificationStatus(StrEnum):
+    PENDING = "pending"
+    VERIFIED = "verified"
+    REJECTED = "rejected"
+
+
+ATTRIBUTE_CATEGORY_VALUES = tuple(item.value for item in AttributeCategory)
+ATTRIBUTE_DATA_TYPE_VALUES = tuple(item.value for item in AttributeDataType)
+ATTRIBUTE_SOURCE_VALUES = tuple(item.value for item in AttributeSourceType)
+ATTRIBUTE_VERIFICATION_VALUES = tuple(item.value for item in AttributeVerificationStatus)
+
+
 class DocumentCategory(StrEnum):
     NAMEPLATE = "nameplate"
     DATASHEET = "datasheet"
@@ -161,3 +199,10 @@ MEASUREMENT_ORIGIN_VALUES = tuple(item.value for item in MeasurementOrigin)
 MEASUREMENT_STATUS_VALUES = tuple(item.value for item in MeasurementStatus)
 MEASUREMENT_DIRECTION_VALUES = tuple(item.value for item in MeasurementDirection)
 EVIDENCE_ROLE_VALUES = tuple(item.value for item in EvidenceRole)
+THERMAL_STATUS_VALUES = (
+    "common_image",
+    "radiometric_detected_not_decoded",
+    "radiometric_decoded",
+    "unknown_format",
+)
+EXTRACTION_ITEM_STATUS_VALUES = ("pending", "accepted", "rejected")

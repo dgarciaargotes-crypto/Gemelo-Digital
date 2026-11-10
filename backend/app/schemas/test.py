@@ -670,6 +670,130 @@ class CalculationRequest(StrictModel):
         return _clean_optional(value)
 
 
+# --- Termografía y CSV (Hito 3C) -------------------------------------------------
+
+
+class ThermalAnalyzeRequest(StrictModel):
+    version: int = Field(ge=1, description="Versión vigente de la ejecución")
+    evidence_id: str = Field(min_length=1, max_length=36)
+    title: str | None = Field(default=None, max_length=160)
+    inspected_point: str | None = Field(default=None, max_length=160)
+    description: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("title", "inspected_point", "description")
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _clean_optional(value)
+
+
+class ThermalItemAccept(StrictModel):
+    version: int = Field(ge=1)
+    reviewer_name: str = Field(min_length=2, max_length=160)
+
+    @field_validator("reviewer_name")
+    @classmethod
+    def _clean(cls, value: str) -> str:
+        cleaned = clean_text(value)
+        if not cleaned:
+            raise ValueError("Campo obligatorio.")
+        return cleaned
+
+
+class ThermalItemReject(ThermalItemAccept):
+    reason: str = Field(min_length=3, max_length=2000)
+
+
+class ThermalPointCreate(StrictModel):
+    version: int = Field(ge=1)
+    label: str = Field(min_length=1, max_length=20)
+    x: Decimal = Field(ge=0, le=1)
+    y: Decimal = Field(ge=0, le=1)
+    description: str | None = Field(default=None, max_length=255)
+
+    @field_validator("label", "description")
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _clean_optional(value)
+
+
+class ThermalPointVoid(StrictModel):
+    version: int = Field(ge=1)
+    reason: str = Field(min_length=3, max_length=2000)
+
+
+class CsvSeriesImport(StrictModel):
+    version: int = Field(ge=1)
+    evidence_id: str = Field(min_length=1, max_length=36)
+    parameter_code: str = Field(min_length=1, max_length=60)
+    x_column: str = Field(min_length=1, max_length=80)
+    y_column: str = Field(min_length=1, max_length=80)
+    x_unit: str = Field(min_length=1, max_length=30)
+    y_unit: str = Field(min_length=1, max_length=30)
+    phase: str | None = Field(default=None, max_length=60)
+    measurement_point: str | None = Field(default=None, max_length=120)
+    direction: MeasurementDirection | None = None
+
+
+class ThermalItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    field: str
+    label: str
+    value: str
+    unit: str | None
+    target: str
+    source_locator: str
+    confidence: str
+    note: str | None
+    status: str
+    measurement_id: str | None
+    reviewed_by_name: str | None
+    review_reason: str | None
+    reviewed_at: datetime | None
+
+
+class ThermalPointRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    label: str
+    x_ratio: Decimal
+    y_ratio: Decimal
+    description: str | None
+    status: str
+    void_reason: str | None
+
+
+class ThermalImageRead(BaseModel):
+    id: str
+    evidence_id: str
+    document_id: str
+    version_number: int
+    original_filename: str
+    mime_type: str
+    sha256: str
+    status: str
+    image_format: str
+    manufacturer: str | None
+    camera_model: str | None
+    camera_serial: str | None
+    captured_at_local: str | None
+    width: int | None
+    height: int | None
+    thermal_width: int | None
+    thermal_height: int | None
+    decoder: str
+    notes: list[str]
+    raw_metadata: dict[str, Any]
+    title: str | None
+    inspected_point: str | None
+    description: str | None
+    created_at: datetime
+    items: list[ThermalItemRead]
+    points: list[ThermalPointRead]
+
+
 class TestTypeBrief(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -743,6 +867,7 @@ class ExecutionDetail(ExecutionSummary):
     measurements: list[MeasurementRead]
     evidence: list[EvidenceRead]
     series: list[SeriesRead]
+    thermal_images: list[ThermalImageRead]
     revisions: list[RevisionLink]
 
 
@@ -788,3 +913,42 @@ class AuditEventRead(BaseModel):
 class ExecutionHistory(BaseModel):
     events: list[AuditEventRead]
     measurement_changes: list[MeasurementHistoryRead]
+
+
+class DocumentUsageBase(BaseModel):
+    execution_id: str
+    test_type: str
+    category: str
+    executed_at: datetime
+    status: str
+    revision_number: int
+
+
+class DocumentEvidenceUsage(DocumentUsageBase):
+    role: str
+    evidence_status: str
+
+
+class DocumentMeasurementUsage(DocumentUsageBase):
+    parameter_code: str
+    parameter_name: str
+    raw_value: str
+    unit: str | None
+    phase: str | None
+    measurement_point: str | None
+    source_locator: str | None
+    origin: str
+    measurement_status: str
+
+
+class DocumentSeriesUsage(DocumentUsageBase):
+    parameter_name: str
+    point_count: int
+    source_locator: str | None
+    series_status: str
+
+
+class DocumentTestUsages(BaseModel):
+    evidence: list[DocumentEvidenceUsage]
+    measurements: list[DocumentMeasurementUsage]
+    series: list[DocumentSeriesUsage]
