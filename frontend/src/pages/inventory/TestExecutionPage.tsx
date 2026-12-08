@@ -20,6 +20,7 @@ import {
   fromLocalInput,
   toLocalInput,
 } from '../../features/tests/labels'
+import { EvaluationsPanel } from '../../features/evaluations/EvaluationsPanel'
 import { MeasurementsPanel } from '../../features/tests/MeasurementsPanel'
 import { ReasonDialog } from '../../features/tests/ReasonDialog'
 import { StatusBadge } from '../../features/tests/TestHistory'
@@ -31,6 +32,7 @@ import styles from '../../features/tests/Tests.module.css'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { getErrorMessage } from '../../services/api'
 import { NotFoundPage } from '../NotFoundPage'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 const CATEGORY_PAGE: Record<string, { slug: string; label: string }> = {
   electrical: { slug: 'electricas', label: 'Pruebas eléctricas' },
@@ -420,7 +422,7 @@ function HistoryPanel({ executionId, version }: { executionId: string; version: 
           ) : null}
         </>
       ) : (
-        <p className={styles.muted}>Cargando historial…</p>
+        <LoadingState label="Cargando historial…" />
       )}
     </Panel>
   )
@@ -567,7 +569,7 @@ export function TestExecutionPage() {
               />
             </>
           ) : (
-            <p className={styles.muted}>Cargando catálogo…</p>
+            <LoadingState label="Cargando catálogo…" />
           )}
           <EvidencePanel
             execution={execution}
@@ -576,6 +578,7 @@ export function TestExecutionPage() {
           />
           <ThermalPanel execution={execution} onChange={onChange} />
           <ReviewPanel execution={execution} onChange={onChange} />
+          <EvaluationsPanel execution={execution} documents={documents.data?.items ?? []} />
           <HistoryPanel executionId={execution.id} version={execution.row_version} />
           {editing ? (
             <GeneralDialog
@@ -587,7 +590,7 @@ export function TestExecutionPage() {
           ) : null}
         </>
       ) : loaded.loading ? (
-        <p className={styles.muted}>Cargando prueba…</p>
+        <LoadingState label="Cargando prueba…" />
       ) : null}
     </div>
   )

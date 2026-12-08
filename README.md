@@ -18,8 +18,8 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 - No hay permisos confirmados de TI/Microsoft 365 para integración ni alojamiento corporativo.
 - El usuario confirma que existe un proveedor/API de IA autorizado y condiciones aprobadas; el proveedor, producto, alcance de datos y condiciones técnicas deben registrarse antes de procesar documentos reales.
 - Debe utilizarse PDF.js para la visualización web de PDF.
-- Unidad 1: 23 posiciones, cargadas como semilla. Unidad 2: 19 posiciones (2026-11-09), con semilla creada y sin cargar.
-- Los informes de pruebas eléctricas llegan consolidados por unidad. FR-14 especifica su importación con la API de Claude, una previsualización editable que el usuario aprueba, la distribución por motor y el cálculo de la condición con reglas; aún no está implementado.
+- Unidad 1: 23 posiciones, cargadas como semilla. Unidad 2: 19 posiciones (2026-11-09), semilla cargada el 2026-11-16.
+- Los informes de pruebas eléctricas llegan consolidados por unidad. FR-14 (implementado el 2026-11-16) los importa con un extractor determinista, sin IA, y los distribuye por motor, con edición auditada mediante candado; requiere `pymupdf` (se instala con `requirements.txt`). El cálculo de la condición por normas sigue bloqueado.
 - Cámara termográfica HIKMICRO M30; se dispone de HIKMICRO Analyzer.
 - Identidad visual vigente: GECELCA Brand Spec 1.0, con Urbanist, paleta corporativa completa, grafismos, logos variantes, menú lateral azul oscuro y temas Automático/Claro/Oscuro.
 - El color previamente incompleto `#002F6` queda confirmado como `#002F6D`; `#C00000` se limita a pérdidas, Tmax y valores críticos.
@@ -33,7 +33,7 @@ Base de especificación para el proyecto de grado. El alcance principal está de
 | 2 | Inventario, DATA_MOTOR, documentos con PDF.js, navegación por unidad y motor, carga por arrastre | Hecha (2A a 2D) |
 | 3 | PRUEBA_MOTOR: núcleo, eléctricas, vibraciones y termografía | 3A a 3C hechos; 3D autorizado, sin empezar |
 | 4 | Tendencias y reglas | Pendiente |
-| 5 | IA acotada, incluido FR-14 (informes consolidados) | Especificada; sin autorizar |
+| 5 | IA acotada y FR-14 (informes consolidados) | FR-14 implementado (extractor determinista); IA pendiente |
 | 6 | Validación y sustentación | Pendiente |
 
 El detalle está en `docs/ROADMAP.md`. Un agente de IA que retome el proyecto empieza por `AGENTS.md`, sección «Por dónde empezar».
@@ -60,13 +60,15 @@ El detalle está en `docs/ROADMAP.md`. Un agente de IA que retome el proyecto em
 
 ## Ejecución y pruebas locales
 
+**Asistente técnico con IA (gratuito, OpenRouter):** cree una clave en openrouter.ai (Settings → Keys), escriba `OPENROUTER_API_KEY=…` en `.env` (raíz) y reinicie el backend; se habilita en la sección de pruebas de un motor. Ver `docs/modules/AI_ASSISTANT.md`.
+
 Backend (carpeta `backend`):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m app.database.seed --all     # unidades, motores U1, catálogo de pruebas y atributos
+.\.venv\Scripts\python.exe -m app.database.seed --all     # unidades, motores U1 y U2, catálogo de pruebas y atributos (U2 sola: --assets-u2)
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 .\.venv\Scripts\python.exe -m pytest
 ```

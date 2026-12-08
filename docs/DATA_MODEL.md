@@ -85,6 +85,12 @@ erDiagram
     TECHNICAL_RULE ||--o{ RULE_EVALUATION : applied_as
 ```
 
+## Informes eléctricos consolidados (FR-14, migración 0009)
+- `electrical_reports`: un PDF por unidad (SHA-256 único por unidad, ruta del original, páginas, fecha, actor).
+- `electrical_report_motors`: un resultado por motor del informe (`asset_id` o sin asignar, páginas de origen, `data` JSON editable, `original_data` JSON inmutable, `row_version`).
+- `electrical_report_edits`: auditoría de cada corrección (ruta, antes, después, motivo, actor, fecha).
+Los resultados se consultan por activo y no pasan por `TEST_RUN`; los espectros se guardan como derivados PNG del informe.
+
 ## Reglas de integridad
 1. El ID interno del motor es único y no se reutiliza.
 2. Una unidad no impone máximo de activos.

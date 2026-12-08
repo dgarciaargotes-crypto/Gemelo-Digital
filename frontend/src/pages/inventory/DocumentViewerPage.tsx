@@ -23,6 +23,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from '../../features/documents/Documents.module.css'
 import inventory from './InventoryPages.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 // PDF.js solo se descarga cuando realmente se abre un PDF.
 const PdfViewer = lazy(() =>
@@ -33,7 +34,7 @@ function Preview({ documentId, version }: { documentId: string; version: Documen
   const url = documentsApi.contentUrl(documentId, version.version_number, 'inline')
   if (version.mime_type === 'application/pdf') {
     return (
-      <Suspense fallback={<p className={inventory.loading}>Cargando visor…</p>}>
+      <Suspense fallback={<LoadingState label="Cargando visor…" />}>
         <PdfViewer url={url} title={version.original_filename} />
       </Suspense>
     )
@@ -92,7 +93,7 @@ export function DocumentViewerPage() {
           {document.error}
         </Alert>
       ) : null}
-      {!data && document.loading ? <p className={inventory.loading}>Cargando documento…</p> : null}
+      {!data && document.loading ? <LoadingState label="Cargando documento…" /> : null}
       {data && version ? (
         <>
           <div className={inventory.chips}>

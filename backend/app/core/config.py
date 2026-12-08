@@ -30,8 +30,28 @@ class Settings(BaseSettings):
     import_max_bytes: int = 10 * 1024 * 1024
     import_max_rows: int = 5000
     storage_root: Path = DEFAULT_STORAGE_ROOT
-    # Límite por archivo decidido por el usuario el 2026-11-03.
-    document_max_bytes: int = 200 * 1024 * 1024
+    # Límite por archivo: 1 GB, decidido por el usuario el 2026-11-16 (antes 200 MB).
+    document_max_bytes: int = 1024 * 1024 * 1024
+
+    # Asistente técnico con IA (ADR-025). Las claves solo viven en el backend
+    # (`.env` o variables de entorno); nunca llegan al cliente.
+    # ai_provider: openrouter (gratuito, por defecto) | mistral | anthropic | ollama | none
+    ai_provider: str = "openrouter"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openrouter/free"
+    # deny: solo proveedores que no guardan ni entrenan con los datos (regla 17).
+    openrouter_data_collection: str = "deny"
+    # ai_context: auto (lo que convenga al proveedor) | completo | enfocado
+    ai_context: str = "auto"
+    ai_max_output_tokens: int = 16000
+    ai_temperature: float = 0.3
+    mistral_api_key: str | None = None
+    mistral_model: str = "mistral-medium-latest"
+    ai_model: str = "claude-opus-5-5"
+    ai_effort: str = "high"
+    anthropic_api_key: str | None = None
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "llama3.2:3b"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

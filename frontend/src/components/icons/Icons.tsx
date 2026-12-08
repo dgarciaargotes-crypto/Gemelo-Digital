@@ -60,6 +60,17 @@ export function DocumentIcon(props: IconProps) {
   )
 }
 
+/** Libro con marcador: normas técnicas. */
+export function NormativeIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+      <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" />
+      <path d="M9 7h6M9 10.5h6" />
+    </IconBase>
+  )
+}
+
 export function SettingsIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -188,6 +199,48 @@ export function ExternalLinkIcon(props: IconProps) {
     <IconBase {...props}>
       <path d="M14 4h6v6M20 4l-9 9" />
       <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
+    </IconBase>
+  )
+}
+
+export function SparkIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15a2 2 0 0 0-1.2-1.2L3.5 12 9 10.2A2 2 0 0 0 10.2 9z" />
+      <path d="M19 3v3M17.5 4.5h3" />
+    </IconBase>
+  )
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 12 20 4l-6 16-3-7z" />
+      <path d="m11 13 9-9" />
+    </IconBase>
+  )
+}
+
+export function StopIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+    </IconBase>
+  )
+}
+
+export function ExpandIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+    </IconBase>
+  )
+}
+
+export function CollapseIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" />
     </IconBase>
   )
 }

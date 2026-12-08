@@ -2,7 +2,11 @@
 
 La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior a dos meses. Se reserva un plan base de seis semanas; ajustar al calendario del tutor. La memoria y los resultados académicos se documentan en paralelo al software.
 
-## Estado real (2026-11-09)
+## Estado real (2026-11-16)
+
+- [x] **FR-14 determinista (Hito 5A-bis), 2026-11-16:** carga del informe consolidado por unidad (botón en la página U1/U2), extractor determinista PyMuPDF sin IA, asignación por motor (U1 23/23, U2 17/17 en los informes reales), vistas OFF-LINE/ON-LINE con gráficas dinámicas, espectros con zoom y edición con candado auditada y reversible. Migración `0009_electrical_reports`; ADR-023. Reemplaza la aprobación previa; sin captura manual.
+- [x] **Rectificación de FR-14 y carpeta de documentación, 2026-11-16:** extractor `plantilla-gew/2` corregido con auditoría sobre los tres informes reales; contradicciones del PDF señaladas (ADR-024); nombre automático y editable del informe; eliminar y volver a leer informes; resultados por fecha de prueba (migración `0010_report_name_test_date`). Documentación del motor como carpeta de Windows (sin datos digitados, visor con pestañas, cambiar nombre, Papelera, 1 GB por archivo) y visor de PDF tipo OneDrive.
+- [x] **Semilla de la Unidad 2 cargada** (19 motores, `--assets-u2`), 2026-11-16.
 
 - [x] **Fase 1 — Base técnica:** API, unidades, navegación, marca y temas.
 - [x] **Fase 2, Hito 2A — Inventario (FR-01):** aprobado por el usuario el 2026-11-03.
@@ -16,15 +20,14 @@ La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior 
   - [ ] Hito 3D — Historial técnico, evaluaciones y referencias normativas. **Autorizado por el usuario el 2026-11-09; sin empezar.**
 - [x] **Defectos D1 a D6 de la auditoría del 2026-11-03:** corregidos otra vez en el Hito 3B, recuperados del respaldo con pruebas de regresión.
 - [ ] **Fase 4 — Tendencias y reglas (FR-06, FR-07).**
-- [ ] **Fase 5 — IA acotada (FR-08, FR-09, FR-14).**
-  - [ ] Hito 5A — Informe consolidado por unidad: documento de unidad, contrato validable, lote de importación, adaptador simulado, emparejamiento con el inventario y **previsualización editable con aprobación o rechazo**. **Especificado; sin autorizar.**
-  - [ ] Hito 5B — Adaptador de la API de Claude: extracción por secciones, validación y registro de modelo y costo.
+- [~] **Fase 5 — IA acotada (FR-08, FR-09, FR-14).**
+  - [x] Hito 5A-bis — FR-14 determinista (2026-11-16), que sustituye al 5A original (lote, adaptador simulado, previsualización con aprobación).
+  - [x] Hito 5B — **Asistente técnico con IA** (2026-12-08, ADR-025): `AIProvider` (OpenRouter gratuito por defecto; Mistral, Claude y Ollama como alternativas), base de conocimiento con todas las pruebas y normas (contexto enfocado en planes gratuitos), ventana emergente que se habilita desde la sección de pruebas. Falta la clave gratuita de OpenRouter y registrar D-7. La lectura con IA de informes fuera de plantilla queda como extensión futura del mismo adaptador.
   - [ ] Hito 5C — Consulta ONLINE y OFFLINE con la composición de la guía visual; catálogo ajustado a los parámetros del contrato; reglas de condición y condición global calculada (ADR-022). **El cálculo está bloqueado hasta recibir la tabla de criterios (D-11).**
   - [ ] Resto de FR-08 y FR-09 (otros documentos y análisis con evidencia).
 - [ ] **Fase 6 — Validación, manuales y sustentación.**
 
 **Pendientes transversales (2026-11-09):**
-- Cargar la semilla de la Unidad 2 (19 motores).
 - Recibir los umbrales por nivel de cada parámetro eléctrico, con norma, edición y cláusula.
 - Usar en la interfaz el isotipo «G» recibido y recibir los demás logotipos.
 - Termografía: flujo para importar la exportación de HIKMICRO Analyzer como evidencia y contrastarla con la cámara.

@@ -100,15 +100,15 @@ En modo local de demostración se permite autenticación de desarrollo clarament
 
 **FR-13. Repositorio documental con arrastrar y soltar** (definido por el usuario el 2026-11-09)
 - Carga de archivos **arrastrándolos y soltándolos** desde el escritorio o el explorador del sistema operativo, o seleccionándolos desde él.
-- Los archivos se adjuntan, se almacenan y quedan disponibles, organizados por **unidad, motor y categoría documental**.
+- Los archivos se adjuntan, se almacenan y quedan disponibles, organizados por **unidad y motor**. **Desde el 2026-11-16 la documentación del motor funciona como una carpeta de Windows:** no se digita nada; se arrastran archivos o carpetas, se abren con doble clic en un visor con pestañas (PDF, imágenes, Word, Excel, CSV), se renombran y se envían a una Papelera restaurable. La categoría documental se asigna sola.
 - La experiencia es similar a OneDrive o SharePoint: carga directa y múltiple, visualización en la aplicación, consulta posterior y gestión de PDF, imágenes y otros formatos técnicos compatibles.
 - Los documentos se integran con los módulos de documentación técnica y de pruebas realizadas.
 - Cada motor tiene su propia biblioteca. La aplicación funciona como repositorio centralizado y trazable.
-- Se mantienen las reglas de FR-03: originales inmutables, SHA-256, validación por contenido y límite de 200 MB por archivo.
+- Se mantienen las reglas de FR-03: originales inmutables, SHA-256 y validación por contenido. **Límite: 1 GB por archivo** (decisión del usuario del 2026-11-16; antes 200 MB).
 
-**FR-14. Informes consolidados de pruebas eléctricas: importación, interpretación con IA y distribución por motor** (definido por el usuario el 2026-11-09)
+**FR-14. Informes consolidados de pruebas eléctricas: importación y distribución por motor** (definido el 2026-11-09; dirección cambiada e **implementado el 2026-11-16**)
 
-Especificación completa en `docs/modules/ELECTRICAL_REPORT_IMPORT.md`. Es una aplicación concreta de FR-08 a un tipo de documento, adelantada por decisión del usuario. **No implementado.**
+Especificación completa en `docs/modules/ELECTRICAL_REPORT_IMPORT.md` y ADR-023. **Cambio del 2026-11-16:** el botón «Subir informe de pruebas eléctricas» de la página de la unidad sube el PDF consolidado; un **extractor determinista (PyMuPDF), sin IA**, lo divide por motor, lo asigna con coincidencia única al inventario y extrae ensayos, tablas e históricos. Los resultados son visibles en el motor al subir, con informe y páginas de origen, sin borrador ni aprobación previa. Las gráficas se dibujan desde los datos (Ampliar, rango, estadísticas, tabla). Un **candado** permite corregir cualquier dato; cada cambio se audita y «Restaurar datos del informe» vuelve al original. **No se permite capturar a mano pruebas eléctricas ni documentación del motor:** los datos vienen de los informes. La condición mostrada es la declarada por la contratista; la calculada (ADR-022) sigue bloqueada por D-11. **Rectificación del 2026-11-16 (ADR-024):** extractor corregido (`plantilla-gew/2`), contradicciones internas del PDF señaladas con sus dos valores y páginas, nombre de informe automático y editable («Informe año AAAA»), eliminación de informes cargados por error y resultados elegidos por **fecha de prueba** (cada motor muestra su prueba más reciente, aunque un informe anterior se suba después). Alcance actual: solo pruebas eléctricas. La IA queda como adaptador opcional futuro. Los puntos 2, 7 y 9 siguientes son la especificación original; desde el 2026-11-16 los reemplazan el extractor determinista, la visibilidad inmediata con auditoría y el candado.
 
 1. **Carga por unidad.** Los informes llegan consolidados por unidad, con resultados de varios motores. El usuario selecciona la unidad, arrastra y suelta el PDF o lo adjunta desde el explorador, registra la fecha de las pruebas y los datos generales que no se identifiquen automáticamente, y ve el documento en la aplicación. El original se conserva íntegro.
 2. **Procesamiento con la API de Claude.** El sistema lee el informe completo, identifica los motores, asocia cada conjunto de resultados con su motor, distingue ONLINE y OFFLINE, extrae parámetros, valores, unidades, observaciones y conclusiones, y genera un registro por motor, relacionado con el informe y con su ubicación en él.
@@ -279,15 +279,21 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 ### Estado de implementación (2026-11-09, segunda actualización)
 - **Hito 3C** confirmado en el repositorio junto con 2B y 2D (commit `ed15d6b`).
 - **Hito 3D** autorizado por el usuario; sin empezar.
-- **FR-14** especificado; sin implementar ni autorizar. CA-27 a CA-39 pendientes. Decisiones resueltas y abiertas en `docs/modules/ELECTRICAL_REPORT_IMPORT.md` §9.
+- **FR-14** especificado; sin implementar ni autorizar. CA-27 a CA-39 pendientes. Decisiones resueltas y abiertas en `docs/modules/ELECTRICAL_REPORT_IMPORT.md` §9. *(Actualizado el 2026-11-16: ver abajo.)*
 - **Condición calculada (ADR-022):** aceptada en su principio. Bloqueada hasta recibir los umbrales por nivel de cada parámetro con su referencia, edición y cláusula (D-11).
-- **Inventario de la Unidad 2:** 19 motores (17 recibidos más las bombas de circulación A y B); semilla creada en `data/seeds/unidad_2_motores.csv`, sin cargar en la base.
+- **Inventario de la Unidad 2:** 19 motores (17 recibidos más las bombas de circulación A y B); semilla en `data/seeds/unidad_2_motores.csv` (cargada el 2026-11-16).
 - **Marca:** recibido el isotipo «G» en blanco; guardado sin usar todavía en la interfaz.
 - **FR-10:** el usuario confirmó que dispone de HIKMICRO Analyzer. Sigue sin haber decodificación propia; la vía prevista es importar la exportación de Analyzer como evidencia.
 
+### Estado de implementación (2026-11-16)
+- **FR-14 implementado («FR-14 determinista», Hito 5A-bis)**, ADR-023: carga del PDF por unidad, extractor determinista sin IA, asignación por motor (U1 23/23, U2 17/17 en los informes reales), vistas «Resumen y condición», «Ensayos OFF-LINE (Anexo 1)» y «Ensayos ON-LINE (Anexo 2)», gráficas dinámicas con «Ampliar», espectros como imagen con zoom, y edición con candado auditada y reversible. Migración `0009_electrical_reports`.
+- Los resultados son visibles al subir el informe (se reemplaza la regla de borrador y aprobación previa para FR-14). Estado de los criterios: CA-27 cumplido (carga única por unidad, SHA-256, duplicado rechazado con 409). CA-29 cumplido con los dos informes reales (40/40 motores asignados por clave única; sin coincidencia queda sin asignar). CA-30 parcial: cada motor cita sus páginas y abre el PDF en la primera, no cada valor. CA-31 reemplazado por ADR-023 (visible al cargar, correcciones con candado auditadas y reversibles). CA-32 cumplido (vistas Resumen, OFF-LINE y ON-LINE). CA-33 cumplido (un informe nuevo agrega una campaña; el mismo PDF no se reprocesa). CA-28 y CA-34 no aplican mientras no se use IA (extractor determinista). CA-35 a CA-39 siguen pendientes (condición calculada, bloqueada por D-11). Detalle en `docs/modules/ELECTRICAL_REPORT_IMPORT.md`.
+- **No hay captura manual** de pruebas eléctricas ni de documentación del motor; «Nueva prueba» eléctrica se retiró.
+- **Inventario U2 cargado** (19 motores): `python -m app.database.seed --assets-u2`.
+
 ## 11. Supuestos y decisiones pendientes
-- Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado semilla de 19 motores (2026-11-09); falta cargarlo. Total inicial: 42.
-- Proveedor de IA declarado por el usuario: API de Claude. Antes de procesar informes reales faltan el producto, el modelo, la retención, la región y el alcance autorizado.
+- Unidad 1: listado semilla de 23 motores recibido; falta validar tag, tensión, placa y demás datos. Unidad 2: listado semilla de 19 motores (2026-11-09), cargado el 2026-11-16. Total inicial: 42.
+- Proveedor de IA declarado por el usuario: API de Claude. FR-14 ya no la usa (ADR-023); si se adopta para otros documentos u otras plantillas, antes de procesar informes reales faltan el producto, el modelo, la retención, la región y el alcance autorizado.
 - Decisiones abiertas de FR-14: orden de ejecución (D-1), envoltura de salida (D-3), históricos citados (D-4), datos de placa (D-5), condiciones de la API (D-7), permanencia del JSON y la guía en el repositorio (D-8), **tabla de criterios por nivel (D-11)**, discrepancias restantes del ejemplo (D-12), y quién aprueba reglas (D-14).
 - Ediciones y cláusulas de las referencias técnicas entregadas por el usuario (`docs/NORMAS_TECNICAS.md` §F).
 - El mapa de alias/códigos se construirá inspeccionando informes.

@@ -206,3 +206,49 @@ THERMAL_STATUS_VALUES = (
     "unknown_format",
 )
 EXTRACTION_ITEM_STATUS_VALUES = ("pending", "accepted", "rejected")
+
+
+# --- Evaluaciones técnicas y referencias normativas (Hito 3D) -----------------
+
+
+class EvaluationSource(StrEnum):
+    """Quién emite la evaluación. Los tres orígenes nunca se mezclan (ADR-023)."""
+
+    ENGINEER = "engineer"
+    CONTRACTOR_REPORT = "contractor_report"
+    RULE = "rule"
+
+
+class NormativeValidation(StrEnum):
+    """Estado de validación técnica de una referencia (docs/NORMAS_TECNICAS.md §E)."""
+
+    PENDING = "referencia_pendiente"
+    VERIFIED = "verificada"
+    APPROVED = "aprobada_para_uso"
+    SUSPENDED = "suspendida"
+    OBSOLETE = "obsoleta"
+
+
+class EditionStatus(StrEnum):
+    """Estado de la edición en el catálogo del organismo (sección «Normativas»)."""
+
+    CURRENT = "vigente"
+    SUPERSEDED = "reemplazada"
+    WITHDRAWN = "retirada"
+    UNVERIFIED = "por_verificar"
+
+
+class NormativeFileKind(StrEnum):
+    """Qué es el PDF adjunto a una norma."""
+
+    # Extracto gratuito que publica el organismo o un distribuidor autorizado.
+    PREVIEW = "vista_previa"
+    # Copia completa adquirida por la organización (con licencia).
+    FULL = "norma_completa"
+    OTHER = "otro"
+
+
+EVALUATION_SOURCE_VALUES = tuple(item.value for item in EvaluationSource)
+NORMATIVE_VALIDATION_VALUES = tuple(item.value for item in NormativeValidation)
+EDITION_STATUS_VALUES = tuple(item.value for item in EditionStatus)
+NORMATIVE_FILE_KIND_VALUES = tuple(item.value for item in NormativeFileKind)

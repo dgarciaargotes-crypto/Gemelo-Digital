@@ -2,14 +2,13 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 
 import { CheckIcon, DocumentIcon, SettingsIcon, UnitIcon } from '../../components/icons/Icons'
 import { Alert } from '../../components/ui/Alert'
-import { LinkButton } from '../../components/ui/LinkButton'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { Panel } from '../../components/ui/Panel'
-import { NOT_REGISTERED, TECHNICAL_FIELDS, formatValue } from '../../features/assets/labels'
 import type { AssetDetail } from '../../features/assets/types'
+import { AssistantCard } from '../../features/assistant/AssistantCard'
 import { useResource } from '../../features/assets/useResource'
-import { AttributeSheet } from '../../features/attributes/AttributeSheet'
-import { DocumentLibrary } from '../../features/documents/DocumentLibrary'
+import { DocumentFolder } from '../../features/documents/folder/DocumentFolder'
+import { electricalReportsApi } from '../../features/electricalReports/api'
+import { MotorElectricalReports } from '../../features/electricalReports/MotorElectricalReports'
 import { testsApi } from '../../features/tests/api'
 import { TestHistory } from '../../features/tests/TestHistory'
 import type { TestCategory } from '../../features/tests/types'
@@ -40,7 +39,7 @@ function MotorHub({ asset }: { asset: AssetDetail }) {
         <OptionCard
           to={`/motores/${asset.id}/documentacion`}
           title="Consultar documentación"
-          description="Datos de placa, información técnica en tablas y biblioteca de documentos originales con visor."
+          description="Carpeta con los archivos del motor: arrastre y suelte, y ábralos en el visor."
           icon={<DocumentIcon />}
         />
         <OptionCard
@@ -65,45 +64,6 @@ export function MotorHubPage() {
 
 // --- Documentación técnica --------------------------------------------------------
 
-function NameplateTable({ asset }: { asset: AssetDetail }) {
-  const rows: [string, string | number | null, string?][] = [
-    ['Fabricante', asset.manufacturer],
-    ['Modelo', asset.model],
-    ['Número de serie', asset.serial_number],
-    ['Año de fabricación', asset.manufacturing_year],
-    ...TECHNICAL_FIELDS.map(
-      (field) =>
-        [
-          field.label,
-          asset[field.key as keyof AssetDetail] as string | number | null,
-          field.unit,
-        ] as [string, string | number | null, string],
-    ),
-  ]
-  return (
-    <table className={styles.plateTable}>
-      <caption>
-        Datos base del registro del motor. Su verificación contra la placa física sigue el estado de
-        verificación de la ficha.
-      </caption>
-      <tbody>
-        {rows.map(([label, value, unit]) => (
-          <tr key={label}>
-            <th scope="row">{label}</th>
-            <td>
-              {value === null || value === '' ? (
-                <span className={styles.missing}>{NOT_REGISTERED}</span>
-              ) : (
-                formatValue(value, unit === '0–1' ? undefined : unit)
-              )}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
 function MotorDocumentation({ asset, refresh }: { asset: AssetDetail; refresh: () => void }) {
   useDocumentTitle(`Documentación · ${asset.name}`)
   return (
@@ -111,24 +71,10 @@ function MotorDocumentation({ asset, refresh }: { asset: AssetDetail; refresh: (
       <PageHeader
         eyebrow="Documentación técnica"
         title={asset.name}
-        description="Documentos originales del motor e información técnica organizada en tablas. Cada dato técnico indica el documento del que proviene."
+        description="Carpeta del motor: arrastre aquí los archivos (o carpetas completas) y quedan guardados tal cual. Doble clic para abrir; puede tener varios archivos abiertos en pestañas."
         breadcrumbs={motorCrumbs(asset, [{ label: 'Documentación' }])}
-        actions={
-          asset.status !== 'retired' ? (
-            <LinkButton to={`/inventario/${asset.id}/editar`} variant="secondary">
-              Editar datos de placa
-            </LinkButton>
-          ) : undefined
-        }
       />
-      <Panel
-        title="Datos de placa"
-        description="Fabricante, modelo y características nominales registradas para este motor."
-      >
-        <NameplateTable asset={asset} />
-      </Panel>
-      <DocumentLibrary asset={asset} onChanged={refresh} />
-      <AttributeSheet asset={asset} onChanged={refresh} />
+      <DocumentFolder asset={asset} onChanged={refresh} />
     </div>
   )
 }
@@ -152,9 +98,31 @@ function useCategoryCounts(assetId: string) {
           .then((list) => [category, list.total] as const),
       ),
     )
-    return Object.fromEntries(totals) as Record<TestCategory, number>
+    const reports = await electricalReportsApi.listForAsset(assetId, signal)
+    return {
+      ...(Object.fromEntries(totals) as Record<TestCategory, number>),
+      reports: reports.total,
+    }
   }, assetId)
 }
+
+const HISTORY_LINKS = [
+  {
+    slug: 'todas',
+    title: 'Todas las pruebas',
+    description: 'Las tres categorías juntas, con filtros por tipo, fecha, estado y responsable.',
+  },
+  {
+    slug: 'evaluaciones',
+    title: 'Evaluaciones técnicas',
+    description: 'Resultado, hallazgos, clasificación y referencias normativas de cada prueba.',
+  },
+  {
+    slug: 'historial',
+    title: 'Historial cronológico',
+    description: 'Pruebas, aprobaciones y evaluaciones del motor, ordenadas por fecha.',
+  },
+]
 
 function countLabel(count: number | undefined): string | undefined {
   if (count === undefined) return undefined
@@ -179,7 +147,15 @@ function MotorTests({ asset }: { asset: AssetDetail }) {
             to={`/motores/${asset.id}/pruebas/${item.slug}`}
             title={item.title}
             description={item.description}
-            meta={countLabel(counts.data?.[item.category])}
+            meta={
+              item.category === 'electrical'
+                ? counts.data
+                  ? counts.data.reports
+                    ? `${counts.data.reports} ${counts.data.reports === 1 ? 'informe' : 'informes'} cargados`
+                    : 'Sin informe cargado'
+                  : undefined
+                : countLabel(counts.data?.[item.category])
+            }
             icon={
               item.category === 'electrical' ? (
                 <SettingsIcon />
@@ -192,11 +168,25 @@ function MotorTests({ asset }: { asset: AssetDetail }) {
           />
         ))}
       </nav>
+      <AssistantCard />
       {counts.data?.other ? (
         <div className={styles.secondaryLinks}>
           <Link to={`/motores/${asset.id}/pruebas/otras`}>Otras pruebas ({counts.data.other})</Link>
         </div>
       ) : null}
+      <nav className={styles.consults} aria-label="Historial técnico del motor">
+        <h2 className={styles.consultsTitle}>Historial técnico</h2>
+        <ul className={styles.consultList}>
+          {HISTORY_LINKS.map((item) => (
+            <li key={item.slug}>
+              <Link className={styles.consult} to={`/motores/${asset.id}/pruebas/${item.slug}`}>
+                <span className={styles.consultName}>{item.title}</span>
+                <span className={styles.consultText}>{item.description}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   )
 }
@@ -213,6 +203,22 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
       : null)
   useDocumentTitle(route ? `${route.title} · ${asset.name}` : 'Pruebas')
   if (!route) return <NotFoundPage />
+  if (route.category === 'electrical') {
+    return (
+      <div className={styles.page}>
+        <PageHeader
+          eyebrow={route.title}
+          title={asset.name}
+          description="Resultados tomados del informe consolidado de la unidad: datos de placa, ensayos OFF-LINE y ON-LINE, tablas, tendencias y espectros. Use el candado para corregir o comparar datos."
+          breadcrumbs={motorCrumbs(asset, [
+            { label: 'Pruebas realizadas', to: `/motores/${asset.id}/pruebas` },
+            { label: route.title },
+          ])}
+        />
+        <MotorElectricalReports asset={asset} />
+      </div>
+    )
+  }
   return (
     <div className={styles.page}>
       <PageHeader

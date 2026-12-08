@@ -17,7 +17,8 @@ export const DOCUMENT_CATEGORY_LABELS: Record<DocumentCategory, string> = {
 }
 
 export const ACCEPTED_EXTENSIONS = '.pdf,.docx,.xlsx,.csv,.jpg,.jpeg,.png'
-export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+/** 1 GB por archivo (decisión del usuario del 2026-11-16; antes 200 MB). */
+export const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

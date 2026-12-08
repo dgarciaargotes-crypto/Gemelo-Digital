@@ -5,17 +5,16 @@ interface BrandPlaceholderProps {
   variant?: 'sidebar' | 'mobile' | 'hero'
 }
 
+const ISOTIPO_SRC = `${import.meta.env.BASE_URL}assets/branding/isotipo_G_blanco.png`
+
 /**
- * Marcador neutro de marca. No reproduce ni aproxima el logotipo GECELCA.
- * Se reemplazará cuando el usuario aporte los PNG autorizados en
- * frontend/public/assets/branding/.
+ * Marca de la aplicación con el isotipo «G» blanco autorizado (PNG original,
+ * sin modificar). Solo se usa sobre fondos azules: menú lateral y cabecera móvil.
  */
 export function BrandPlaceholder({ variant = 'sidebar' }: BrandPlaceholderProps) {
   return (
     <span className={cx(styles.brand, styles[variant])}>
-      <span className={styles.mark} aria-hidden="true">
-        GD
-      </span>
+      <img className={styles.mark} src={ISOTIPO_SRC} alt="" aria-hidden="true" />
       <span className={styles.copy}>
         <span className={styles.name}>Gemelo Digital</span>
         <span className={styles.context}>Termoguajira · Motores MT</span>

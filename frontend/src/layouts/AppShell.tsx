@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
+import { AssistantProvider } from '../features/assistant/AssistantProvider'
+import { AssistantWindow } from '../features/assistant/AssistantWindow'
 import { AppFooter } from './AppFooter'
 import { MobileDrawer, Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -20,21 +22,24 @@ export function AppShell() {
   }, [pathname])
 
   return (
-    <div className={styles.shell}>
-      <a className="skip-link" href="#contenido">
-        Saltar al contenido principal
-      </a>
+    <AssistantProvider>
+      <div className={styles.shell}>
+        <a className="skip-link" href="#contenido">
+          Saltar al contenido principal
+        </a>
 
-      <Sidebar />
-      <div className={styles.mainColumn}>
-        <Topbar onOpenMenu={openSidebar} menuOpen={sidebarOpen} />
-        <main id="contenido" className={styles.content} tabIndex={-1}>
-          <Outlet />
-        </main>
-        <AppFooter />
+        <Sidebar />
+        <div className={styles.mainColumn}>
+          <Topbar onOpenMenu={openSidebar} menuOpen={sidebarOpen} />
+          <main id="contenido" className={styles.content} tabIndex={-1}>
+            <Outlet />
+          </main>
+          <AppFooter />
+        </div>
+
+        {sidebarOpen ? <MobileDrawer onClose={closeSidebar} /> : null}
+        <AssistantWindow />
       </div>
-
-      {sidebarOpen ? <MobileDrawer onClose={closeSidebar} /> : null}
-    </div>
+    </AssistantProvider>
   )
 }

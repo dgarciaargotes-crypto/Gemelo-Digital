@@ -12,6 +12,14 @@ MULTIPART_OVERHEAD = 1024 * 1024
 UPLOAD_PATH = re.compile(r"/(documents|versions)/?$")
 
 
+def format_limit(max_bytes: int) -> str:
+    """«1 GB», «200 MB»: el límite como lo lee una persona."""
+    gigabyte = 1024 * 1024 * 1024
+    if max_bytes >= gigabyte and max_bytes % gigabyte == 0:
+        return f"{max_bytes // gigabyte} GB"
+    return f"{max_bytes // (1024 * 1024)} MB"
+
+
 class UploadSizeLimitMiddleware:
     """Rechaza por `Content-Length` antes de que el cuerpo se escriba en un temporal.
 
@@ -38,12 +46,11 @@ class UploadSizeLimitMiddleware:
         await self.app(scope, receive, send)
 
     async def _reject(self, send: Send) -> None:
-        megabytes = self.max_bytes // (1024 * 1024)
         body = json.dumps(
             {
                 "error": {
                     "code": "file_too_large",
-                    "message": f"El archivo supera el límite de {megabytes} MB.",
+                    "message": f"El archivo supera el límite de {format_limit(self.max_bytes)}.",
                     "details": None,
                 }
             },

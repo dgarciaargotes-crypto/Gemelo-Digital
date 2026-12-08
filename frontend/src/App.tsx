@@ -13,11 +13,18 @@ import { TestExecutionPage } from './pages/inventory/TestExecutionPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AttributeCatalogPage } from './pages/AttributeCatalogPage'
 import {
+  MotorAllTestsPage,
+  MotorEvaluationsPage,
+  MotorTimelinePage,
+} from './pages/motor/MotorHistoryPages'
+import {
   MotorDocumentationPage,
   MotorHubPage,
   MotorTestCategoryPage,
   MotorTestsPage,
 } from './pages/motor/MotorPages'
+import { NormativeCatalogPage } from './pages/NormativeCatalogPage'
+import { NormativesPage } from './pages/NormativesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TestCatalogPage } from './pages/TestCatalogPage'
 import { UnitPage } from './pages/UnitPage'
@@ -40,11 +47,16 @@ export function App() {
         <Route path="motores/:assetId/documentacion" element={<MotorDocumentationPage />} />
         <Route path="motores/:assetId/documentacion/:documentId" element={<DocumentViewerPage />} />
         <Route path="motores/:assetId/pruebas" element={<MotorTestsPage />} />
+        <Route path="motores/:assetId/pruebas/todas" element={<MotorAllTestsPage />} />
+        <Route path="motores/:assetId/pruebas/evaluaciones" element={<MotorEvaluationsPage />} />
+        <Route path="motores/:assetId/pruebas/historial" element={<MotorTimelinePage />} />
         <Route path="motores/:assetId/pruebas/:categoria" element={<MotorTestCategoryPage />} />
         <Route path="documentacion" element={<DocumentationPage />} />
+        <Route path="normativas" element={<NormativesPage />} />
         <Route path="configuracion" element={<SettingsPage />} />
         <Route path="configuracion/pruebas" element={<TestCatalogPage />} />
         <Route path="configuracion/atributos" element={<AttributeCatalogPage />} />
+        <Route path="configuracion/normas" element={<NormativeCatalogPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -15,6 +15,6 @@ Los nombres indicados son alias lógicos; al recibir los archivos reales, regist
 
 | Archivo | Recibido | Descripción | Uso |
 |---|---|---|---|
-| `isotipo_G_blanco.png` | 2026-11-09 | Isotipo «G» blanco sobre fondo transparente, 498 × 498 px. Guardado sin modificar | Fondos azules: menú lateral y cabecera móvil (`isotipo_G_sobre_azul`). **Aún no se usa en la interfaz** |
+| `isotipo_G_blanco.png` | 2026-11-09 | Isotipo «G» blanco sobre fondo transparente, 498 × 498 px. Guardado sin modificar | Fondos azules: menú lateral y cabecera móvil (`isotipo_G_sobre_azul`). En uso desde 2026-11-14 en `components/brand/BrandPlaceholder.tsx`, sin borde ni fondo |
 
 Siguen pendientes los logotipos horizontales y las demás variantes del isotipo.

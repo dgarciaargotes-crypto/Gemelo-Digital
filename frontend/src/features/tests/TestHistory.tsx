@@ -22,6 +22,7 @@ import {
 } from './labels'
 import type { ExecutionStatus, TestCategory, TestModality, TestType } from './types'
 import styles from './Tests.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 export function StatusBadge({
   status,
@@ -192,14 +193,32 @@ export function TestHistory({
   const [modality, setModality] = useState<TestModality | ''>('')
   const [status, setStatus] = useState<ExecutionStatus | ''>('')
   const [order, setOrder] = useState<'asc' | 'desc'>('desc')
+  const [typeId, setTypeId] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [responsible, setResponsible] = useState('')
   const [creating, setCreating] = useState(false)
   const types = useResource((signal) => testsApi.types(signal), 'types')
-  const key = `${asset.id}|${category}|${modality}|${status}|${order}`
+  const typeOptions = (types.data ?? []).filter((type) => !category || type.category === category)
+  const chosenType = typeOptions.some((type) => type.id === typeId) ? typeId : ''
+  const key = [asset.id, category, modality, status, order, chosenType, from, to, responsible].join(
+    '|',
+  )
   const list = useResource(
     (signal) =>
       testsApi.list(
         asset.id,
-        { category, modality, status: status ? [status] : [], order, page_size: 200 },
+        {
+          category,
+          modality,
+          status: status ? [status] : [],
+          test_type_id: chosenType,
+          date_from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+          date_to: to ? new Date(`${to}T23:59:59.999`).toISOString() : undefined,
+          responsible: responsible.trim(),
+          order,
+          page_size: 200,
+        },
         signal,
       ),
     key,
@@ -222,6 +241,18 @@ export function TestHistory({
             ))}
           </SelectField>
         )}
+        <SelectField
+          label="Tipo de prueba"
+          value={chosenType}
+          onChange={(event) => setTypeId(event.target.value)}
+        >
+          <option value="">Todos</option>
+          {typeOptions.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </SelectField>
         <SelectField
           label="Modalidad"
           value={modality}
@@ -246,6 +277,23 @@ export function TestHistory({
             </option>
           ))}
         </SelectField>
+        <TextField
+          label="Desde"
+          type="date"
+          value={from}
+          onChange={(event) => setFrom(event.target.value)}
+        />
+        <TextField
+          label="Hasta"
+          type="date"
+          value={to}
+          onChange={(event) => setTo(event.target.value)}
+        />
+        <TextField
+          label="Responsable"
+          value={responsible}
+          onChange={(event) => setResponsible(event.target.value)}
+        />
         <SelectField
           label="Orden"
           value={order}
@@ -271,7 +319,7 @@ export function TestHistory({
           title="Sin pruebas registradas"
           badge="Sin registros"
           titleAs="h3"
-          description="Las pruebas de este motor aparecerán aquí en orden cronológico."
+          description="No hay pruebas con estos filtros. Las pruebas del motor aparecen aquí en orden cronológico."
         />
       ) : null}
 
@@ -313,7 +361,7 @@ export function TestHistory({
           </table>
         </div>
       ) : null}
-      {list.loading && !list.data ? <p className={styles.muted}>Cargando pruebas…</p> : null}
+      {list.loading && !list.data ? <LoadingState label="Cargando pruebas…" /> : null}
 
       {types.data ? (
         <NewTestDialog

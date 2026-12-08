@@ -1,13 +1,65 @@
 # Informes consolidados de pruebas eléctricas: importación, interpretación con IA y distribución por motor
 
 **Requisito:** FR-14, definido por el usuario el 2026-11-09 y precisado ese mismo día con seis decisiones (§1.8).
-**Estado:** **especificado, no implementado.** No hay código de este módulo. Antes de programar se presenta el plan del hito y se espera autorización (AGENTS, regla 1).
+**Estado:** **implementado el 2026-11-16 con extractor determinista** (ver «Cambio de dirección» abajo). Donde el resto del documento habla de IA, borrador o aprobación previa, rige ese apartado y ADR-023.
 **Decisiones:** ADR-021 (informe de unidad, contrato y extracción) y ADR-022 (condición calculada por reglas).
 **Contrato de salida:** `docs/contracts/informe-pruebas-motor-v1.0.ejemplo-u1.json` (esquema `gecelca.informe-pruebas-motor/1.0`).
 **Guía visual:** `docs/reference/informe_motor_u1.guia-visual.html`, entregada por el usuario.
 **Hitos previstos:** 5A, 5B y 5C (ver `docs/ROADMAP.md`).
 
 Este documento es el punto de entrada para cualquier agente que vaya a trabajar en el módulo. Contiene el requisito, las decisiones del usuario, el análisis del contrato, cómo encaja con lo construido, lo que falta y lo que sigue abierto.
+
+## Cambio de dirección del 2026-11-16 (implementado)
+
+El usuario cambió el rumbo de FR-14 y autorizó su implementación. Este apartado prevalece sobre el resto del documento; ADR-023 lo registra.
+
+- **Sin captura manual.** Ningún dato de documentación del motor ni de pruebas eléctricas se escribe a mano: viene de los informes. «Nueva prueba» eléctrica se retiró de la página del motor; los registros manuales antiguos se consultan en «Todas las pruebas».
+- **Carga.** En la página de la unidad (U1/U2), el botón «Subir informe de pruebas eléctricas» sube el PDF consolidado (U1: 23 motores; U2: 17). La aplicación lo divide por motor y asigna a cada uno sus ensayos con tablas y gráficas, con el diseño de la aplicación.
+- **Extractor determinista, sin IA (D-15).** PyMuPDF lee el texto por posición en la plantilla fija de Excel de GEW y descarta texto blanco u oculto. Parte el PDF por las páginas «8.N. RESULTADOS MOTOR …» y los «ANEXO 1/ANEXO 2» siguientes; empareja cada bloque con el inventario por clave normalizada `familia:letra:unidad` (p. ej. `alimentacion:A:U1`; solo coincidencia única, si no queda sin asignar).
+- **Qué extrae.** Placa, fechas, proceso; condición por ensayo y global (tabla resumen del §8 y lista 7.1); tablas OFF-LINE/ON-LINE; conclusiones y recomendaciones; Anexo 1: 1.1 FP/tip-up e histórico (FP@2kV, tip-up, capacitancia), 1.3 tensión escalonada, 1.4 IR/IP (15 s–10 min), DAR, PI, FC, histórico de IP, 1.4.1 CTG, 1.5 resistencia de devanados (medida/@20 °C, Δ%, histórico por fase), 1.6 inductancias; Anexo 2: 2.1 rotor (fecha, rpm, %FLA, Fpp dB, histórico), 2.2 excentricidad (4 picos, rpm, FExc), 2.3 demodulación, 2.4 potencia (desbalance V/I/Z, THD, cos φ, HVF). Los espectros del analizador (MCEGold) son mapas de bits: se guardan como derivados PNG y se muestran con zoom.
+- **Verificado** con los dos informes reales: U1 (114 páginas) 23/23 motores asignados; U2 (51 páginas) 17/17 (tres «No Test» sin páginas: pulverizador C, alimentación C y circulación C de U2). Los históricos son de mejor esfuerzo; el resto se corrige con el candado.
+- **Datos dinámicos y edición.** Las gráficas se dibujan desde los datos (SVG), con «Ampliar», selección de rango, interruptores de valores y líneas de criterio, estadísticas (mín/máx/prom/último/cambio) y tabla de datos. El **candado** habilita editar todo (valores, condiciones, textos, puntos, puntos de comparación); las gráficas se redibujan en vivo. Guardar registra cada cambio (ruta, antes, después, motivo, actor, fecha). «Restaurar datos del informe» vuelve al original extraído (`original_data` inmutable).
+- **Sin borrador previo.** Se **reemplaza** la regla de borrador y aprobación (P-1, AGENTS 8/38): los resultados son visibles en el motor al subir el informe, rotulados con informe y páginas; la insignia «dato corregido» marca los editados; toda corrección queda auditada y es reversible.
+- **Original.** Se guarda una vez por unidad (SHA-256, sin dividir); cada resultado cita sus páginas; el mismo archivo no se sube dos veces en una unidad (409); un informe se puede eliminar.
+- **Condición.** Se **muestra la declarada por la contratista**. El criterio calculado por normas (ADR-022) sigue bloqueado por D-11.
+- **Alcance:** solo pruebas eléctricas. Colores: solo la paleta GECELCA.
+- **Código:** `backend/app/services/electrical_report_parser.py`, `backend/app/services/electrical_reports.py`, `backend/app/models/electrical_report.py`, migración `0009_electrical_reports` (`electrical_reports`, `electrical_report_motors`, `electrical_report_edits`), rutas en `backend/app/api/v1/routes/electrical_reports.py`, pruebas en `backend/tests/test_electrical_reports.py`; frontend en `frontend/src/features/electricalReports/`.
+- **API:** `POST|GET /api/v1/units/{unit_code}/electrical-reports`; `GET|DELETE /api/v1/electrical-reports/{id}`; `GET …/{id}/file`; `GET /api/v1/assets/{asset_id}/electrical-report-results`; `GET|PATCH /api/v1/electrical-report-results/{id}` (cuerpo `{data,row_version,reason}`, bloqueo optimista 409); `POST …/{id}/restore`; `GET …/{id}/edits`; `GET …/{id}/images/{clave}`.
+- **IA:** opcional y futura, como adaptador `AIProvider` para informes que no sigan la plantilla; la regla 17 y D-7 siguen abiertas para ese uso.
+
+## Rectificación del extractor, nombre, eliminación y orden por fecha de prueba (2026-11-16, implementado)
+
+El usuario encontró errores de transcripción al subir el informe de U1 de 2025 (por ejemplo, el pulverizador de carbón A) y pidió: rectificar la lectura, poder eliminar un informe subido por error, nombrar cada informe («Informe año 2026») de forma automática y editable, y mostrar siempre el resultado de la **prueba más reciente por fecha de prueba**, no por fecha de carga. ADR-024 lo registra.
+
+**Errores del extractor corregidos** (verificados con una auditoría de coherencia sobre los tres informes reales, U1-2025, U1-2026 y U2-2026, comparando cada dato con sus otras copias dentro del mismo PDF):
+
+| # | Error | Causa | Corrección |
+|---|---|---|---|
+| 1 | Condición por ensayo corrida una columna en 2025 (p. ej. Step Voltage «Observación» e IP «Normal», al revés) | La primera celda de la tabla de la sección 8 quedaba a la izquierda del límite fijo `x > 150` | Cada celda se asigna a la columna de su encabezado vertical |
+| 2 | Capacitancia del Anexo 1.1 vacía; desbalance inductivo 0,057 leído como 57; corrientes de fuga ×1000 | El informe de 2025 usa **punto decimal** («0.92», «116.303.10», «0.057»); los de 2026, coma | El separador decimal se detecta por informe antes de leer |
+| 3 | Faltaban puntos en las gráficas (Tip-Up, capacitancia, IP, devanados) | Etiquetas en dos renglones («AÑO FEB» / «2020»): el año, por ser número, se descartaba | El año suelto debajo de la etiqueta se une a ella |
+| 4 | Históricos de resistencia e inductancia con 4000 / 3000 / 2000 | Con un solo punto real, el rango tomaba las marcas del eje | Las marcas del eje se reconocen y excluyen; las casillas «Fecha n» cuentan para medir el ancho |
+| 5 | Picos de excentricidad desordenados o vacíos | El PDF dibuja cada texto dos veces | Se descartan los textos repetidos en la misma posición |
+| 6 | Grupos de picos o puntos de FPP perdidos | Fechas mal digitadas en el PDF («20/068/2025») | Se transcriben como rótulo, sin fecha interpretada |
+| 7 | Se perdía la medición actual de algunas gráficas | El contratista la dejó en la casilla «Fecha 8» sin escribir la fecha | Las casillas de relleno cuentan si traen un valor distinto de cero |
+
+**Conciliación de fuentes.** El mismo dato aparece en el resumen del motor, en la tabla del resumen general (sección 8), en la tabla de su anexo y como último punto de su gráfica, y en los informes reales esas copias no siempre coinciden: la plantilla del contratista arrastra valores de campañas anteriores (por ejemplo, en casi todos los motores la tabla ON-LINE del resumen repite el primer valor histórico; en U2 el texto «% Desbalance» del anexo repite la campaña anterior mientras la tabla del analizador y la gráfica traen la actual; en 2026 la fecha OFF-LINE del encabezado es la de 2025). Regla: **se muestra la fuente de medición y cada contradicción queda registrada con sus dos valores y sus páginas** (`data.discrepancias`), visible en el motor en el recuadro «El informe se contradice en N datos».
+
+- OFF-LINE: la tabla del anexo 1 (FP @2 kV, tip-up, capacitancia, IR 1 min corregido, IP, CTG, desbalances).
+- ON-LINE: desbalances de tensión, corriente e impedancia, el **punto actual de la gráfica** del anexo 2.4 (coincide con la tabla del analizador, que en el PDF es una imagen); THD, cos φ y HVF, el anexo 2.4.3; FPP y picos, las tablas de los anexos 2.1 y 2.2.
+- Condición por ensayo: la del encabezado de cada anexo; si no hay, la de la sección 8. La condición global declarada se conserva y se señala si no es el peor nivel de los ensayos.
+- Fechas: las del encabezado de los anexos.
+- Las gráficas se transcriben tal como están (también cuando no coinciden con su tabla). No se corrige ningún número: solo se elige entre lo que el informe ya dice. El redondeo del resumen («19» frente a 19,46) no es contradicción.
+
+Resultado con los tres informes: 63 motores, todos asignados; 282 contradicciones del PDF señaladas (U1-2025: 93; U1-2026: 110; U2-2026: 79). Versión del extractor: `plantilla-gew/2`.
+
+**Nombre del informe.** Al cargar se propone «Informe año AAAA» con el año de la prueba más reciente del informe («(2)» si ya existe en la unidad). Se cambia en el mismo diálogo de carga, apenas termina la lectura, o después en la lista de informes de la unidad. El nombre es solo visible; el PDF no cambia.
+
+**Orden por fecha de prueba.** Cada informe guarda `test_date` (la prueba más reciente de sus motores). La lista de la unidad se ordena por esa fecha; la página del motor abre el resultado de **su** prueba más reciente (marcado «Más reciente»); y el recuadro de cada motor en la unidad muestra la condición de su prueba más reciente. Un informe de 2025 subido después de uno de 2026 no reemplaza nada; un motor sin prueba en la última campaña (No Test) muestra su prueba anterior.
+
+**Lista de informes de la unidad** (al final de la página U1/U2): nombre editable, fecha de pruebas, motores, páginas, fecha de carga, contradicciones señaladas, «Ver PDF», «Volver a leer» (relee el PDF guardado con el extractor actual; conserva las correcciones hechas con el candado y lo avisa) y «Eliminar» (con confirmación). Eliminar quita de la aplicación el informe y los resultados de sus motores; queda en la auditoría. Por la regla de originales inmutables, el almacenamiento no borra archivos: el PDF queda guardado sin referencia.
+
+**Migración** `0010_report_name_test_date` (columnas `name` y `test_date`, completadas para los informes ya cargados). **API nueva:** `PATCH /api/v1/electrical-reports/{id}` (`{name}`), `POST /api/v1/electrical-reports/{id}/reprocess`; `POST …/units/{unit}/electrical-reports` acepta `name` opcional. Respaldo de la base antes de migrar: `data/runtime/gemelo.backup-pre-0010-informes.db`.
 
 ## 1. Qué pidió el usuario
 
@@ -226,6 +278,8 @@ Los parámetros que el catálogo tiene y el JSON no (por ejemplo, patrón PRPD) 
 
 ## 5. Borrador modificable y aprobación (P-1)
 
+> **Reemplazado el 2026-11-16** (ADR-023): no hay borrador ni aprobación previa. Los resultados son visibles al subir el informe, con su origen, y las correcciones con candado quedan auditadas y son reversibles. El flujo de abajo se conserva como referencia histórica.
+
 ```text
 Unidad ─► Cargar informe consolidado (PDF) ─► documento de unidad (original intacto)
                                                    │
@@ -359,8 +413,8 @@ La guía y el JSON recibido usaban colores ajenos a la marca. Se sustituyen así
 |---|---|---|
 | `NORMAL` | `#00A54E` | `#00A54E`, texto blanco |
 | `OBSERVACION` | `#0050B6` | `#0050B6`, texto blanco |
-| `PRECAUCION` | `#FFC20E` | `#002F6D`, texto blanco |
-| `SEVERO` | `#D62828` | `#C00000`, texto blanco |
+| `PRECAUCION` | `#FFC20E` | `#FFC20E`, texto negro (color original; decisión del usuario del 2026-11-16) |
+| `SEVERO` | `#D62828` | `#D62828`, texto blanco (color original; decisión del usuario del 2026-11-16) |
 | `NO APLICA`, `NO TEST` | `#D9D9D9` | `#D9D9D9`, texto oscuro |
 | Línea de criterio en gráficas | `#D62828` | `#C00000` |
 | Modo ON-LINE (acento y punto del esquema) | `#D62828` | `#002F6D` |
@@ -411,11 +465,18 @@ La guía y el JSON recibido usaban colores ajenos a la marca. Se sustituyen así
 | — | ¿La aplicación calcula la condición? | Sí, con reglas basadas en las normas y la documentación (§6) |
 | — | ¿Valor de la gráfica 2? | 1,05 % |
 
+### 9.1.b. Resueltas el 2026-11-16
+
+| # | Pregunta | Decisión |
+|---|---|---|
+| D-15 | ¿IA o extractor determinista? | **Extractor determinista** (PyMuPDF, plantilla fija de GEW). Sin IA en este paso; la API de Claude queda como adaptador opcional futuro (ADR-023) |
+| — | ¿Borrador con aprobación previa? | No: visible al subir, con candado y auditoría (reemplaza P-1) |
+
 ### 9.2. Abiertas
 
 | # | Pregunta | Propuesta | Decide |
 |---|---|---|---|
-| D-3 | ¿Se aprueba la envoltura de salida para informes con varios motores? | Sí, como `gecelca.informe-consolidado/1.0` | Usuario |
+| D-3 | (Superada por D-15) ¿Se aprueba la envoltura de salida para informes con varios motores? | Sí, como `gecelca.informe-consolidado/1.0` | Usuario |
 | D-4 | ¿Qué se hace con los históricos de 2010 a 2025 que citan las gráficas? | Guardarlos como «históricos citados por el informe», visibles en la gráfica, sin crear campañas ni calcular su condición | Usuario |
 | D-5 | ¿Los datos de placa del informe actualizan DATA_MOTOR? | Se proponen en la misma previsualización y el usuario decide | Usuario |
 | D-7 | ¿Producto, modelo y condiciones de la API de Claude? | Registrar antes de procesar informes reales | Usuario |
@@ -425,6 +486,8 @@ La guía y el JSON recibido usaban colores ajenos a la marca. Se sustituyen así
 | D-14 | ¿Quién puede aprobar reglas de condición? | El usuario, registrando su nombre, mientras no haya roles | Usuario |
 
 ## 10. Hitos previstos
+
+> **2026-11-16:** FR-14 se implementó como «FR-14 determinista» (Hito 5A-bis): carga por unidad, extracción, asignación, vistas y edición con candado. Quedan **pendientes** el adaptador de IA (5B, opcional) y la condición calculada por normas (5C, bloqueada por D-11). La tabla siguiente es el plan original.
 
 | Hito | Alcance | Se demuestra con |
 |---|---|---|

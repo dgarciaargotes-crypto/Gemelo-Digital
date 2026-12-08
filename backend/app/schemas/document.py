@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentVersionRead(BaseModel):
@@ -36,6 +36,10 @@ class DocumentRead(BaseModel):
     updated_at: datetime
     current_version: DocumentVersionRead
     versions: list[DocumentVersionRead]
+
+
+class DocumentRename(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
 
 
 class DocumentList(BaseModel):

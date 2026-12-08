@@ -10,6 +10,7 @@ import { useResource } from '../../features/assets/useResource'
 import { useUnits } from '../../features/units/useUnits'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import styles from './InventoryPages.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 /** Solo se envían los campos modificados para que la auditoría refleje el cambio real. */
 function changedFields(asset: AssetDetail, payload: AssetWritable): Partial<AssetWritable> {
@@ -46,7 +47,7 @@ export function AssetCreatePage() {
           {error}
         </Alert>
       ) : null}
-      {loading ? <p className={styles.loading}>Cargando…</p> : null}
+      {loading ? <LoadingState label="Cargando…" /> : null}
       {!loading && !error ? (
         <AssetForm
           units={units}
@@ -97,9 +98,7 @@ export function AssetEditPage() {
           un reemplazo desde la ficha.
         </Alert>
       ) : null}
-      {(asset.loading || unitsLoading) && !data ? (
-        <p className={styles.loading}>Cargando…</p>
-      ) : null}
+      {(asset.loading || unitsLoading) && !data ? <LoadingState label="Cargando…" /> : null}
       {data && data.status !== 'retired' && !unitsLoading ? (
         <AssetForm
           key={data.row_version}

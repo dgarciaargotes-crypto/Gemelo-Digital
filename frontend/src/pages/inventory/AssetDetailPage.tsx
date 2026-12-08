@@ -31,6 +31,7 @@ import { getErrorMessage } from '../../services/api'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './InventoryPages.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 function Value({
   value,
@@ -374,7 +375,7 @@ export function AssetDetailPage() {
         </Alert>
       ) : null}
 
-      {!data && asset.loading ? <p className={styles.loading}>Cargando ficha…</p> : null}
+      {!data && asset.loading ? <LoadingState label="Cargando ficha…" /> : null}
 
       {data ? (
         <>

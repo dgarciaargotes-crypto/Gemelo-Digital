@@ -4,6 +4,7 @@ import {
   DocumentIcon,
   HomeIcon,
   InventoryIcon,
+  NormativeIcon,
   SettingsIcon,
   UnitIcon,
 } from '../components/icons/Icons'
@@ -47,6 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: <DocumentIcon />,
         badge: 'Pendiente',
       },
+      { to: '/normativas', label: 'Normativas', icon: <NormativeIcon /> },
     ],
   },
   {

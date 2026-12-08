@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.limits import format_limit
 from app.core.text import clean_text
 from app.models.document import Document, DocumentVersion
 from app.models.enums import DOCUMENT_CATEGORY_VALUES, DocumentStatus
@@ -37,7 +39,7 @@ class IngestedFile:
 
 def _too_large(max_bytes: int) -> ApiError:
     return ApiError(
-        413, "file_too_large", f"El archivo supera el límite de {max_bytes // (1024 * 1024)} MB."
+        413, "file_too_large", f"El archivo supera el límite de {format_limit(max_bytes)}."
     )
 
 
@@ -288,6 +290,66 @@ def _set_status(
     return document
 
 
+# Caracteres que Windows no admite en un nombre de archivo.
+_INVALID_NAME = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+
+
+def _dotted(document: Document) -> str:
+    """Extensión del archivo vigente con punto («.pdf»); se guarda sin él."""
+    extension = document.current_version.extension if document.versions else ""
+    return f".{extension.lstrip('.')}" if extension else ""
+
+
+def display_name(document: Document) -> str:
+    """Nombre visible y de descarga: el título con la extensión del archivo vigente."""
+    extension = _dotted(document)
+    title = document.title
+    if extension and not title.lower().endswith(extension.lower()):
+        return f"{title}{extension}"
+    return title
+
+
+def rename_document(session: Session, document_id: str, title: str, *, actor: str) -> Document:
+    """Cambia el nombre visible. El original y sus versiones no se modifican."""
+    document = get_document(session, document_id)
+    cleaned = clean_text(title) or ""
+    extension = _dotted(document)
+    if extension and not cleaned.lower().endswith(extension.lower()):
+        cleaned = f"{cleaned}{extension}"
+    stem = cleaned[: -len(extension)] if extension else cleaned
+    if not stem.strip(" ."):
+        raise ApiError(422, "invalid_title", "Escriba un nombre para el archivo.")
+    if _INVALID_NAME.search(cleaned):
+        raise ApiError(422, "invalid_title", 'El nombre no puede contener \\ / : * ? " < > |.')
+    if len(cleaned) > TITLE_MAX_LENGTH:
+        raise ApiError(422, "invalid_title", f"El nombre admite {TITLE_MAX_LENGTH} caracteres.")
+    if cleaned == document.title:
+        return document
+    taken = session.scalar(
+        select(Document.id).where(
+            Document.asset_id == document.asset_id,
+            Document.id != document.id,
+            Document.status == DocumentStatus.ACTIVE.value,
+            Document.title.ilike(cleaned),
+        )
+    )
+    if taken:
+        raise ApiError(409, "name_taken", f"Ya hay un archivo llamado «{cleaned}» en esta carpeta.")
+    previous = document.title
+    document.title = cleaned
+    audit.record(
+        session,
+        entity_type="asset",
+        entity_id=document.asset_id,
+        action="document_renamed",
+        actor=actor,
+        changes={"document_id": document.id, "before": previous, "after": cleaned},
+    )
+    session.commit()
+    session.refresh(document)
+    return document
+
+
 def archive_document(session: Session, document_id: str, *, actor: str) -> Document:
     return _set_status(
         session,
@@ -327,9 +389,7 @@ def get_verified_version(
                 digest.update(chunk)
     except StorageError as exc:
         logger.error("Original ausente para la versión %s", version.id)
-        raise ApiError(
-            500, "document_missing", "El archivo original no está disponible."
-        ) from exc
+        raise ApiError(500, "document_missing", "El archivo original no está disponible.") from exc
     if digest.hexdigest() != version.sha256:
         logger.error("Hash distinto en la versión %s", version.id)
         raise ApiError(

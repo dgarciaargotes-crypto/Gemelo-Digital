@@ -1,6 +1,7 @@
 # ADR-021 — Informes consolidados de pruebas eléctricas: documento de unidad, contrato JSON y extracción con IA
 
 - **Estado:** Propuesta. El requisito es del usuario (2026-11-09), que precisó ese día los puntos 8 y 9; el resto del diseño está pendiente de su aprobación. No hay código.
+- **Nota 2026-11-16:** parcialmente reemplazada por ADR-023 (extractor determinista, sin IA obligatoria, y sin borrador previo). El contrato y la IA como adaptador opcional siguen como referencia.
 - **Fecha:** 2026-11-09
 - **Relacionada con:** FR-14, FR-08, FR-04; CA-27 a CA-39; ADR-014, ADR-015, ADR-018, ADR-019 y ADR-022
 - **Detalle:** `docs/modules/ELECTRICAL_REPORT_IMPORT.md`

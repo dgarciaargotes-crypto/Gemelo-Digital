@@ -16,7 +16,7 @@ Inicio ─► Unidad (U1 | U2) ─► Motor ─┬─► Consultar documentació
 | 1 | Inicio | `/` | Dos recuadros grandes, **U1** y **U2**, con nombre de la unidad y cantidad real de motores. Debajo, el estado del sistema |
 | 2 | Unidad | `/unidades/u1`, `/unidades/u2` | **Cuadrícula de tres columnas** y filas dinámicas. Cada recuadro muestra **solo el nombre** del motor. Los motores retirados se muestran con una casilla aparte. Incluye un acceso a «Administrar inventario» |
 | 3 | Menú del motor | `/motores/{id}` | Dos opciones: **Consultar documentación** y **Consultar pruebas realizadas**. Enlace secundario al registro de inventario (alias, ciclo de vida y auditoría) |
-| 4 | Documentación técnica | `/motores/{id}/documentacion` | En orden: datos de placa, biblioteca documental con zona de arrastrar y soltar, y ficha técnica (DATA_MOTOR) |
+| 4 | Documentación técnica | `/motores/{id}/documentacion` | **Carpeta del motor** (desde el 2026-11-16): explorador tipo Windows con arrastrar y soltar, iconos o detalles, visor con pestañas, cambiar nombre y Papelera. Se retiraron de esta página la tabla de datos de placa y la ficha DATA_MOTOR (los datos se conservan; los de placa vienen de los informes de pruebas) |
 | 4a | Documento | `/motores/{id}/documentacion/{documento}` | Pestañas **Documento original** (PDF.js o imagen con zoom) y **Datos en tabla**, más metadatos y versiones |
 | 5 | Pruebas realizadas | `/motores/{id}/pruebas` | Tres categorías con su cantidad de pruebas: **Pruebas eléctricas**, **Pruebas de vibraciones** y **Pruebas termográficas**. «Otras pruebas» aparece solo si existen |
 | 5a | Categoría | `/motores/{id}/pruebas/{electricas\|vibraciones\|termograficas}` | Historial cronológico de la categoría con filtros. «Registrar prueba» ofrece solo tipos de esa categoría |
@@ -49,10 +49,10 @@ Cada categoría abre su historial: fecha, prueba, modalidad, estado de revisión
 |---|---|
 | Cargar desde el explorador del sistema | Botón «Seleccionar desde el equipo» en cada zona de carga, con selección múltiple |
 | Arrastrar y soltar | Zona en la biblioteca del motor y en las evidencias de cada prueba. Admite varios archivos a la vez |
-| Organizar por unidad, motor y categoría | Cada archivo queda en la biblioteca del motor donde se soltó, y el motor pertenece a su unidad. La categoría documental se sugiere por nombre y extensión, y el usuario la confirma en el diálogo de carga |
+| Organizar por unidad, motor y categoría | Cada archivo queda en la carpeta del motor donde se soltó, y el motor pertenece a su unidad. La categoría documental se asigna sola por nombre y extensión (sin diálogo, desde el 2026-11-16) |
 | Ver los archivos en la aplicación | PDF e imágenes en el visor; DOCX, XLSX y CSV con metadatos y descarga controlada |
 | Disponibles para consultas posteriores | Almacenamiento privado con SHA-256 verificado en cada descarga; versiones y archivado sin borrado |
-| PDF, imágenes y otros formatos técnicos | PDF, DOCX, XLSX, CSV, JPG, JPEG y PNG, hasta 200 MB por archivo, validados por su contenido real |
+| PDF, imágenes y otros formatos técnicos | PDF, DOCX, XLSX, CSV, JPG, JPEG y PNG, hasta 1 GB por archivo, validados por su contenido real. Word, Excel y CSV se ven en la aplicación en modo de solo lectura |
 | Integración con documentación y pruebas | Lo soltado en una prueba se guarda en la biblioteca del motor y se cita como evidencia. Lo de la biblioteca se puede citar desde pruebas y desde la ficha técnica. El visor muestra dónde se usa cada documento |
 
 Accesibilidad: el arrastre siempre tiene alternativa por botón, operable con teclado y lector de pantalla.
@@ -68,5 +68,5 @@ Accesibilidad: el arrastre siempre tiene alternativa por botón, operable con te
 
 1. Los datos base de placa (potencia, tensión, etc.) están en el registro del motor y **no tienen fuente por campo**. Los atributos de DATA_MOTOR sí la tienen (ADR-014 del respaldo, conservado en ADR-020).
 2. No hay extracción automática de tablas desde los documentos: los datos se registran citando su fuente.
-3. Arrastrar carpetas completas no está soportado; se arrastran archivos.
+3. Al arrastrar una carpeta completa se suben todos sus archivos (también los de subcarpetas) a la carpeta del motor, sin conservar subcarpetas.
 4. Sin usuarios ni roles: cualquiera en la sesión local puede cargar documentos.

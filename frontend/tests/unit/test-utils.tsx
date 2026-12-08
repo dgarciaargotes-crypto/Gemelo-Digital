@@ -7,6 +7,12 @@ import { App } from '../../src/App'
 import { SystemStatusProvider } from '../../src/features/system/SystemStatusProvider'
 import { ThemeProvider } from '../../src/features/theme/ThemeProvider'
 import type { Asset } from '../../src/features/assets/types'
+import type {
+  Classification,
+  Evaluation,
+  NormativeReference,
+  TimelineEvent,
+} from '../../src/features/evaluations/types'
 import type { HealthResponse, Unit } from '../../src/types/api'
 
 export const HEALTH_OK: HealthResponse = {
@@ -37,6 +43,10 @@ interface MockApiOptions {
   health?: HealthResponse
   units?: Unit[]
   assets?: Asset[]
+  evaluations?: Evaluation[]
+  timeline?: TimelineEvent[]
+  references?: NormativeReference[]
+  classifications?: Classification[]
   failHealth?: boolean
   failUnits?: boolean
 }
@@ -78,8 +88,25 @@ function json(body: unknown, status = 200): Promise<Response> {
 }
 
 /** Simulación mínima de la API de inventario, suficiente para las pruebas de interfaz. */
-function assetsResponse(url: URL, assets: Asset[]): Promise<Response> | null {
+function assetsResponse(
+  url: URL,
+  assets: Asset[],
+  history: Pick<MockApiOptions, 'evaluations' | 'timeline' | 'references' | 'classifications'>,
+): Promise<Response> | null {
   const path = url.pathname
+  if (/^\/api\/v1\/assets\/[^/]+\/test-evaluations$/.test(path)) {
+    const items = history.evaluations ?? []
+    return json({ items, total: items.length, page: 1, page_size: 200 })
+  }
+  if (/^\/api\/v1\/assets\/[^/]+\/test-timeline$/.test(path)) {
+    const kinds = url.searchParams.getAll('kind')
+    const items = (history.timeline ?? []).filter(
+      (item) => !kinds.length || kinds.includes(item.kind),
+    )
+    return json({ items, total: items.length, page: 1, page_size: 500 })
+  }
+  if (path === '/api/v1/normative-references') return json(history.references ?? [])
+  if (path === '/api/v1/evaluation-classifications') return json(history.classifications ?? [])
   if (path === '/api/v1/assets/summary') {
     return json({
       total: assets.length,
@@ -127,6 +154,10 @@ export function mockApi({
   health = HEALTH_OK,
   units = UNITS,
   assets = [],
+  evaluations,
+  timeline,
+  references,
+  classifications,
   failHealth = false,
   failUnits = false,
 }: MockApiOptions = {}) {
@@ -151,7 +182,12 @@ export function mockApi({
       } as Response)
     }
 
-    const assetResponse = assetsResponse(new URL(url, 'http://localhost'), assets)
+    const assetResponse = assetsResponse(new URL(url, 'http://localhost'), assets, {
+      evaluations,
+      timeline,
+      references,
+      classifications,
+    })
     if (assetResponse) return assetResponse
 
     return Promise.reject(new Error(`URL no simulada: ${url}`))

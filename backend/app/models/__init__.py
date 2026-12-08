@@ -4,6 +4,18 @@ from app.models.asset import Asset, AssetAlias, AssetReplacement
 from app.models.attribute import AssetAttributeHistory, AssetAttributeValue, AttributeDefinition
 from app.models.audit_event import AuditEvent
 from app.models.document import Document, DocumentVersion
+from app.models.electrical_report import (
+    ElectricalReport,
+    ElectricalReportEdit,
+    ElectricalReportMotor,
+)
+from app.models.evaluation import (
+    EvaluationClassification,
+    NormativeFile,
+    NormativeReference,
+    TestEvaluation,
+    TestEvaluationReference,
+)
 from app.models.import_batch import ImportBatch, ImportRow
 from app.models.test import (
     TestEvidence,
@@ -31,8 +43,16 @@ __all__ = [
     "AuditEvent",
     "Document",
     "DocumentVersion",
+    "ElectricalReport",
+    "ElectricalReportEdit",
+    "ElectricalReportMotor",
+    "EvaluationClassification",
     "ImportBatch",
     "ImportRow",
+    "NormativeFile",
+    "NormativeReference",
+    "TestEvaluation",
+    "TestEvaluationReference",
     "TestEvidence",
     "TestExecution",
     "TestMeasurement",

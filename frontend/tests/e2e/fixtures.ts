@@ -142,6 +142,11 @@ export async function mockApi(
       body = { items, page: 1, page_size: 20, total: items.length, pages: items.length ? 1 : 0 }
     } else if (path.endsWith('/audit')) {
       body = { items: [], total: 0 }
+    } else if (path.endsWith('/test-evaluations') || path.endsWith('/test-timeline')) {
+      // Historial técnico vacío: no se simulan pruebas ni evaluaciones inventadas.
+      body = { items: [], total: 0, page: 1, page_size: 200 }
+    } else if (path.endsWith('/test-executions')) {
+      body = { items: [], total: 0, page: 1, page_size: 50 }
     } else {
       const asset = assets.find((item) => path.endsWith(`/assets/${item.id}`))
       if (!asset) {
@@ -162,6 +167,30 @@ export async function mockApi(
       body: JSON.stringify(body),
     })
   })
+
+  // FR-14: sin informes cargados ni resultados eléctricos en el entorno simulado.
+  await page.route(/\/api\/v1\/units\/[^/]+\/electrical-reports(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [], total: 0 }),
+    })
+  })
+  await page.route(/\/api\/v1\/assets\/[^/]+\/electrical-report-results(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [], total: 0 }),
+    })
+  })
+
+  // Catálogos vacíos: las pantallas deben funcionar sin datos de ejemplo.
+  await page.route(
+    /\/api\/v1\/(test-types|normative-references|evaluation-classifications)(\?|$)/,
+    async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    },
+  )
 
   return { healthRequests: () => healthRequests, unitRequests: () => unitRequests }
 }

@@ -12,6 +12,7 @@ import { useResource } from '../../features/assets/useResource'
 import { useUnits } from '../../features/units/useUnits'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import styles from './InventoryPages.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 export function ReplacementPage() {
   const { assetId = '' } = useParams()
@@ -117,7 +118,7 @@ export function ReplacementPage() {
           />
         </>
       ) : null}
-      {predecessor.loading && !data ? <p className={styles.loading}>Cargando…</p> : null}
+      {predecessor.loading && !data ? <LoadingState label="Cargando…" /> : null}
     </div>
   )
 }

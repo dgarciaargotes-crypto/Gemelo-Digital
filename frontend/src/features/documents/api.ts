@@ -24,7 +24,7 @@ function uploadError(xhr: XMLHttpRequest): ApiRequestError {
   )
 }
 
-/** Sin límite de tiempo y con progreso: un original puede pesar hasta 200 MB. */
+/** Sin límite de tiempo y con progreso: un original puede pesar hasta 1 GB. */
 export function upload<T = DocumentUploadResult>(
   path: string,
   body: FormData,
@@ -89,6 +89,11 @@ export const documentsApi = {
     if (notes.trim()) body.append('notes', notes.trim())
     return upload(`${documentUrl(id)}/versions`, body, onProgress)
   },
+  rename: (id: string, title: string) =>
+    request<DocumentItem>(documentUrl(id), {
+      method: 'PATCH',
+      body: JSON.stringify({ title }),
+    }),
   archive: (id: string) => request<DocumentItem>(`${documentUrl(id)}/archive`, { method: 'POST' }),
   restore: (id: string) => request<DocumentItem>(`${documentUrl(id)}/restore`, { method: 'POST' }),
   contentUrl: (id: string, version: number, disposition: 'attachment' | 'inline' = 'attachment') =>

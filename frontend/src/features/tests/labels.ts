@@ -113,6 +113,8 @@ export const EVENT_LABELS: Record<string, string> = {
   extraction_rejected: 'Valor propuesto rechazado',
   thermal_point_added: 'Punto marcado en la imagen',
   thermal_point_voided: 'Punto retirado de la imagen',
+  evaluation_added: 'Evaluación técnica registrada',
+  evaluation_voided: 'Evaluación técnica anulada',
 }
 
 export const THERMAL_STATUS_LABELS: Record<string, string> = {

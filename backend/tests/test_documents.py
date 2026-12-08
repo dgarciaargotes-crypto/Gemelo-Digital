@@ -125,8 +125,9 @@ def test_rejects_empty_file_and_invalid_category(client, asset_id):
     assert response.json()["error"]["code"] == "invalid_category"
 
 
-def test_default_limit_is_200_mb():
-    assert Settings().document_max_bytes == 200 * 1024 * 1024
+def test_default_limit_is_1_gb():
+    # Decisión del usuario del 2026-11-16 (antes 200 MB).
+    assert Settings().document_max_bytes == 1024 * 1024 * 1024
 
 
 def test_rejects_file_over_limit(app, client, asset_id):
@@ -384,3 +385,39 @@ def test_documents_persist_after_restart(app, client, asset_id, tmp_path):
 
 def test_metadata_has_every_document_table():
     assert {"documents", "document_versions"} <= set(Base.metadata.tables)
+
+
+def test_rename_changes_visible_and_download_name_but_not_the_original(client, asset_id):
+    document = upload(client, asset_id, "informe.pdf").json()["document"]
+    url = f"{DOCUMENTS}/{document['id']}"
+
+    renamed = client.patch(url, json={"title": "Datasheet bomba A"})
+    assert renamed.status_code == 200, renamed.text
+    body = renamed.json()
+    # La extensión se conserva aunque no se escriba.
+    assert body["title"] == "Datasheet bomba A.pdf"
+    assert body["current_version"]["original_filename"] == "informe.pdf"
+
+    content = client.get(f"{url}/versions/1/content")
+    assert content.content == PDF
+    assert "filename*=UTF-8''Datasheet%20bomba%20A.pdf" in content.headers["content-disposition"]
+
+    events = client.get(f"{ASSETS}/{asset_id}/audit").json()["items"]
+    event = next(item for item in events if item["action"] == "document_renamed")
+    assert event["changes"]["before"] == "informe.pdf"
+    assert event["changes"]["after"] == "Datasheet bomba A.pdf"
+
+
+@pytest.mark.parametrize("title", ["", "   ", ".pdf", "a/b", "dos:puntos", "x" * 300])
+def test_rename_rejects_invalid_names(client, asset_id, title):
+    document = upload(client, asset_id).json()["document"]
+    response = client.patch(f"{DOCUMENTS}/{document['id']}", json={"title": title})
+    assert response.status_code == 422
+
+
+def test_rename_rejects_a_name_already_in_the_folder(client, asset_id):
+    upload(client, asset_id, "manual.pdf")
+    other = upload(client, asset_id, "otro.pdf", PDF + b"x").json()["document"]
+    response = client.patch(f"{DOCUMENTS}/{other['id']}", json={"title": "MANUAL"})
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "name_taken"

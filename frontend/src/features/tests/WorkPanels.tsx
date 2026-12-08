@@ -27,6 +27,7 @@ import type {
   TestType,
 } from './types'
 import styles from './Tests.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 // --- Cálculos -------------------------------------------------------------------
 
@@ -125,7 +126,7 @@ export function CalculationPanel({
 
 function SeriesView({ series }: { series: Series }) {
   const detail = useResource((signal) => testsApi.series(series.id, signal), series.id)
-  if (!detail.data) return <p className={styles.muted}>Cargando puntos…</p>
+  if (!detail.data) return <LoadingState label="Cargando puntos…" />
   const data = detail.data
   return (
     <>
@@ -679,7 +680,7 @@ export function EvidencePanel({
             type="file"
             accept=".pdf,.docx,.xlsx,.csv,.jpg,.jpeg,.png"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            hint="PDF, Word, Excel, CSV, JPG o PNG. Hasta 200 MB."
+            hint="PDF, Word, Excel, CSV, JPG o PNG. Hasta 1 GB."
           />
           <div className={`${styles.full} ${styles.rowActions}`}>
             <Button type="submit" disabled={!file || progress !== null}>

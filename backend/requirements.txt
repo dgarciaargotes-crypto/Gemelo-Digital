@@ -6,3 +6,5 @@ SQLAlchemy==2.1.6
 alembic==1.20.1
 python-multipart==0.0.20
 openpyxl==3.1.5
+pymupdf==2.1
+anthropic==2.18.0

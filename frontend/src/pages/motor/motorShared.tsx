@@ -8,6 +8,7 @@ import type { AssetDetail } from '../../features/assets/types'
 import { useResource } from '../../features/assets/useResource'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './Motor.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 /** Carga el motor de la URL y resuelve los estados de carga, error y no encontrado. */
 export function MotorLoader({
@@ -33,7 +34,7 @@ export function MotorLoader({
       </Alert>
     )
   }
-  if (!asset.data) return <p className={styles.muted}>Cargando motor…</p>
+  if (!asset.data) return <LoadingState label="Cargando motor…" />
   return <>{children(asset.data, asset.reload)}</>
 }
 

@@ -20,6 +20,7 @@ import {
 import type { AssetListQuery } from './types'
 import { useResource } from './useResource'
 import styles from './AssetInventory.module.css'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 interface Column {
   key: string
@@ -465,11 +466,7 @@ export function AssetInventory({ fixedUnit, units = [], refreshKey = 0 }: AssetI
         </>
       ) : null}
 
-      {!data && loading ? (
-        <p className={styles.loading} role="status">
-          Cargando inventario…
-        </p>
-      ) : null}
+      {!data && loading ? <LoadingState label="Cargando inventario…" /> : null}
     </div>
   )
 }

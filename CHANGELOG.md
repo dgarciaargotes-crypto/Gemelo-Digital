@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## v0.15 — 2026-12-08 — Asistente técnico con IA (ADR-025)
+- **Animaciones de espera y alerta** (paleta GECELCA; se desactivan con «reducir movimiento»): componente `LoadingState` (rotor girando en el estátor, puntos y brillo en el texto) en lugar de los 21 «Cargando…» de texto; `Alert` entra deslizándose, la de error se sacude y su icono late, la de éxito hace «pop»; las píldoras PRECAUCION y SEVERO tienen un halo pulsante; el asistente muestra un orbe con anillo giratorio y etapas («Leyendo los informes…», «Consultando las normas…»), cursor de escritura, entrada de mensajes, apertura con escala, aviso de respuesta nueva en el botón flotante y error que se sacude.
+- **Accesibilidad:** la leyenda «Condición global del motor» atenuaba los niveles inactivos con `opacity`, lo que bajaba el contraste de la píldora «Normal» por debajo de WCAG AA (lo detectó la suite E2E real). Ahora solo se atenúa el texto.
+- **Formato:** Prettier aplicado a los archivos de documentos, informes eléctricos y marca que no estaban formateados (sin cambios de comportamiento).
+- **E2E:** simulada 29/29 y real 15/15. En este equipo (3,8 GB de RAM) la suite real necesita detener antes los servidores de desarrollo; con ellos activos falla por tiempo de espera.
+- **OpenRouter gratuito, proveedor por defecto:** `OpenRouterProvider` con `openrouter/free` (elige un modelo gratuito), privacidad `data_collection=deny`, cupo diario visible en el estado y mensajes para límite (50 al día), política de datos, contexto y errores a mitad de respuesta. Motivo: el modo gratuito de Mistral no incluye la API (402, código 2314), verificado con la clave real del usuario.
+- **Mistral** (`MistralProvider`; requiere créditos) queda como alternativa; fue el primer proveedor elegido (`MistralProvider`, `MISTRAL_API_KEY`, `mistral-medium-latest`, el mejor del plan gratuito), con verificación del modelo al comprobar el estado. Hay que desactivar el entrenamiento con los datos en la consola de Mistral. Claude queda como alternativa de pago.
+- **Contexto enfocado** para planes gratuitos: resumen de toda la flota, detalle del motor o la unidad en pantalla y páginas de normas afines a la pregunta (unos 50 000 tokens frente a 228 000). `AI_CONTEXT=completo` envía todo.
+- **Asistente en la aplicación:** cuadro «Asistente técnico con IA» con interruptor en la página de pruebas de cada motor y en la de la unidad; botón flotante y ventana emergente en toda la aplicación con consultas sugeridas (análisis general, equipos en precaución, resultados atípicos, este motor, esta unidad), respuesta progresiva, detener, ampliar y nueva conversación.
+- **Contexto completo:** el asistente recibe todos los informes y resultados por motor (condiciones, valores, anexos con análisis e históricos, conclusiones, recomendaciones y contradicciones), las pruebas y evaluaciones registradas, el catálogo normativo y el texto de los PDF de normas con su página. Texto determinista con caché del proveedor.
+- **Reglas del asistente:** cita fuente; separa dato, condición de la contratista, norma y opinión; no inventa umbrales ni cláusulas; no reemplaza la condición declarada ni la evaluación del ingeniero; no guarda conversaciones ni cambia datos.
+- **Proveedor:** `AIProvider` con Claude (por defecto `claude-opus-5-5`), Ollama local y desactivado. La clave va en `.env` (`ANTHROPIC_API_KEY`), solo en el backend. Dependencia `anthropic==2.18.0`.
+- **API:** `GET /assistant/status` y `POST /assistant/chat` (NDJSON).
+- **Pruebas:** backend 224/224 (13 nuevas, proveedor y red simulados); Vitest 48/48 (4 nuevas); lint y tipos sin errores.
+- **Pendiente:** la clave gratuita de OpenRouter (la aporta el usuario) y registrar D-7. Con la clave, los datos reales de informes y normas se envían a OpenRouter y al proveedor del modelo gratuito, solo a los que no guardan ni entrenan con ellos.
+
+## v0.14 — 2026-11-16 — Rectificación de FR-14 y documentación como carpeta
+- **Extractor de informes corregido** (`plantilla-gew/2`, ADR-024) tras los errores que encontró el usuario en el informe U1 de 2025: separador decimal por informe (capacitancias vacías, 0.057 leído como 57, corrientes de fuga ×1000), columnas de condición de la sección 8 por encabezado (condiciones corridas una columna), etiquetas de fecha en dos renglones, marcas de eje tomadas como datos, textos duplicados en los picos de excentricidad, fechas mal digitadas y mediciones en casillas «Fecha n». Auditoría de coherencia sobre los tres informes reales.
+- **Conciliación de fuentes:** se muestra la medición de cada anexo y cada contradicción del PDF queda señalada con sus dos valores y sus páginas (282 en los tres informes; recuadro «El informe se contradice en N datos» en el motor).
+- **Nombre del informe** automático («Informe año 2026») y editable al cargar o después. **Eliminar** informes subidos por error y **Volver a leer** con el extractor actual desde la lista de informes de la unidad.
+- **Orden por fecha de prueba:** cada motor muestra el resultado de su prueba más reciente, aunque un informe anterior se suba después. Migración `0010_report_name_test_date`; API `PATCH /electrical-reports/{id}` y `POST /electrical-reports/{id}/reprocess`.
+- **Documentación del motor como carpeta de Windows:** sin formularios ni datos digitados; arrastrar archivos o carpetas, iconos o detalles, doble clic para abrir en un visor con pestañas (PDF, imágenes, Word, Excel, CSV), cambiar nombre (F2), Papelera restaurable. Se retiran de esa página la tabla de datos de placa y la ficha DATA_MOTOR. Límite por archivo: **1 GB**.
+- **Visor de PDF tipo OneDrive:** páginas continuas con la rueda del ratón, Ctrl + rueda para zoom y barra flotante solo con iconos (página anterior/siguiente, número de página, zoom, ajustar, rotar, buscar). El visor de imágenes usa la misma barra.
+- **Backend:** `PATCH /documents/{id}` para renombrar (la descarga usa el nombre nuevo; el original no cambia). **Frontend:** dependencias `mammoth`, `read-excel-file` y `dompurify` (solo se cargan al abrir un Word o un Excel).
+
+
+## v0.13 — 2026-11-16 — FR-14 implementado con extractor determinista (ADR-023)
+- **Cambio de dirección del usuario:** ningún dato de documentación del motor ni de pruebas eléctricas se captura a mano; todo sale de los informes. Se retira «Nueva prueba» eléctrica (los registros manuales antiguos siguen en «Todas las pruebas»).
+- **Carga por unidad:** botón «Subir informe de pruebas eléctricas» en la página U1/U2; el PDF consolidado se guarda una vez (SHA-256, 409 si se repite) y se puede eliminar.
+- **Extractor determinista, sin IA (D-15):** PyMuPDF, lectura por posición de la plantilla de GEW; parte por motor, asigna por clave `familia:letra:unidad` y extrae placa, condiciones, tablas, conclusiones y Anexos 1 y 2 con históricos. Verificado: U1 23/23 y U2 17/17 motores. Espectros como PNG con zoom.
+- **Visualización y edición:** gráficas SVG dinámicas (Ampliar, rango, criterios, estadísticas, tabla). Candado para editar todo; cada cambio queda auditado (ruta, antes, después, motivo, actor, fecha) y «Restaurar datos del informe» recupera el original.
+- **Reemplazada** la regla de borrador y aprobación previa (P-1, AGENTS 8/38) para FR-14: resultados visibles al subir, con informe y páginas, e insignia «dato corregido».
+- **Backend:** `electrical_report_parser.py`, `electrical_reports.py`, modelo, migración `0009_electrical_reports`, rutas `/electrical-reports` y `/electrical-report-results`, dependencia `pymupdf`, pruebas `test_electrical_reports.py`. **Frontend:** `features/electricalReports/`.
+- **Semilla U2 cargada:** 19 motores (`--assets-u2`, incluida en `--all`).
+- **Sin cambios:** la condición calculada (ADR-022) sigue bloqueada por D-11; se muestra la declarada por la contratista. La IA queda como adaptador opcional futuro (D-7 abierta).
+- **SDD:** ADR-023 nuevo, nota en ADR-021, `spec.md`, AGENTS 35 a 38 y 41, ROADMAP y módulos actualizados.
+
 ## v0.12 — 2026-11-09 — Precisiones del usuario sobre FR-14 (solo documentación)
 - **Borrador modificable:** la distribución automática termina en una previsualización editable; el usuario aprueba o no cada sección. Las correcciones conservan el valor transcrito.
 - **Condición calculada (ADR-022):** la aplicación calcula la condición por ensayo y la global con reglas basadas en las normas y la documentación. Cambia el principio anterior de no clasificar. Sigue sin porcentajes de salud. **Bloqueada** hasta recibir los umbrales por nivel (D-11).

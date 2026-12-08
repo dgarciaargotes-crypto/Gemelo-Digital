@@ -13,7 +13,12 @@ from sqlalchemy.orm import Session
 from app.core.security import Actor, get_actor
 from app.database.session import get_db
 from app.models.document import DocumentVersion
-from app.schemas.document import DocumentList, DocumentRead, DocumentUploadResult
+from app.schemas.document import (
+    DocumentList,
+    DocumentRead,
+    DocumentRename,
+    DocumentUploadResult,
+)
 from app.services import documents as documents_service
 from app.services.file_validation import PREVIEWABLE_MIME_TYPES
 
@@ -24,7 +29,10 @@ ActorInfo = Annotated[Actor, Depends(get_actor)]
 
 
 def _content_disposition(version: DocumentVersion, disposition: str) -> str:
-    name = version.original_filename
+    # La versión vigente se descarga con el nombre que el usuario le dio en la carpeta.
+    document = version.document
+    current = document is not None and document.current_version.id == version.id
+    name = documents_service.display_name(document) if current else version.original_filename
     fallback = name.encode("ascii", "ignore").decode().replace('"', "").replace("\\", "")
     return (
         f'{disposition}; filename="{fallback or "documento"}"; '
@@ -146,6 +154,20 @@ def document_content(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.patch(
+    "/documents/{document_id}",
+    response_model=DocumentRead,
+    summary="Cambiar el nombre de un documento (el original no se modifica)",
+)
+def rename_document(
+    document_id: str, payload: DocumentRename, db: DbSession, actor: ActorInfo
+) -> DocumentRead:
+    document = documents_service.rename_document(
+        db, document_id, payload.title, actor=actor.identifier
+    )
+    return DocumentRead.model_validate(document)
 
 
 @router.post(

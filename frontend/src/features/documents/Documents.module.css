@@ -146,122 +146,6 @@
   }
 }
 
-.viewer {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  flex-wrap: wrap;
-}
-
-.toolGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.toolButton {
-  display: inline-grid;
-  min-width: 44px;
-  min-height: 44px;
-  place-items: center;
-  padding: 0 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control, 8px);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-.toolButton:hover:not(:disabled) {
-  background: var(--color-surface-subtle);
-}
-
-.toolButton:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.toolPressed {
-  border-color: var(--color-link);
-  color: var(--color-link);
-}
-
-.toolLabel {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-
-.pageInput {
-  width: 64px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control, 8px);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.searchForm {
-  display: inline-flex;
-  min-width: min(100%, 260px);
-  flex: 1 1 260px;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.searchInput {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control, 8px);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.searchStatus {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-/* El lienzo del documento no cambia con el tema: el PDF conserva sus colores. */
-.stage {
-  display: flex;
-  min-height: 60vh;
-  max-height: calc(100vh - 220px);
-  justify-content: safe center;
-  align-items: flex-start;
-  padding: var(--space-4);
-  background: var(--color-surface-strong);
-  overflow: auto;
-}
-
 .pageFrame {
   position: relative;
   flex: none;
@@ -277,13 +161,6 @@
 .hit {
   border-radius: 2px;
   background: rgb(255 214 0 / 45%) !important;
-}
-
-.image {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  background: #ffffff;
 }
 
 .stageMessage {
@@ -471,4 +348,214 @@
 .subheading {
   margin: 16px 0 0;
   font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------
+ * Visor de documentos tipo OneDrive (2026-11-16): páginas continuas que se
+ * recorren con la rueda del ratón y una barra flotante solo con iconos.
+ * ------------------------------------------------------------------ */
+
+.docShell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  background: var(--color-surface-strong);
+}
+
+.docStage {
+  display: flex;
+  height: var(--viewer-stage-height, calc(100vh - 230px));
+  min-height: 420px;
+  flex-direction: column;
+  align-items: safe center;
+  justify-content: safe center;
+  gap: 16px;
+  padding: 24px 24px 96px;
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.docStage:has(.pageFrame) {
+  justify-content: flex-start;
+}
+
+.docStage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-focus);
+}
+
+.docStage .pageFrame {
+  flex: none;
+  box-shadow:
+    0 1px 3px rgba(6, 30, 60, 0.18),
+    0 6px 18px -8px rgba(6, 30, 60, 0.3);
+}
+
+.pageError {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  color: #4a5a6a;
+  font-weight: var(--weight-semibold);
+}
+
+.imageFit {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #ffffff;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+/* Barra flotante: oscura y discreta, centrada abajo, como en OneDrive. */
+.pill {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  max-width: calc(100% - 24px);
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(17, 24, 33, 0.92);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  transform: translateX(-50%);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pillButton,
+.popButton {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pillButton:hover:not(:disabled),
+.pillButton[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pillButton:focus-visible,
+.popButton:focus-visible {
+  outline: 2px solid #91d9ea;
+  outline-offset: 1px;
+}
+
+.pillButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.pillPage {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0 4px;
+}
+
+.pillInput {
+  width: 40px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.pillTotal,
+.pillZoom {
+  flex: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.pillZoom {
+  min-width: 52px;
+  text-align: center;
+}
+
+.pillSep {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  margin: 0 6px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Búsqueda: panel pequeño sobre la barra. */
+.searchPop {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  width: min(460px, calc(100% - 24px));
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 14px;
+  background: rgba(17, 24, 33, 0.94);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  transform: translateX(-50%);
+}
+
+.searchPopInput {
+  min-width: 0;
+  height: 34px;
+  flex: 1 1 160px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.searchPopInput::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.popButton {
+  width: 34px;
+  height: 34px;
+}
+
+.popButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.popButton:disabled {
+  opacity: 0.38;
+}
+
+.searchPopStatus {
+  width: 100%;
+  margin: 4px 0 2px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--text-xs);
 }

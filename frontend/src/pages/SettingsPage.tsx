@@ -90,6 +90,9 @@ export function SettingsPage() {
         </LinkButton>{' '}
         <LinkButton to="/configuracion/atributos" variant="secondary">
           Administrar atributos técnicos (DATA_MOTOR)
+        </LinkButton>{' '}
+        <LinkButton to="/configuracion/normas" variant="secondary">
+          Normas y clasificaciones de evaluación
         </LinkButton>
       </Panel>
 

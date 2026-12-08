@@ -1,18 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { createMotor, syntheticPdf, syntheticRadiometricJpeg } from './helpers'
+import { createMotor, syntheticElectricalReport, syntheticRadiometricJpeg } from './helpers'
 
 // Datos sintéticos de DEMOSTRACIÓN contra el backend real con base temporal.
 const API = 'http://127.0.0.1:8766/api/v1'
-const REPORT = {
-  name: 'informe-demo-pi.pdf',
-  mimeType: 'application/pdf',
-  buffer: syntheticPdf(['Informe DEMO de indice de polarizacion']),
-}
 
 async function checkAxe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  if (results.violations.length) console.log(JSON.stringify(results.violations, null, 2))
   expect(results.violations.map((item) => `${item.id}: ${item.nodes[0]?.html}`)).toEqual([])
 }
 
@@ -95,130 +91,69 @@ test.describe('Stack real: PRUEBA_MOTOR', () => {
     await checkAxe(page)
   })
 
-  test('registra un PI, lo calcula, adjunta el informe y lo aprueba con autorrevisión marcada', async ({
+  test('las pruebas eléctricas se alimentan solo del informe consolidado', async ({
     page,
     request,
   }) => {
-    const id = await createMotor(request, 'Motor DEMO PI')
-    await registerTest(page, id, 'Índice de polarización (PI) · OFFLINE', 'Técnico DEMO')
-    await expect(page.getByText('Borrador', { exact: true })).toBeVisible()
-    await expect(page.getByText('IR, TEST_VOLTAGE')).toBeVisible()
-
-    await addReading(page, 'IR', '1500', { 'Fase o devanado': 'U', 'Tiempo de lectura (s)': '60' })
-    await expect(page.getByRole('cell', { name: /Fase U · 1 min/ })).toBeVisible()
-    await addReading(page, 'IR', '3.1', {
-      [`Unidad de IR`]: 'GΩ',
-      'Fase o devanado': 'U',
-      'Tiempo de lectura (s)': '600',
-    })
-    await addReading(page, 'TEST_VOLTAGE', '5', { 'Unidad de TEST_VOLTAGE': 'kV' })
-
-    await page.getByRole('region', { name: 'Calcular PI' }).getByLabel('Fase o devanado').fill('U')
-    await page.getByRole('button', { name: 'Calcular PI', exact: true }).click()
+    const id = await createMotor(request, 'Motor DEMO sin informe')
+    await page.goto(`/motores/${id}/pruebas/electricas`)
     await expect(
-      page.getByText('PI = IR(600 s) / IR(60 s) = 3.1 GΩ / 1500 MΩ = 2.066667'),
-    ).toBeVisible()
-
-    const evidence = page.getByRole('region', { name: 'Evidencias' })
-    await evidence.getByLabel(/Archivo original/).setInputFiles(REPORT)
-    await evidence.getByLabel('Título').fill('Informe DEMO de PI')
-    await evidence.getByRole('button', { name: 'Cargar y citar' }).click()
-    await expect(evidence.getByRole('link', { name: 'Informe DEMO de PI' })).toBeVisible()
-    await evidence.getByRole('button', { name: 'Verificar integridad' }).click()
-    await expect(page.getByText('El original conserva su hash registrado.')).toBeVisible()
+      page.getByRole('heading', { level: 2, name: 'Sin informe de pruebas eléctricas' }),
+    ).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('button', { name: 'Registrar prueba' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Ir a Unidad 2 y subir el informe/ })).toBeVisible()
     await checkAxe(page)
-
-    await page.getByRole('button', { name: 'Enviar a revisión' }).click()
-    await expect(page.getByText('Pendiente de revisión', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Aprobar', exact: true }).click()
-    await page
-      .getByRole('dialog')
-      .getByLabel(/Nombre del revisor/)
-      .fill('tecnico demo')
-    await page.getByRole('dialog').getByRole('button', { name: 'Aprobar' }).click()
-    await expect(page.getByText('Aprobada', { exact: true })).toBeVisible()
-    await expect(page.getByText('Autorrevisión', { exact: true })).toBeVisible()
-    await expect(page.getByText('Dato oficial', { exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Anular/ })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Cargar y citar' })).toHaveCount(0)
-
-    await page.goto(`/motores/${id}/pruebas/electricas`)
-    const row = page.getByRole('row').filter({ hasText: 'Índice de polarización (PI)' })
-    await expect(row.getByText('Aprobada')).toBeVisible()
-    await expect(row.getByText('Autorrevisión')).toBeVisible()
   })
 
-  test('una corrección conserva el valor anterior y una prueba aprobada se corrige con revisión', async ({
+  test('el informe consolidado de la unidad asigna el motor y se corrige con candado', async ({
     page,
-    request,
   }) => {
-    const id = await createMotor(request, 'Motor DEMO corrección')
-    await registerTest(page, id, 'Resistencia de aislamiento (IR) · OFFLINE', 'Técnico DEMO')
-    await addReading(page, 'IR', '1500', { 'Fase o devanado': 'U', 'Tiempo de lectura (s)': '60' })
-    await addReading(page, 'TEST_VOLTAGE', '5', { 'Unidad de TEST_VOLTAGE': 'kV' })
+    await page.goto('/unidades/u1')
+    await page.getByRole('button', { name: 'Subir informe de pruebas eléctricas' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Subir informe' })
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'informe-sintetico-u1.pdf',
+      mimeType: 'application/pdf',
+      buffer: syntheticElectricalReport(),
+    })
+    await expect(dialog.getByText('Informe cargado y distribuido')).toBeVisible({
+      timeout: 60_000,
+    })
+    await expect(dialog.getByText(/Informe año 2026/)).toBeVisible()
+    const motor = dialog.getByRole('link', {
+      name: 'Motor pulverizador de carbón A – U1',
+    })
+    await expect(motor).toBeVisible()
+    const href = await motor.getAttribute('href')
+    expect(href).toBeTruthy()
+    await dialog.getByRole('button', { name: 'Listo' }).click()
 
-    await page.getByRole('button', { name: 'Corregir' }).first().click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByLabel(/Nuevo valor/).fill('1550')
-    await dialog.getByLabel(/^Responsable/).fill('Técnico DEMO')
-    await dialog.getByLabel(/^Motivo/).fill('Error de digitación frente al informe DEMO')
-    await dialog.getByRole('button', { name: 'Guardar corrección' }).click()
+    await page.goto(href!)
     await expect(
-      page.getByRole('cell', { name: /Error de digitación frente al informe DEMO/ }),
+      page.getByRole('heading', { level: 1, name: 'Motor pulverizador de carbón A – U1' }),
     ).toBeVisible()
-    await expect(page.getByText(/"raw_value":"1500"/)).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'MITSUBISHI', exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Enviar a revisión' }).click()
-    await page.getByRole('button', { name: 'Aprobar', exact: true }).click()
+    await page.getByRole('button', { name: 'Datos bloqueados' }).click()
+    const manufacturer = page.getByLabel('placa.fabricante')
+    await expect(manufacturer).toHaveValue('MITSUBISHI')
+    await manufacturer.fill('MITSUBISHI ELECTRIC')
     await page
-      .getByRole('dialog')
-      .getByLabel(/Nombre del revisor/)
-      .fill('Ingeniera Revisora DEMO')
-    await page.getByRole('dialog').getByRole('button', { name: 'Aprobar' }).click()
-    await expect(page.getByText('Aprobada', { exact: true })).toBeVisible()
-    await expect(page.getByText('Autorrevisión')).toHaveCount(0)
+      .getByPlaceholder('Motivo de la corrección (opcional)')
+      .fill('Corrección DEMO frente al PDF sintético')
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Datos corregidos', { exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Corregir mediante revisión' }).click()
-    await page
-      .getByRole('dialog')
-      .getByLabel(/Quién solicita/)
-      .fill('Ingeniero DEMO')
-    await page
-      .getByRole('dialog')
-      .getByLabel(/^Motivo/)
-      .fill('Informe DEMO corregido por el laboratorio')
-    await page.getByRole('dialog').getByRole('button', { name: 'Crear revisión' }).click()
-    await expect(page.getByRole('status').getByText('Revisión 2', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Ver correcciones' }).click()
+    await expect(page.getByRole('cell', { name: 'placa.fabricante', exact: true })).toBeVisible()
     await expect(
-      page.getByText('Motivo de la corrección: Informe DEMO corregido por el laboratorio'),
+      page.getByRole('cell', { name: 'Corrección DEMO frente al PDF sintético', exact: true }),
     ).toBeVisible()
 
-    await page.goto(`/motores/${id}/pruebas/electricas`)
-    await expect(
-      page.getByRole('row').filter({ hasText: 'Revisión 2' }).getByText('Borrador'),
-    ).toBeVisible()
-    await expect(page.getByRole('row').filter({ hasText: 'Aprobada' })).toHaveCount(1)
-  })
-
-  test('registra una serie de step voltage pegada desde Excel y la representa', async ({
-    page,
-    request,
-  }) => {
-    const id = await createMotor(request, 'Motor DEMO step')
-    await registerTest(page, id, 'Escalón de tensión (Step Voltage) · OFFLINE', 'Técnico DEMO')
-    await page.getByRole('button', { name: 'Registrar serie' }).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Fase o devanado').fill('U')
-    await dialog
-      .getByLabel(/^Puntos/)
-      .fill('1\t5200\t60\n2\t5100\t60\n3\t4900\t60\n4\t4850\t60\n5\t4700\t60')
-    await expect(dialog.getByText('5 punto(s) leído(s).')).toBeVisible()
-    await dialog.getByRole('button', { name: 'Registrar serie' }).click()
-    await expect(page.getByText('Fase U · 5 puntos')).toBeVisible()
-    await expect(
-      page.getByRole('img', { name: /Resistencia por escalón de tensión: 5 puntos/ }),
-    ).toBeVisible()
-    await expect(page.getByRole('cell', { name: '4700' })).toBeVisible()
+    page.once('dialog', (confirmation) => void confirmation.accept())
+    await page.getByRole('button', { name: 'Restaurar datos del informe' }).click()
+    await expect(page.getByText('Se restauraron los datos originales del informe.')).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'MITSUBISHI', exact: true })).toBeVisible()
     await checkAxe(page)
   })
 
@@ -228,16 +163,16 @@ test.describe('Stack real: PRUEBA_MOTOR', () => {
       id: string
       code: string
     }[]
-    const ir = types.find((type) => type.code === 'IR')!
+    const vibration = types.find((type) => type.code === 'VIBRATION')!
     const created = await request.post(`${API}/assets/${id}/test-executions`, {
       data: {
-        test_type_id: ir.id,
+        test_type_id: vibration.id,
         executed_at: '2026-01-10T23:30:00-05:00',
         responsible_name: 'DEMO',
       },
     })
     expect(created.status()).toBe(201)
-    await page.goto(`/motores/${id}/pruebas/electricas`)
+    await page.goto(`/motores/${id}/pruebas/vibraciones`)
     const expected = await page.evaluate(() =>
       new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' }).format(
         new Date('2026-01-11T04:30:00Z'),

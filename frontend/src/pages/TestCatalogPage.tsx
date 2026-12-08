@@ -20,6 +20,7 @@ import type {
 import styles from '../features/tests/Tests.module.css'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getErrorMessage } from '../services/api'
+import { LoadingState } from '../components/ui/LoadingState'
 
 function TypeDialog({
   open,
@@ -475,7 +476,7 @@ export function TestCatalogPage() {
           </div>
         </Panel>
       ))}
-      {types.loading && !types.data ? <p className={styles.muted}>Cargando catálogo…</p> : null}
+      {types.loading && !types.data ? <LoadingState label="Cargando catálogo…" /> : null}
       <TypeDialog open={creating} onClose={() => setCreating(false)} onSaved={refresh} />
       {adding && units.data ? (
         <ParameterDialog
