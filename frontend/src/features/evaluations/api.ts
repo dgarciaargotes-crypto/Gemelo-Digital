@@ -11,6 +11,7 @@ import type {
   NormativeReferenceChanges,
   TimelineList,
   TimelineQuery,
+  UnitTestCondition,
 } from './types'
 
 const API = '/api/v1'
@@ -84,4 +85,11 @@ export const evaluationsApi = {
       signal,
     )
   },
+  /** Clasificación vigente de vibraciones y termografía de cada motor de la unidad. */
+  unitConditions: (unitCode: string, signal?: AbortSignal) =>
+    request<{ items: UnitTestCondition[] }>(
+      `${API}/units/${enc(unitCode)}/test-conditions`,
+      {},
+      signal,
+    ),
 }

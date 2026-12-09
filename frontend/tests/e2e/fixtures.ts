@@ -184,6 +184,15 @@ export async function mockApi(
     })
   })
 
+  // Sin evaluaciones de vibraciones ni termografía en el entorno simulado.
+  await page.route(/\/api\/v1\/units\/[^/]+\/test-conditions(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [] }),
+    })
+  })
+
   // Catálogos vacíos: las pantallas deben funcionar sin datos de ejemplo.
   await page.route(
     /\/api\/v1\/(test-types|normative-references|evaluation-classifications)(\?|$)/,

@@ -32,6 +32,8 @@ from app.schemas.evaluation import (
     NormativeReferenceUpdate,
     TimelineEvent,
     TimelineResponse,
+    UnitTestCondition,
+    UnitTestConditionList,
 )
 from app.schemas.test import SourceDocumentRead, TestTypeBrief
 from app.services import test_evaluations as service
@@ -347,4 +349,26 @@ def asset_timeline(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.get(
+    "/units/{unit_code}/test-conditions",
+    response_model=UnitTestConditionList,
+    summary="Clasificación vigente de cada motor de la unidad, por tipo de prueba",
+)
+def unit_test_conditions(unit_code: str, db: DbSession) -> UnitTestConditionList:
+    return UnitTestConditionList(
+        items=[
+            UnitTestCondition(
+                asset_id=item["asset_id"],
+                category=item["category"],
+                classification=ClassificationRead.model_validate(item["classification"]),
+                executed_at=item["executed_at"],
+                source_kind=item["source_kind"],
+                evaluation_id=item["evaluation_id"],
+                execution_id=item["execution_id"],
+            )
+            for item in service.latest_conditions_for_unit(db, unit_code)
+        ]
     )

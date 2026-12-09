@@ -220,3 +220,14 @@ export interface TimelineQuery {
   date_to?: string
   order?: 'asc' | 'desc'
 }
+
+/** Clasificación vigente de un motor para un tipo de prueba (señal en la unidad). */
+export interface UnitTestCondition {
+  asset_id: string
+  category: 'vibration' | 'thermography'
+  classification: Classification
+  executed_at: string
+  source_kind: 'engineer' | 'contractor_report' | 'rule'
+  evaluation_id: string
+  execution_id: string
+}

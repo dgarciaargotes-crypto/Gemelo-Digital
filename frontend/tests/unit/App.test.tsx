@@ -81,6 +81,44 @@ describe('Aplicación', () => {
     ])
   })
 
+  it('señala la condición de cada tipo de prueba en el recuadro del motor', async () => {
+    mockApi({
+      assets: [makeAsset({ id: 'm-1', name: 'Motor DEMO 1' })],
+      conditions: [
+        {
+          asset_id: 'm-1',
+          category: 'vibration',
+          classification: {
+            id: 'c-1',
+            code: 'PRECAUCION',
+            name: 'Precaución',
+            description: null,
+            severity_order: 30,
+            is_condition: true,
+            status: 'active',
+            row_version: 1,
+          },
+          executed_at: '2026-11-20T15:00:00Z',
+          source_kind: 'engineer',
+          evaluation_id: 'e-1',
+          execution_id: 'x-1',
+        },
+      ],
+    })
+    renderApp('/unidades/u1')
+
+    const grid = await screen.findByRole('list', { name: 'Motores de la Unidad 1' })
+    const tile = within(grid).getByRole('link')
+    await waitFor(() => expect(tile).toHaveTextContent('Vibraciones'))
+    expect(tile).toHaveTextContent(
+      'Motor DEMO 1EléctricasSin pruebaVibracionesPrecauciónTermografíaSin prueba',
+    )
+    expect(within(tile).getByText('Precaución')).toHaveAttribute(
+      'title',
+      'Clasificación de la evaluación de ingeniería · prueba del 20/11/2026',
+    )
+  })
+
   it('muestra el inventario vacío sin filas de ejemplo', async () => {
     mockApi()
     renderApp('/inventario')

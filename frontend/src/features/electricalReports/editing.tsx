@@ -70,10 +70,19 @@ export function DateVal({ path }: { path: Path }) {
   )
 }
 
-export function CondPill({ value }: { value: string | null | undefined }) {
+export function CondPill({
+  value,
+  label,
+  title,
+}: {
+  value: string | null | undefined
+  /** Texto visible; por defecto, el nombre del nivel. */
+  label?: string
+  title?: string
+}) {
   return (
-    <span className={`${styles.pill} ${styles[conditionTone(value)]}`}>
-      {conditionLabel(value)}
+    <span className={`${styles.pill} ${styles[conditionTone(value)]}`} title={title}>
+      {label ?? conditionLabel(value)}
     </span>
   )
 }

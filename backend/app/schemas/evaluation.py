@@ -378,3 +378,22 @@ class TimelineResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+# --- Señal de condición por tipo de prueba ------------------------------------------
+
+
+class UnitTestCondition(BaseModel):
+    """Clasificación vigente de un motor para un tipo de prueba (vibraciones, termografía)."""
+
+    asset_id: str
+    category: TestCategory
+    classification: ClassificationRead
+    executed_at: datetime
+    source_kind: EvaluationSource
+    evaluation_id: str
+    execution_id: str
+
+
+class UnitTestConditionList(BaseModel):
+    items: list[UnitTestCondition]

@@ -34,6 +34,8 @@
   --color-border: #e1e7ef;
   --color-border-strong: #c6d2e1;
   --color-link: #0050b6;
+  /* Títulos con color de marca: azul oscuro en claro, blanco azulado en oscuro. */
+  --color-heading: #002f6d;
   --color-focus: #0050b6;
   --color-success-bg: #e3f5eb;
   --color-danger-bg: #fbeaea;
@@ -117,6 +119,7 @@
   --color-border: #1e3049;
   --color-border-strong: #2c4463;
   --color-link: #91d9ea;
+  --color-heading: #eaf1fb;
   --color-focus: #91d9ea;
   --color-success-bg: rgba(0, 165, 78, 0.16);
   --color-danger-bg: rgba(192, 0, 0, 0.2);
@@ -140,6 +143,7 @@
     --color-border: #1e3049;
     --color-border-strong: #2c4463;
     --color-link: #91d9ea;
+    --color-heading: #eaf1fb;
     --color-focus: #91d9ea;
     --color-success-bg: rgba(0, 165, 78, 0.16);
     --color-danger-bg: rgba(192, 0, 0, 0.2);

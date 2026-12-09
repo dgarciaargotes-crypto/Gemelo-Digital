@@ -12,6 +12,7 @@ import type {
   Evaluation,
   NormativeReference,
   TimelineEvent,
+  UnitTestCondition,
 } from '../../src/features/evaluations/types'
 import type { HealthResponse, Unit } from '../../src/types/api'
 
@@ -47,6 +48,7 @@ interface MockApiOptions {
   timeline?: TimelineEvent[]
   references?: NormativeReference[]
   classifications?: Classification[]
+  conditions?: UnitTestCondition[]
   failHealth?: boolean
   failUnits?: boolean
 }
@@ -91,9 +93,15 @@ function json(body: unknown, status = 200): Promise<Response> {
 function assetsResponse(
   url: URL,
   assets: Asset[],
-  history: Pick<MockApiOptions, 'evaluations' | 'timeline' | 'references' | 'classifications'>,
+  history: Pick<
+    MockApiOptions,
+    'evaluations' | 'timeline' | 'references' | 'classifications' | 'conditions'
+  >,
 ): Promise<Response> | null {
   const path = url.pathname
+  if (/^\/api\/v1\/units\/[^/]+\/test-conditions$/.test(path)) {
+    return json({ items: history.conditions ?? [] })
+  }
   if (/^\/api\/v1\/assets\/[^/]+\/test-evaluations$/.test(path)) {
     const items = history.evaluations ?? []
     return json({ items, total: items.length, page: 1, page_size: 200 })
@@ -158,6 +166,7 @@ export function mockApi({
   timeline,
   references,
   classifications,
+  conditions,
   failHealth = false,
   failUnits = false,
 }: MockApiOptions = {}) {
@@ -187,6 +196,7 @@ export function mockApi({
       timeline,
       references,
       classifications,
+      conditions,
     })
     if (assetResponse) return assetResponse
 

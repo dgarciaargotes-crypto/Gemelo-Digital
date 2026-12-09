@@ -723,3 +723,57 @@ def timeline(
     total = len(events)
     start_index = (page - 1) * page_size
     return events[start_index : start_index + page_size], total
+
+
+# Categorías con señal propia en las tarjetas de la unidad. La eléctrica sale de
+# los informes consolidados (FR-14), no de estas evaluaciones.
+CONDITION_CATEGORIES = (TestCategory.VIBRATION.value, TestCategory.THERMOGRAPHY.value)
+
+
+def latest_conditions_for_unit(session: Session, unit_code: str) -> list[dict[str, Any]]:
+    """Clasificación vigente de cada motor de la unidad, por tipo de prueba.
+
+    Toma la evaluación activa con clasificación de la prueba MÁS RECIENTE (fecha de
+    ejecución, no de registro), sin contar ejecuciones reemplazadas. No calcula ni
+    deduce nada: repite la clasificación que registró la persona o el informe.
+    """
+
+    from app.models.asset import Asset
+    from app.models.unit import Unit
+
+    unit = session.scalar(select(Unit).where(Unit.code == unit_code))
+    if unit is None:
+        raise ApiError(404, "unit_not_found", "La unidad solicitada no existe.")
+    rows = session.execute(
+        select(TestEvaluation, TestType.category, TestExecution.executed_at)
+        .join(TestExecution, TestExecution.id == TestEvaluation.execution_id)
+        .join(TestType, TestType.id == TestExecution.test_type_id)
+        .join(Asset, Asset.id == TestEvaluation.asset_id)
+        .where(
+            Asset.unit_id == unit.id,
+            TestType.category.in_(CONDITION_CATEGORIES),
+            TestEvaluation.status == MeasurementStatus.ACTIVE.value,
+            TestEvaluation.classification_id.is_not(None),
+            TestExecution.status != ExecutionStatus.SUPERSEDED.value,
+        )
+        .order_by(
+            TestExecution.executed_at.desc(),
+            TestEvaluation.evaluated_at.desc(),
+            TestEvaluation.created_at.desc(),
+        )
+    ).all()
+    latest: dict[tuple[str, str], dict[str, Any]] = {}
+    for evaluation, category, executed_at in rows:
+        key = (evaluation.asset_id, category)
+        if key in latest:
+            continue
+        latest[key] = {
+            "asset_id": evaluation.asset_id,
+            "category": category,
+            "classification": evaluation.classification,
+            "executed_at": executed_at,
+            "source_kind": evaluation.source_kind,
+            "evaluation_id": evaluation.id,
+            "execution_id": evaluation.execution_id,
+        }
+    return list(latest.values())

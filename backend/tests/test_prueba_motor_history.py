@@ -598,3 +598,47 @@ def test_seed_is_idempotent_and_never_loads_limits(app, client):
 
     codes = [item["code"] for item in client.get(f"{API}/evaluation-classifications").json()]
     assert codes == ["NORMAL", "OBSERVACION", "PRECAUCION", "SEVERO", "NO_APLICA", "NO_TEST"]
+
+
+# --- Señal de condición por tipo de prueba en la unidad -------------------------
+
+
+def test_unit_conditions_use_the_latest_test_of_each_category(client):
+    asset = make_asset(client)
+    other = make_asset(client, name="Motor DEMO B", tag="DEMO-TAG-B")
+    vibration = demo_type(client, code="DEMO_VIB", category="vibration")
+    thermo = demo_type(client, code="DEMO_TERMO", category="thermography")
+    electrical = demo_type(client)
+    ok = make_classification(client, code="DEMO_OK")
+    bad = make_classification(client, code="DEMO_MAL", name="Mal DEMO", severity_order=30)
+
+    # La prueba más reciente manda aunque su evaluación se haya registrado antes.
+    newest = approved_execution(client, asset, vibration, days_ago=2)
+    evaluate(client, newest, classification_id=bad["id"], evaluated_at=iso(1.5))
+    older = approved_execution(client, asset, vibration, days_ago=10)
+    evaluate(client, older, classification_id=ok["id"], evaluated_at=iso(1))
+    # Termografía sin clasificación y eléctricas: no aportan señal aquí.
+    evaluate(client, approved_execution(client, asset, thermo, days_ago=3))
+    evaluate(client, approved_execution(client, other, electrical), classification_id=ok["id"])
+    # Una evaluación anulada no cuenta.
+    voided = evaluate(
+        client, approved_execution(client, other, thermo), classification_id=bad["id"]
+    )
+    client.post(
+        f"{API}/test-evaluations/{voided['id']}/void",
+        json={"reason": "Error DEMO.", "voided_by_name": "Revisor DEMO"},
+    ).raise_for_status()
+
+    response = client.get(f"{API}/units/U1/test-conditions")
+    assert response.status_code == 200, response.text
+    items = response.json()["items"]
+    assert [(i["asset_id"], i["category"], i["classification"]["code"]) for i in items] == [
+        (asset["id"], "vibration", "DEMO_MAL")
+    ]
+    assert items[0]["execution_id"] == newest["id"]
+    assert items[0]["source_kind"] == "engineer"
+
+    assert client.get(f"{API}/units/U2/test-conditions").json()["items"] == []
+    missing = client.get(f"{API}/units/U9/test-conditions")
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "unit_not_found"

@@ -9,7 +9,9 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { assetsApi } from '../features/assets/api'
 import { electricalReportsApi } from '../features/electricalReports/api'
 import { CondPill } from '../features/electricalReports/editing'
-import { latestByAsset } from '../features/electricalReports/format'
+import { fmtDate, latestByAsset } from '../features/electricalReports/format'
+import { evaluationsApi } from '../features/evaluations/api'
+import type { UnitTestCondition } from '../features/evaluations/types'
 import { AssistantCard } from '../features/assistant/AssistantCard'
 import { UnitReportsPanel } from '../features/electricalReports/UnitReportsPanel'
 import { UploadReportButton } from '../features/electricalReports/UploadReportButton'
@@ -22,6 +24,27 @@ import styles from './UnitPage.module.css'
 import { LoadingState } from '../components/ui/LoadingState'
 
 const VALID_CODES = new Set(['U1', 'U2'])
+
+/** Una señal por tipo de prueba en cada recuadro (decisión del usuario del 2026-12-08). */
+const SIGNALS = [
+  { key: 'electrical', label: 'Eléctricas' },
+  { key: 'vibration', label: 'Vibraciones' },
+  { key: 'thermography', label: 'Termografía' },
+] as const
+
+type SignalKey = (typeof SIGNALS)[number]['key']
+
+const SOURCE_LABEL: Record<UnitTestCondition['source_kind'], string> = {
+  engineer: 'evaluación de ingeniería',
+  contractor_report: 'informe de la contratista',
+  rule: 'regla aprobada',
+}
+
+interface Signal {
+  code: string | null
+  label?: string
+  title: string
+}
 const PAGE_SIZE = 100
 
 /** Todos los motores de la unidad: la API pagina de 100 en 100. */
@@ -56,6 +79,16 @@ export function UnitPage() {
         : Promise.resolve({ items: [], total: 0 }),
     `reports-${code}`,
   )
+  // Vibraciones y termografía: si la consulta falla, los recuadros siguen funcionando.
+  const conditions = useResource(
+    (signal) =>
+      isValid
+        ? evaluationsApi
+            .unitConditions(code, signal)
+            .catch(() => ({ items: [] as UnitTestCondition[] }))
+        : Promise.resolve({ items: [] as UnitTestCondition[] }),
+    `conditions-${code}`,
+  )
   const motors = useResource(
     (signal) => (isValid ? loadAllMotors(code, signal) : Promise.resolve([])),
     code,
@@ -67,7 +100,36 @@ export function UnitPage() {
   // no fecha de carga): un informe antiguo subido después no la reemplaza.
   const reportItems = reports.data?.items ?? []
   const latest = latestByAsset(reportItems)
-  const conditionByAsset = new Map([...latest].map(([id, info]) => [id, info.condicion]))
+  const testConditions = conditions.data?.items ?? []
+  const showSignals = reportItems.length > 0 || testConditions.length > 0
+
+  // Señal de cada tipo de prueba, con su criterio escrito (AGENTS, regla 40).
+  function signalsFor(assetId: string): Record<SignalKey, Signal | null> {
+    const electrical = latest.get(assetId)
+    const other = (category: UnitTestCondition['category']): Signal | null => {
+      const item = testConditions.find(
+        (entry) => entry.asset_id === assetId && entry.category === category,
+      )
+      if (!item) return null
+      return {
+        code: item.classification.code,
+        label: item.classification.name,
+        title: `Clasificación de la ${SOURCE_LABEL[item.source_kind]} · prueba del ${fmtDate(item.executed_at)}`,
+      }
+    }
+    return {
+      electrical: electrical
+        ? {
+            code: electrical.condicion,
+            title: `Condición declarada por la contratista · ${electrical.informe}${
+              electrical.fecha ? ` · prueba del ${fmtDate(electrical.fecha)}` : ''
+            }`,
+          }
+        : null,
+      vibration: other('vibration'),
+      thermography: other('thermography'),
+    }
+  }
 
   const all = motors.data ?? []
   const retiredCount = all.filter((motor) => motor.status === 'retired').length
@@ -89,13 +151,16 @@ export function UnitPage() {
           </>
         }
       />
-      {reportItems.length ? (
+      {showSignals ? (
         <p className={styles.muted}>
-          La condición de cada recuadro es la de la prueba eléctrica más reciente de ese motor (
+          Cada recuadro señala la condición del motor por tipo de prueba, según su prueba más
+          reciente. <strong>Eléctricas:</strong> la declarada por la contratista en el informe (
           {reportItems.length} {reportItems.length === 1 ? 'informe cargado' : 'informes cargados'};
-          la lista está al final de la página).
+          la lista está al final de la página). <strong>Vibraciones</strong> y{' '}
+          <strong>Termografía:</strong> la clasificación de la evaluación técnica registrada. «Sin
+          prueba» indica que aún no hay resultados de ese tipo.
         </p>
-      ) : (
+      ) : reportItems.length ? null : (
         <p className={styles.muted}>
           Aún no hay informe de pruebas eléctricas para esta unidad. Use «Subir informe de pruebas
           eléctricas» para cargar el PDF consolidado.
@@ -149,11 +214,7 @@ export function UnitPage() {
                   to={`/motores/${motor.id}`}
                 >
                   {motor.name}
-                  {conditionByAsset.has(motor.id) ? (
-                    <span className={styles.tileCondition}>
-                      <CondPill value={conditionByAsset.get(motor.id)} />
-                    </span>
-                  ) : null}
+                  {showSignals ? <TileSignals signals={signalsFor(motor.id)} /> : null}
                   {motor.status === 'retired' ? (
                     <span className="visually-hidden"> (retirado)</span>
                   ) : null}
@@ -181,5 +242,26 @@ export function UnitPage() {
 
       {reportItems.length ? <AssistantCard /> : null}
     </div>
+  )
+}
+
+/** Señal por tipo de prueba dentro del recuadro; el nombre del nivel siempre va escrito. */
+function TileSignals({ signals }: { signals: Record<SignalKey, Signal | null> }) {
+  return (
+    <span className={styles.signals}>
+      {SIGNALS.map(({ key, label }) => {
+        const signal = signals[key]
+        return (
+          <span key={key} className={styles.signal}>
+            <span className={styles.signalName}>{label}</span>
+            {signal ? (
+              <CondPill value={signal.code} label={signal.label} title={signal.title} />
+            ) : (
+              <span className={styles.noTest}>Sin prueba</span>
+            )}
+          </span>
+        )
+      })}
+    </span>
   )
 }

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-08 — Señal por tipo de prueba en los recuadros de la unidad
+- **Recuadros de motores:** la píldora de condición ahora dice a qué prueba corresponde. Cada recuadro muestra una señal por tipo de prueba: **Eléctricas** (condición declarada por la contratista en el informe más reciente, FR-14), **Vibraciones** y **Termografía** (clasificación de la evaluación técnica de la prueba más reciente; «Sin prueba» si no hay). Al pasar el cursor se ve el criterio, el informe o la evaluación y la fecha de prueba (AGENTS, regla 40). Las señales aparecen cuando la unidad tiene algún resultado cargado.
+- **API:** `GET /units/{codigo}/test-conditions`. Repite la clasificación registrada; no calcula ni deduce. Toma la prueba más reciente por fecha de ejecución, sin evaluaciones anuladas ni ejecuciones reemplazadas.
+- **Contraste en modo oscuro:** el panel «Informes de pruebas eléctricas» de la unidad y los títulos y enlaces de la vista del informe usaban azules de marca fijos (`#002F6D`, `#0050B6`) sobre fondo oscuro (contraste 1,3 y 2,2). Ahora usan el token nuevo `--color-heading` y `--color-link`, que cambian con el tema; en modo claro los colores no cambian.
+- **Pruebas:** backend 225/225 (1 nueva); Vitest 49/49 (1 nueva); E2E simulada 29/29; axe sin fallos en la página de la unidad y en la del informe del motor, en claro y en oscuro.
+
 ## v0.15 — 2026-12-08 — Asistente técnico con IA (ADR-025)
 - **Animaciones de espera y alerta** (paleta GECELCA; se desactivan con «reducir movimiento»): componente `LoadingState` (rotor girando en el estátor, puntos y brillo en el texto) en lugar de los 21 «Cargando…» de texto; `Alert` entra deslizándose, la de error se sacude y su icono late, la de éxito hace «pop»; las píldoras PRECAUCION y SEVERO tienen un halo pulsante; el asistente muestra un orbe con anillo giratorio y etapas («Leyendo los informes…», «Consultando las normas…»), cursor de escritura, entrada de mensajes, apertura con escala, aviso de respuesta nueva en el botón flotante y error que se sacude.
 - **Accesibilidad:** la leyenda «Condición global del motor» atenuaba los niveles inactivos con `opacity`, lo que bajaba el contraste de la píldora «Normal» por debajo de WCAG AA (lo detectó la suite E2E real). Ahora solo se atenúa el texto.
