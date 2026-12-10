@@ -8,6 +8,8 @@ export interface ChartSeries {
   name: string
   values: (number | null)[]
   color?: string
+  /** Relleno de cada punto (p. ej. color de alarma); el borde conserva el color de la serie. */
+  markers?: (string | null)[]
 }
 
 export interface ChartLimit {
@@ -69,6 +71,7 @@ function ChartSvg({ spec, geo }: { spec: ChartSpec; geo: Geometry }) {
     ...s,
     color: s.color ?? PALETTE[i % PALETTE.length],
     values: s.values.slice(geo.from, geo.to + 1),
+    markers: s.markers?.slice(geo.from, geo.to + 1),
   }))
   const values = series
     .flatMap((s) => s.values)
@@ -163,7 +166,18 @@ function ChartSvg({ spec, geo }: { spec: ChartSpec; geo: Geometry }) {
             {s.values.map((v, i) =>
               v === null ? null : (
                 <g key={i}>
-                  <circle cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.5} fill={s.color} />
+                  {s.markers?.[i] ? (
+                    <circle
+                      cx={x(i)}
+                      cy={y(v)}
+                      r={hover === i ? 6 : 4.5}
+                      fill={s.markers[i] ?? s.color}
+                      stroke={s.color}
+                      strokeWidth={2}
+                    />
+                  ) : (
+                    <circle cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.5} fill={s.color} />
+                  )}
                   {geo.showLabels ? (
                     <text
                       x={x(i)}

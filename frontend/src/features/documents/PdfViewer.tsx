@@ -18,13 +18,16 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
+  ExitFullscreenIcon,
   FitPageIcon,
   FitWidthIcon,
+  FullscreenIcon,
   RotateIcon,
   SearchIcon,
   ZoomInIcon,
   ZoomOutIcon,
 } from './ViewerIcons'
+import { useFullscreen } from './useFullscreen'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -202,6 +205,8 @@ export function PdfViewer({ url, title }: { url: string; title: string }) {
   const pageNodes = useRef(new Map<number, HTMLDivElement>())
   const keepPosition = useRef<number | null>(null)
   const searchInput = useRef<HTMLInputElement>(null)
+  const shellRef = useRef<HTMLDivElement | null>(null)
+  const fullscreen = useFullscreen(shellRef)
 
   useEffect(() => {
     const task = pdfjs.getDocument({
@@ -402,7 +407,11 @@ export function PdfViewer({ url, title }: { url: string; title: string }) {
   const pages = pdf?.numPages ?? 0
 
   return (
-    <div className={styles.docShell}>
+    <div
+      ref={shellRef}
+      className={`${styles.docShell} ${fullscreen.fallback ? styles.docShellFill : ''}`}
+      data-fullscreen={fullscreen.active || undefined}
+    >
       <div
         ref={stageRef}
         className={styles.docStage}
@@ -579,6 +588,17 @@ export function PdfViewer({ url, title }: { url: string; title: string }) {
           onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
         >
           <SearchIcon />
+        </button>
+        <span className={styles.pillSep} aria-hidden="true" />
+        <button
+          type="button"
+          className={styles.pillButton}
+          aria-label={fullscreen.active ? 'Salir de pantalla completa' : 'Pantalla completa'}
+          title={fullscreen.active ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}
+          aria-pressed={fullscreen.active}
+          onClick={fullscreen.toggle}
+        >
+          {fullscreen.active ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </button>
       </div>
     </div>

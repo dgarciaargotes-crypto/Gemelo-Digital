@@ -15,6 +15,7 @@ import type {
   UnitTestCondition,
 } from '../../src/features/evaluations/types'
 import type { HealthResponse, Unit } from '../../src/types/api'
+import type { VibrationContext, VibrationResult } from '../../src/features/vibrationReports/types'
 
 export const HEALTH_OK: HealthResponse = {
   status: 'ok',
@@ -49,6 +50,8 @@ interface MockApiOptions {
   references?: NormativeReference[]
   classifications?: Classification[]
   conditions?: UnitTestCondition[]
+  vibration?: VibrationResult[]
+  vibrationContext?: VibrationContext
   failHealth?: boolean
   failUnits?: boolean
 }
@@ -95,10 +98,46 @@ function assetsResponse(
   assets: Asset[],
   history: Pick<
     MockApiOptions,
-    'evaluations' | 'timeline' | 'references' | 'classifications' | 'conditions'
+    | 'evaluations'
+    | 'timeline'
+    | 'references'
+    | 'classifications'
+    | 'conditions'
+    | 'vibration'
+    | 'vibrationContext'
   >,
 ): Promise<Response> | null {
   const path = url.pathname
+  if (/^\/api\/v1\/assets\/[^/]+\/vibration-results$/.test(path)) {
+    // La lista no lleva los espectros; el detalle sí.
+    const items = (history.vibration ?? []).map((item) => {
+      const { espectros: _omit, ...data } = item.data
+      void _omit
+      return { ...item, data }
+    })
+    return json({ items, total: items.length })
+  }
+  const vibrationDetail = /^\/api\/v1\/vibration-results\/([^/]+)$/.exec(path)
+  if (vibrationDetail) {
+    const item = (history.vibration ?? []).find((entry) => entry.id === vibrationDetail[1])
+    return item ? json(item) : json({ error: { code: 'not_found', message: 'No existe' } }, 404)
+  }
+  if (/^\/api\/v1\/assets\/[^/]+\/vibration-context$/.test(path)) {
+    return json(
+      history.vibrationContext ?? {
+        placa: null,
+        fuente: null,
+        hallazgos: [],
+        frecuencias: [],
+        norma: {
+          referencia: 'ISO 20816-3:2022',
+          estado: 'sin_criterio',
+          motivo: 'Falta la norma.',
+        },
+        cimentacion: null,
+      },
+    )
+  }
   if (/^\/api\/v1\/units\/[^/]+\/test-conditions$/.test(path)) {
     return json({ items: history.conditions ?? [] })
   }
@@ -167,6 +206,8 @@ export function mockApi({
   references,
   classifications,
   conditions,
+  vibration,
+  vibrationContext,
   failHealth = false,
   failUnits = false,
 }: MockApiOptions = {}) {
@@ -197,6 +238,8 @@ export function mockApi({
       references,
       classifications,
       conditions,
+      vibration,
+      vibrationContext,
     })
     if (assetResponse) return assetResponse
 

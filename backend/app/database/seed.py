@@ -26,6 +26,7 @@ from app.models.unit import Unit
 from app.schemas.asset import AssetCreate
 from app.services import asset_imports, audit
 from app.services import assets as assets_service
+from app.services.vibration_reports import seed_vibration_demo
 
 UNIT_SEEDS: tuple[dict[str, str | None], ...] = (
     {
@@ -251,13 +252,20 @@ def main(argv: list[str] | None = None) -> None:
         help="Cargar referencias normativas y clasificaciones de evaluación (sin límites).",
     )
     parser.add_argument(
+        "--vibration-demo",
+        action="store_true",
+        help="Cargar o recargar datos SINTÉTICOS de vibraciones (bomba de circulación A, U1).",
+    )
+    parser.add_argument(
         "--all",
         action="store_true",
         help="Ejecutar las semillas de unidades, motores U1 y catálogo de pruebas.",
     )
     args = parser.parse_args(argv)
 
-    only_catalog = (args.test_catalog or args.attributes or args.normative) and not (
+    only_catalog = (
+        args.test_catalog or args.attributes or args.normative or args.vibration_demo
+    ) and not (
         args.units or args.assets_u1 or args.assets_u2 or args.all
     )
     run_units = not only_catalog and (
@@ -308,6 +316,12 @@ def main(argv: list[str] | None = None) -> None:
                     f"Referencias nuevas: {normative.references_created}; "
                     f"clasificaciones nuevas: {normative.classifications_created}; "
                     f"referencias anotadas: {normative.references_annotated}."
+                )
+            if args.vibration_demo:
+                demo = seed_vibration_demo(session)
+                print(
+                    "Datos DEMO de vibraciones (sintéticos). "
+                    f"Informes creados: {demo.reports}; reemplazados: {demo.removed}."
                 )
     finally:
         engine.dispose()

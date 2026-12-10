@@ -32,6 +32,7 @@ from app.models.test import (
     ThermalImagePoint,
 )
 from app.models.unit import Unit
+from app.models.vibration_report import VibrationReport, VibrationReportMachine
 
 __all__ = [
     "Asset",
@@ -66,4 +67,6 @@ __all__ = [
     "ThermalImageAnalysis",
     "ThermalImagePoint",
     "Unit",
+    "VibrationReport",
+    "VibrationReportMachine",
 ]

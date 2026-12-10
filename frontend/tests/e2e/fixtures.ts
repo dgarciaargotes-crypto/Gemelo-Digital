@@ -184,6 +184,29 @@ export async function mockApi(
     })
   })
 
+  // Sin informes de vibraciones ni placa en el entorno simulado.
+  await page.route(/\/api\/v1\/assets\/[^/]+\/vibration-context(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        placa: null,
+        fuente: null,
+        hallazgos: [],
+        frecuencias: [],
+        norma: { referencia: 'ISO 20816-3:2022', estado: 'sin_criterio', motivo: '' },
+        cimentacion: null,
+      }),
+    })
+  })
+  await page.route(/\/api\/v1\/assets\/[^/]+\/vibration-results(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [], total: 0 }),
+    })
+  })
+
   // Sin evaluaciones de vibraciones ni termografía en el entorno simulado.
   await page.route(/\/api\/v1\/units\/[^/]+\/test-conditions(\?|$)/, async (route) => {
     await route.fulfill({

@@ -14,6 +14,7 @@ from app.api.v1.routes import (
     prueba_evaluations,
     prueba_executions,
     units,
+    vibration_reports,
 )
 
 router = APIRouter()
@@ -30,3 +31,4 @@ router.include_router(prueba_executions.router)
 router.include_router(prueba_evaluations.router)
 router.include_router(normatives.router)
 router.include_router(assistant.router)
+router.include_router(vibration_reports.router)

@@ -363,6 +363,22 @@
   background: var(--color-surface-strong);
 }
 
+/* Pantalla completa: la API del navegador o, si no existe, toda la ventana. */
+.docShell[data-fullscreen] {
+  --viewer-stage-height: 100dvh;
+}
+
+.docShell[data-fullscreen] .docStage {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.docShellFill {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-skip-link);
+}
+
 .docStage {
   display: flex;
   height: var(--viewer-stage-height, calc(100vh - 230px));

@@ -12,6 +12,7 @@ import { MotorElectricalReports } from '../../features/electricalReports/MotorEl
 import { testsApi } from '../../features/tests/api'
 import { TestHistory } from '../../features/tests/TestHistory'
 import type { TestCategory } from '../../features/tests/types'
+import { VibrationReadings } from '../../features/vibrationReports/VibrationReadings'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './Motor.module.css'
@@ -230,6 +231,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
           { label: route.title },
         ])}
       />
+      {route.category === 'vibration' ? <VibrationReadings asset={asset} /> : null}
       <TestHistory asset={asset} fixedCategory={route.category} />
     </div>
   )
