@@ -119,6 +119,30 @@ describe('Aplicación', () => {
     )
   })
 
+  it('señala la alarma del software cuando el motor tiene lecturas de vibraciones', async () => {
+    mockApi({
+      assets: [makeAsset({ id: 'm-1', name: 'Motor DEMO 1' })],
+      vibrationCandidates: [
+        {
+          asset_id: 'm-1',
+          name: 'Motor DEMO 1',
+          level: 'rojo',
+          test_date: '2026-12-07',
+          source: 'DEMO · UNIDAD 1',
+        },
+      ],
+    })
+    renderApp('/unidades/u1')
+
+    const grid = await screen.findByRole('list', { name: 'Motores de la Unidad 1' })
+    const tile = within(grid).getByRole('link')
+    await waitFor(() => expect(tile).toHaveTextContent('VibracionesAlarma roja'))
+    expect(within(tile).getByText('Alarma roja')).toHaveAttribute(
+      'title',
+      'Alarma del software de vibraciones · informe del 07/12/2026 · DATOS DE DEMOSTRACIÓN',
+    )
+  })
+
   it('muestra el inventario vacío sin filas de ejemplo', async () => {
     mockApi()
     renderApp('/inventario')

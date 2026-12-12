@@ -184,6 +184,18 @@ export async function mockApi(
     })
   })
 
+  // Sin motores para los informes generados en el entorno simulado.
+  await page.route(
+    /\/api\/v1\/units\/[^/]+\/generated-reports\/candidates(\?|$)/,
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [], campaigns: [] }),
+      })
+    },
+  )
+
   // Sin informes de vibraciones ni placa en el entorno simulado.
   await page.route(/\/api\/v1\/assets\/[^/]+\/vibration-context(\?|$)/, async (route) => {
     await route.fulfill({

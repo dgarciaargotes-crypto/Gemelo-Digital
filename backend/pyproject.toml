@@ -10,3 +10,7 @@ src = ["app", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Los generadores de informes llevan frases completas del contenido; partirlas no ayuda a leerlas.
+"app/reports/*.py" = ["E501"]

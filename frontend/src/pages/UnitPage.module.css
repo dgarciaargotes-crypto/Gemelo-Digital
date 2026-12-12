@@ -127,10 +127,42 @@
   flex-direction: column;
 }
 
+/* El recuadro toma el color de la señal más grave del motor (eléctricas, vibraciones o
+   termografía). El color nunca va solo: cada señal lleva su nombre escrito. */
+.tile[data-accent] {
+  border: 2px solid var(--tile-accent);
+  border-top-width: 6px;
+}
+
 /* Con señales, el nombre arriba y las señales al pie, alineadas en toda la fila. */
 .tile:has(.signals) {
   box-sizing: border-box;
   height: 100%;
   justify-content: flex-start;
   gap: var(--space-3);
+}
+
+/* Nombre con el icono del equipo que acciona el motor (bomba, ventilador, pulverizador). */
+.tileName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: start;
+}
+
+.tileIcon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-link) 12%, transparent);
+  color: var(--color-link);
+  font-size: 44px;
+}
+
+.retired .tileIcon {
+  background: color-mix(in srgb, var(--semantic-neutral) 14%, transparent);
+  color: var(--color-text-muted);
 }

@@ -1,0 +1,76 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import { motorKind } from '../../src/features/assets/motorKind'
+import { makeAsset, mockApi, renderApp } from './test-utils'
+
+const MENU_KEY = 'gemelo.menu-lateral.reducido'
+
+describe('Icono del equipo que acciona el motor', () => {
+  it('se deduce de la familia o, si falta, del nombre', () => {
+    expect(motorKind('Motor bomba de agua de circulación A – U1')).toBe('bomba')
+    expect(motorKind('Motor Ventilador de Tiro Inducido B – U2')).toBe('ventilador')
+    expect(motorKind('Motor Pulverizador de Carbón A – U2')).toBe('pulverizador')
+    expect(motorKind('Motor X', 'Pulverizador de carbón')).toBe('pulverizador')
+    expect(motorKind('Motor DEMO 1')).toBe('motor')
+  })
+
+  it('aparece junto al nombre en cada recuadro de la unidad', async () => {
+    mockApi({
+      assets: [
+        makeAsset({ id: 'm-1', name: 'Motor bomba de agua de alimentación A – U1' }),
+        makeAsset({ id: 'm-2', name: 'Motor ventilador de aire primario A – U1' }),
+        makeAsset({ id: 'm-3', name: 'Motor pulverizador de carbón A – U1' }),
+        makeAsset({ id: 'm-4', name: 'Motor DEMO 4' }),
+      ],
+    })
+    renderApp('/unidades/u1')
+
+    const grid = await screen.findByRole('list', { name: 'Motores de la Unidad 1' })
+    const tiles = within(grid).getAllByRole('link')
+    expect(
+      tiles.map((tile) => tile.querySelector('svg[data-kind]')?.getAttribute('data-kind')),
+    ).toEqual(['bomba', 'ventilador', 'pulverizador', 'motor'])
+    // El icono es decorativo: el nombre accesible sigue siendo solo el del motor.
+    expect(tiles[0]).toHaveAccessibleName('Motor bomba de agua de alimentación A – U1')
+  })
+})
+
+describe('Menú lateral reducido', () => {
+  it('se oculta a iconos, conserva los nombres para lectores y recuerda la preferencia', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp('/')
+
+    const menu = screen.getByRole('complementary', { name: 'Menú lateral' })
+    const hide = within(menu).getByRole('button', { name: 'Ocultar el menú' })
+    expect(hide).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(hide)
+    const show = within(menu).getByRole('button', { name: 'Mostrar el menú' })
+    expect(show).toHaveAttribute('aria-expanded', 'false')
+    expect(window.localStorage.getItem(MENU_KEY)).toBe('1')
+    // Cada opción sigue con su nombre (oculto a la vista) y un globo con el nombre.
+    const unit2 = within(menu).getByRole('link', { name: 'Unidad 2' })
+    expect(unit2).toHaveAttribute('title', 'Unidad 2')
+    expect(within(menu).getByRole('link', { name: 'Unidad 1' })).toHaveAttribute(
+      'href',
+      '/unidades/u1',
+    )
+
+    await user.click(show)
+    expect(within(menu).getByRole('button', { name: 'Ocultar el menú' })).toBeInTheDocument()
+    expect(window.localStorage.getItem(MENU_KEY)).toBe('0')
+    expect(within(menu).getByRole('link', { name: 'Unidad 2' })).not.toHaveAttribute('title')
+  })
+
+  it('arranca reducido si así se dejó', async () => {
+    window.localStorage.setItem(MENU_KEY, '1')
+    mockApi()
+    renderApp('/')
+
+    const menu = screen.getByRole('complementary', { name: 'Menú lateral' })
+    expect(within(menu).getByRole('button', { name: 'Mostrar el menú' })).toBeInTheDocument()
+  })
+})

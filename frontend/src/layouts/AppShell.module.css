@@ -10,6 +10,17 @@
   min-height: 100dvh;
   flex-direction: column;
   margin-inline-start: var(--sidebar-width);
+  transition: margin-inline-start var(--duration-base) var(--ease-standard);
+}
+
+.shell[data-menu='reducido'] .mainColumn {
+  margin-inline-start: var(--sidebar-width-compact);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mainColumn {
+    transition: none;
+  }
 }
 
 .content {
@@ -21,7 +32,8 @@
 }
 
 @media (max-width: 900px) {
-  .mainColumn {
+  .mainColumn,
+  .shell[data-menu='reducido'] .mainColumn {
     margin-inline-start: 0;
   }
 

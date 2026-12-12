@@ -15,9 +15,18 @@ interface PageHeaderProps {
   description?: string
   breadcrumbs?: BreadcrumbItem[]
   actions?: ReactNode
+  /** Icono decorativo junto al título (por ejemplo, el equipo que acciona el motor). */
+  icon?: ReactNode
 }
 
-export function PageHeader({ title, eyebrow, description, breadcrumbs, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  eyebrow,
+  description,
+  breadcrumbs,
+  actions,
+  icon,
+}: PageHeaderProps) {
   return (
     <header className={styles.header}>
       {breadcrumbs?.length ? (
@@ -45,7 +54,14 @@ export function PageHeader({ title, eyebrow, description, breadcrumbs, actions }
       <div className={styles.row}>
         <div className={styles.copy}>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={styles.title}>
+            {icon ? (
+              <span className={styles.titleIcon} aria-hidden="true">
+                {icon}
+              </span>
+            ) : null}
+            {title}
+          </h1>
           {description ? <p className={styles.description}>{description}</p> : null}
         </div>
         {actions ? <div className={styles.actions}>{actions}</div> : null}

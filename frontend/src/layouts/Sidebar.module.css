@@ -6,6 +6,84 @@
   width: var(--sidebar-width);
   background: var(--sidebar-gradient);
   color: var(--brand-white);
+  transition: width var(--duration-base) var(--ease-standard);
+}
+
+/* Botón para ocultar o mostrar el menú, al pie de la navegación. */
+.collapseButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target-min);
+  padding: 10px var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--sidebar-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.collapseButton svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.collapseButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--brand-white);
+}
+
+.collapseButton:focus-visible {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 2px;
+}
+
+/* Menú reducido: solo iconos, centrados; el nombre queda como globo (title) y para
+   lectores de pantalla. */
+.collapsed {
+  width: var(--sidebar-width-compact);
+}
+
+.collapsed .inner {
+  padding-inline: var(--space-2);
+}
+
+.collapsed .brandLink {
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.collapsed .collapseButton {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.collapsed .group + .group {
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.collapsed .nav {
+  gap: var(--space-3);
+}
+
+.collapsed .link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.collapsed .statusLink {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
 }
 
 .inner {
@@ -14,7 +92,7 @@
   min-height: 100%;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-6) var(--space-4) var(--space-5);
+  padding: var(--space-6) var(--space-3) var(--space-5);
   overflow-y: auto;
 }
 
@@ -58,7 +136,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 10px;
   min-height: var(--touch-target-min);
   padding: 10px var(--space-3);
   border-radius: 10px;
@@ -93,11 +171,18 @@
 
 .linkIcon {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
   place-items: center;
-  font-size: 1.15rem;
+  font-size: 1.375rem;
+}
+
+/* Menú reducido: los iconos son lo único visible, así que van más grandes. */
+.collapsed .linkIcon {
+  width: 26px;
+  height: 26px;
+  font-size: 1.625rem;
 }
 
 .linkLabel {
@@ -110,13 +195,13 @@
 
 .badge {
   flex: 0 0 auto;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: var(--radius-chip);
   background: rgba(255, 255, 255, 0.16);
   color: var(--brand-white);
   font-size: 0.5625rem;
   font-weight: var(--weight-bold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   line-height: 1.4;
   text-transform: uppercase;
 }

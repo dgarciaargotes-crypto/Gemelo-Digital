@@ -2,7 +2,12 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { BrandPlaceholder } from '../components/brand/BrandPlaceholder'
-import { ChevronRightIcon, CloseIcon } from '../components/icons/Icons'
+import {
+  ChevronRightIcon,
+  CloseIcon,
+  SidebarCollapseIcon,
+  SidebarExpandIcon,
+} from '../components/icons/Icons'
 import { useSystemStatus } from '../features/system/system-context'
 import { APP_PHASE, APP_VERSION } from '../config/app'
 import { cx } from '../utils/cx'
@@ -18,14 +23,16 @@ const STATUS_LABEL = {
 
 interface SidebarContentProps {
   onNavigate?: () => void
+  /** Menú reducido a iconos: el nombre queda para lectores de pantalla y como globo. */
+  compact?: boolean
 }
 
-function SidebarNav({ onNavigate }: SidebarContentProps) {
+function SidebarNav({ onNavigate, compact = false }: SidebarContentProps) {
   return (
     <nav className={styles.nav} aria-label="Navegación principal">
       {NAV_GROUPS.map((group) => (
         <div key={group.label} className={styles.group}>
-          <p className={styles.groupLabel}>{group.label}</p>
+          <p className={cx(styles.groupLabel, compact && 'visually-hidden')}>{group.label}</p>
           <ul>
             {group.items.map((item) => (
               <li key={item.to}>
@@ -33,13 +40,20 @@ function SidebarNav({ onNavigate }: SidebarContentProps) {
                   to={item.to}
                   end={item.end}
                   onClick={onNavigate}
+                  title={compact ? item.label + (item.badge ? ` (${item.badge})` : '') : undefined}
                   className={({ isActive }) => cx(styles.link, isActive && styles.active)}
                 >
                   <span className={styles.linkIcon} aria-hidden="true">
                     {item.icon}
                   </span>
-                  <span className={styles.linkLabel}>{item.label}</span>
-                  {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
+                  <span className={compact ? 'visually-hidden' : styles.linkLabel}>
+                    {item.label}
+                  </span>
+                  {item.badge ? (
+                    <span className={compact ? 'visually-hidden' : styles.badge}>
+                      {compact ? ` (${item.badge})` : item.badge}
+                    </span>
+                  ) : null}
                 </NavLink>
               </li>
             ))}
@@ -50,17 +64,24 @@ function SidebarNav({ onNavigate }: SidebarContentProps) {
   )
 }
 
-function SidebarFooter({ onNavigate }: SidebarContentProps) {
+function SidebarFooter({ onNavigate, compact = false }: SidebarContentProps) {
   const { phase } = useSystemStatus()
 
   return (
     <div className={styles.footer}>
-      <Link to="/configuracion" className={styles.statusLink} onClick={onNavigate}>
+      <Link
+        to="/configuracion"
+        className={styles.statusLink}
+        onClick={onNavigate}
+        title={compact ? `Sistema: ${STATUS_LABEL[phase]}` : undefined}
+      >
         <span className={cx(styles.statusDot, styles[`status_${phase}`])} aria-hidden="true" />
-        <span className={styles.statusText}>Sistema: {STATUS_LABEL[phase]}</span>
-        <ChevronRightIcon className={styles.statusChevron} aria-hidden="true" />
+        <span className={compact ? 'visually-hidden' : styles.statusText}>
+          Sistema: {STATUS_LABEL[phase]}
+        </span>
+        {compact ? null : <ChevronRightIcon className={styles.statusChevron} aria-hidden="true" />}
       </Link>
-      <div className={styles.meta}>
+      <div className={cx(styles.meta, compact && 'visually-hidden')}>
         <span>{APP_PHASE}</span>
         <span aria-hidden="true">·</span>
         <span>v{APP_VERSION}</span>
@@ -69,16 +90,42 @@ function SidebarFooter({ onNavigate }: SidebarContentProps) {
   )
 }
 
-export function Sidebar() {
+interface SidebarProps {
+  collapsed: boolean
+  onToggle: () => void
+}
+
+export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
-    <aside className={styles.sidebar} aria-label="Menú lateral">
+    <aside
+      id="menu-lateral"
+      className={cx(styles.sidebar, collapsed && styles.collapsed)}
+      aria-label="Menú lateral"
+    >
       <div className={styles.inner}>
-        <Link to="/" className={styles.brandLink}>
-          <BrandPlaceholder variant="sidebar" />
+        <Link to="/" className={styles.brandLink} title={collapsed ? 'Inicio' : undefined}>
+          <BrandPlaceholder variant={collapsed ? 'compact' : 'sidebar'} />
           <span className="visually-hidden"> — Ir al inicio</span>
         </Link>
-        <SidebarNav />
-        <SidebarFooter />
+        <SidebarNav compact={collapsed} />
+        <button
+          type="button"
+          className={styles.collapseButton}
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-controls="menu-lateral"
+          title={collapsed ? 'Mostrar el menú' : undefined}
+        >
+          {collapsed ? (
+            <SidebarExpandIcon aria-hidden="true" />
+          ) : (
+            <SidebarCollapseIcon aria-hidden="true" />
+          )}
+          <span className={collapsed ? 'visually-hidden' : undefined}>
+            {collapsed ? 'Mostrar el menú' : 'Ocultar el menú'}
+          </span>
+        </button>
+        <SidebarFooter compact={collapsed} />
       </div>
     </aside>
   )

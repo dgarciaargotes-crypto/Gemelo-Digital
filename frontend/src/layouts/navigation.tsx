@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 
 import {
-  DocumentIcon,
+  FolderIcon,
+  GearIcon,
   HomeIcon,
   InventoryIcon,
   NormativeIcon,
-  SettingsIcon,
-  UnitIcon,
+  PlantIcon,
 } from '../components/icons/Icons'
 
 export interface NavItem {
@@ -30,8 +30,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Operación',
     items: [
-      { to: '/unidades/u1', label: 'Unidad 1', icon: <UnitIcon /> },
-      { to: '/unidades/u2', label: 'Unidad 2', icon: <UnitIcon /> },
+      { to: '/unidades/u1', label: 'Unidad 1', icon: <PlantIcon number="1" /> },
+      { to: '/unidades/u2', label: 'Unidad 2', icon: <PlantIcon number="2" /> },
       {
         to: '/inventario',
         label: 'Inventario',
@@ -45,7 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         to: '/documentacion',
         label: 'Documentación',
-        icon: <DocumentIcon />,
+        icon: <FolderIcon />,
         badge: 'Pendiente',
       },
       { to: '/normativas', label: 'Normativas', icon: <NormativeIcon /> },
@@ -53,6 +53,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Sistema',
-    items: [{ to: '/configuracion', label: 'Configuración', icon: <SettingsIcon /> }],
+    items: [{ to: '/configuracion', label: 'Configuración', icon: <GearIcon /> }],
   },
 ]

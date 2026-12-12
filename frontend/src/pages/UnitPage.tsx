@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { Alert } from '../components/ui/Alert'
@@ -7,10 +7,13 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { LinkButton } from '../components/ui/LinkButton'
 import { PageHeader } from '../components/ui/PageHeader'
 import { assetsApi } from '../features/assets/api'
+import { MotorKindIcon } from '../features/assets/MotorKindIcon'
 import { electricalReportsApi } from '../features/electricalReports/api'
 import { CondPill } from '../features/electricalReports/editing'
-import { fmtDate, latestByAsset } from '../features/electricalReports/format'
+import { conditionLabel, fmtDate, latestByAsset } from '../features/electricalReports/format'
 import { evaluationsApi } from '../features/evaluations/api'
+import { generatedReportsApi, type ReportCandidate } from '../features/generatedReports/api'
+import { GenerateReportButton } from '../features/generatedReports/GenerateReportDialog'
 import type { UnitTestCondition } from '../features/evaluations/types'
 import { AssistantCard } from '../features/assistant/AssistantCard'
 import { UnitReportsPanel } from '../features/electricalReports/UnitReportsPanel'
@@ -44,6 +47,15 @@ interface Signal {
   code: string | null
   label?: string
   title: string
+  /** aaaa-mm-dd de la prueba: decide cuál señal es la más reciente. */
+  date?: string | null
+}
+
+const ALARM_NAMES: Record<string, string> = {
+  verde: 'verde',
+  amarillo: 'amarilla',
+  naranja: 'naranja',
+  rojo: 'roja',
 }
 const PAGE_SIZE = 100
 
@@ -89,6 +101,16 @@ export function UnitPage() {
         : Promise.resolve({ items: [] as UnitTestCondition[] }),
     `conditions-${code}`,
   )
+  // Lecturas de vibraciones (informe del software o DEMO): alarma de la más reciente.
+  const vibrationReadings = useResource(
+    (signal) =>
+      isValid
+        ? generatedReportsApi
+            .candidates(code, 'vibration', undefined, signal)
+            .catch(() => ({ items: [] as ReportCandidate[], campaigns: [] }))
+        : Promise.resolve({ items: [] as ReportCandidate[], campaigns: [] }),
+    `vibration-readings-${code}`,
+  )
   const motors = useResource(
     (signal) => (isValid ? loadAllMotors(code, signal) : Promise.resolve([])),
     code,
@@ -101,7 +123,28 @@ export function UnitPage() {
   const reportItems = reports.data?.items ?? []
   const latest = latestByAsset(reportItems)
   const testConditions = conditions.data?.items ?? []
-  const showSignals = reportItems.length > 0 || testConditions.length > 0
+  const readings = vibrationReadings.data?.items ?? []
+  const showSignals = reportItems.length > 0 || testConditions.length > 0 || readings.length > 0
+
+  // Vibraciones: alarma del software en la lectura más reciente del motor.
+  function readingSignal(assetId: string): Signal | null {
+    const item = readings.find((entry) => entry.asset_id === assetId)
+    if (!item) return null
+    const alarm = item.level && item.level !== 'sin_dato' ? item.level : null
+    const demo = item.source?.startsWith('DEMO') ? ' · DATOS DE DEMOSTRACIÓN' : ''
+    return {
+      code: alarm,
+      label: alarm ? `Alarma ${ALARM_NAMES[alarm] ?? alarm}` : 'Sin alarma',
+      title: `Alarma del software de vibraciones · informe del ${fmtDate(item.test_date)}${demo}`,
+      date: item.test_date,
+    }
+  }
+
+  // Entre la evaluación técnica y la lectura del software, manda la prueba más reciente.
+  function newest(a: Signal | null, b: Signal | null): Signal | null {
+    if (!a || !b) return a ?? b
+    return (b.date ?? '') > (a.date ?? '') ? b : a
+  }
 
   // Señal de cada tipo de prueba, con su criterio escrito (AGENTS, regla 40).
   function signalsFor(assetId: string): Record<SignalKey, Signal | null> {
@@ -115,6 +158,7 @@ export function UnitPage() {
         code: item.classification.code,
         label: item.classification.name,
         title: `Clasificación de la ${SOURCE_LABEL[item.source_kind]} · prueba del ${fmtDate(item.executed_at)}`,
+        date: item.executed_at.slice(0, 10),
       }
     }
     return {
@@ -126,7 +170,7 @@ export function UnitPage() {
             }`,
           }
         : null,
-      vibration: other('vibration'),
+      vibration: newest(other('vibration'), readingSignal(assetId)),
       thermography: other('thermography'),
     }
   }
@@ -145,6 +189,7 @@ export function UnitPage() {
         actions={
           <>
             <UploadReportButton unitCode={code} onUploaded={reports.reload} />
+            <GenerateReportButton unitCode={code} unitName={title} />
             <LinkButton to={`/inventario?unit=${code}`} variant="secondary">
               Administrar inventario
             </LinkButton>
@@ -156,9 +201,10 @@ export function UnitPage() {
           Cada recuadro señala la condición del motor por tipo de prueba, según su prueba más
           reciente. <strong>Eléctricas:</strong> la declarada por la contratista en el informe (
           {reportItems.length} {reportItems.length === 1 ? 'informe cargado' : 'informes cargados'};
-          la lista está al final de la página). <strong>Vibraciones</strong> y{' '}
-          <strong>Termografía:</strong> la clasificación de la evaluación técnica registrada. «Sin
-          prueba» indica que aún no hay resultados de ese tipo.
+          la lista está al final de la página). <strong>Vibraciones:</strong> la alarma del software
+          en la lectura más reciente, o la clasificación de la evaluación técnica si es posterior.{' '}
+          <strong>Termografía:</strong> la clasificación de la evaluación técnica. «Sin prueba»
+          indica que aún no hay resultados de ese tipo.
         </p>
       ) : reportItems.length ? null : (
         <p className={styles.muted}>
@@ -205,22 +251,36 @@ export function UnitPage() {
               : ''}
           </p>
           <ul className={styles.grid} aria-label={`Motores de la ${title}`}>
-            {visible.map((motor) => (
-              <li key={motor.id}>
-                <Link
-                  className={
-                    motor.status === 'retired' ? `${styles.tile} ${styles.retired}` : styles.tile
-                  }
-                  to={`/motores/${motor.id}`}
-                >
-                  {motor.name}
-                  {showSignals ? <TileSignals signals={signalsFor(motor.id)} /> : null}
-                  {motor.status === 'retired' ? (
-                    <span className="visually-hidden"> (retirado)</span>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
+            {visible.map((motor) => {
+              const signals = showSignals ? signalsFor(motor.id) : null
+              const top = signals ? worstSignal(signals) : null
+              return (
+                <li key={motor.id}>
+                  <Link
+                    className={
+                      motor.status === 'retired' ? `${styles.tile} ${styles.retired}` : styles.tile
+                    }
+                    style={top ? ({ '--tile-accent': top.color } as CSSProperties) : undefined}
+                    data-accent={top ? 'true' : undefined}
+                    to={`/motores/${motor.id}`}
+                  >
+                    <span className={styles.tileName}>
+                      <span className={styles.tileIcon} aria-hidden="true">
+                        <MotorKindIcon name={motor.name} family={motor.equipment_family} />
+                      </span>
+                      <span>{motor.name}</span>
+                    </span>
+                    {signals ? <TileSignals signals={signals} /> : null}
+                    {top ? (
+                      <span className="visually-hidden"> (señal más alta: {top.label})</span>
+                    ) : null}
+                    {motor.status === 'retired' ? (
+                      <span className="visually-hidden"> (retirado)</span>
+                    ) : null}
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </>
       ) : null}
@@ -243,6 +303,30 @@ export function UnitPage() {
       {reportItems.length ? <AssistantCard /> : null}
     </div>
   )
+}
+
+// Gravedad y color (paleta GECELCA, AGENTS 45) de cada estado o alarma del software.
+const SEVERITY: Record<string, { rank: number; color: string }> = {
+  NORMAL: { rank: 1, color: '#00a54e' },
+  verde: { rank: 1, color: '#00a54e' },
+  OBSERVACION: { rank: 2, color: '#0050b6' },
+  PRECAUCION: { rank: 3, color: '#ffc20e' },
+  amarillo: { rank: 3, color: '#ffc20e' },
+  naranja: { rank: 3.5, color: '#eb751b' },
+  SEVERO: { rank: 4, color: '#d62828' },
+  rojo: { rank: 4, color: '#d62828' },
+}
+
+/** La señal más grave del motor: el recuadro toma su color (el nombre sigue escrito). */
+function worstSignal(signals: Record<SignalKey, Signal | null>) {
+  let best: { rank: number; color: string; label: string } | null = null
+  for (const { key, label } of SIGNALS) {
+    const signal = signals[key]
+    const severity = signal?.code ? SEVERITY[signal.code] : undefined
+    if (!signal || !severity || (best && best.rank >= severity.rank)) continue
+    best = { ...severity, label: `${label}, ${signal.label ?? conditionLabel(signal.code)}` }
+  }
+  return best
 }
 
 /** Señal por tipo de prueba dentro del recuadro; el nombre del nivel siempre va escrito. */

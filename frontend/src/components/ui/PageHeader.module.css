@@ -63,6 +63,24 @@
   text-transform: uppercase;
 }
 
+.titleIcon {
+  display: inline-grid;
+  width: 1.6em;
+  height: 1.6em;
+  margin-inline-end: 0.35em;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-link) 12%, transparent);
+  color: var(--color-link);
+  font-size: 1em;
+  vertical-align: -0.45em;
+}
+
+.titleIcon svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
 .title {
   color: var(--color-text);
   font-size: var(--text-display);

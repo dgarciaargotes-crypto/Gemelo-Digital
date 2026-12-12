@@ -19,7 +19,7 @@ const GROUPS = [
 const DIRECTIONS = ['H', 'V', 'A'] as const
 const DIRECTION_NAMES = { H: 'Horizontal', V: 'Vertical', A: 'Axial' } as const
 // Paleta GECELCA para las direcciones.
-const DIRECTION_COLORS = { H: '#0050b6', V: '#00a54e', A: '#002f6d' } as const
+const DIRECTION_COLORS = { H: '#0050b6', V: '#7f7f7f', A: '#002f6d' } as const
 
 const ALARM_NAMES: Record<SoftwareAlarm, string> = {
   verde: 'Verde',

@@ -247,7 +247,7 @@ Las tarjetas de fórmulas pueden revelar el cálculo al activarse, con transici�
 
 ### Escritorio (ancho desde 901px)
 
-- Menú lateral fijo de 264px.
+- Menú lateral fijo de 264px; se puede reducir a iconos (76px) con «Ocultar el menú» (pedido del usuario del 2026-12-11). La preferencia se recuerda en el navegador.
 - Fondo/degradado institucional azul oscuro del menú.
 - Área de contenido a la derecha.
 - Rejillas de 2 a 4 columnas según el contenido.

@@ -244,3 +244,120 @@ export function CollapseIcon(props: IconProps) {
     </IconBase>
   )
 }
+
+// --- Equipos accionados por los motores --------------------------------------------
+
+/** Bomba centrífuga: voluta, rodete, descarga tangencial y base. */
+export function PumpIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="10" cy="13" r="6" />
+      <circle cx="10" cy="13" r="2" />
+      <path d="M10 7h7.5V4H21v6h-3.5" />
+      <path d="M4 21h12M7 19v2M13 19v2" />
+    </IconBase>
+  )
+}
+
+/** Ventilador: carcasa con tres aspas. */
+export function FanIcon(props: IconProps) {
+  const blade = 'M12 10.4c-.6-2.6.2-5.6 2.8-6.3 1.8-.5 2.8 1.2 1.7 2.8-1 1.5-2.6 2.6-3.6 4.1'
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="9.5" />
+      <circle cx="12" cy="12" r="1.6" />
+      <path d={blade} />
+      <path d={blade} transform="rotate(120 12 12)" />
+      <path d={blade} transform="rotate(240 12 12)" />
+    </IconBase>
+  )
+}
+
+/** Pulverizador de carbón: molino de bolas (tambor sobre apoyos con las bolas que muelen). */
+export function PulverizerIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="3.5" width="18" height="12.5" rx="3" />
+      <path d="M.8 9.75H3M21 9.75h2.2M7 16v4.5M17 16v4.5M4.5 21h15" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="7.8" cy="12.2" r="2.1" />
+        <circle cx="12.4" cy="12.4" r="2.1" />
+        <circle cx="16.6" cy="11.9" r="1.8" />
+        <circle cx="10.2" cy="8.2" r="1.7" />
+      </g>
+    </IconBase>
+  )
+}
+
+/** Motor eléctrico genérico: carcasa con aletas, eje y patas. */
+export function MotorIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="7" width="13" height="10" rx="2" />
+      <path d="M7 7v10M10.5 7v10M16 12h5M5 17v3h9v-3" />
+    </IconBase>
+  )
+}
+
+// --- Menú lateral --------------------------------------------------------------------
+
+/** Unidad de generación: edificio con chimenea y el número de la unidad, grande para leerse. */
+export function PlantIcon({ number, ...props }: IconProps & { number: string }) {
+  return (
+    <IconBase {...props}>
+      <path d="M15.5 7V2.5h3V7" />
+      <rect x="2.5" y="7" width="19" height="14.5" rx="2" />
+      <text
+        x="12"
+        y="19.2"
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight="800"
+        fill="currentColor"
+        stroke="none"
+        fontFamily="Urbanist, sans-serif"
+      >
+        {number}
+      </text>
+    </IconBase>
+  )
+}
+
+/** Carpeta: la documentación del motor es una carpeta (FR-13). */
+export function FolderIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />
+      <path d="M3 10h18" />
+    </IconBase>
+  )
+}
+
+/** Engranaje: configuración. */
+export function GearIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3" />
+      <circle cx="12" cy="12" r="6.9" />
+    </IconBase>
+  )
+}
+
+/** Ocultar el menú (dos flechas hacia la izquierda). */
+export function SidebarCollapseIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+    </IconBase>
+  )
+}
+
+/** Mostrar el menú (dos flechas hacia la derecha). */
+export function SidebarExpandIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m6 17 5-5-5-5M13 17l5-5-5-5" />
+    </IconBase>
+  )
+}

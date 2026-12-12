@@ -9,6 +9,7 @@ from app.api.v1.routes import (
     attributes,
     documents,
     electrical_reports,
+    generated_reports,
     normatives,
     prueba_catalog,
     prueba_evaluations,
@@ -32,3 +33,4 @@ router.include_router(prueba_evaluations.router)
 router.include_router(normatives.router)
 router.include_router(assistant.router)
 router.include_router(vibration_reports.router)
+router.include_router(generated_reports.router)

@@ -15,6 +15,7 @@ import type {
   UnitTestCondition,
 } from '../../src/features/evaluations/types'
 import type { HealthResponse, Unit } from '../../src/types/api'
+import type { ReportCandidate } from '../../src/features/generatedReports/api'
 import type { VibrationContext, VibrationResult } from '../../src/features/vibrationReports/types'
 
 export const HEALTH_OK: HealthResponse = {
@@ -52,6 +53,7 @@ interface MockApiOptions {
   conditions?: UnitTestCondition[]
   vibration?: VibrationResult[]
   vibrationContext?: VibrationContext
+  vibrationCandidates?: ReportCandidate[]
   failHealth?: boolean
   failUnits?: boolean
 }
@@ -105,9 +107,17 @@ function assetsResponse(
     | 'conditions'
     | 'vibration'
     | 'vibrationContext'
+    | 'vibrationCandidates'
   >,
 ): Promise<Response> | null {
   const path = url.pathname
+  if (/^\/api\/v1\/units\/[^/]+\/generated-reports\/candidates$/.test(path)) {
+    const kind = url.searchParams.get('kind')
+    return json({
+      items: kind === 'vibration' ? (history.vibrationCandidates ?? []) : [],
+      campaigns: [],
+    })
+  }
   if (/^\/api\/v1\/assets\/[^/]+\/vibration-results$/.test(path)) {
     // La lista no lleva los espectros; el detalle sí.
     const items = (history.vibration ?? []).map((item) => {
@@ -208,6 +218,7 @@ export function mockApi({
   conditions,
   vibration,
   vibrationContext,
+  vibrationCandidates,
   failHealth = false,
   failUnits = false,
 }: MockApiOptions = {}) {
@@ -240,6 +251,7 @@ export function mockApi({
       conditions,
       vibration,
       vibrationContext,
+      vibrationCandidates,
     })
     if (assetResponse) return assetResponse
 

@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { MotorKindIcon } from '../../features/assets/MotorKindIcon'
 import { Link, Navigate, useParams } from 'react-router-dom'
 
 import { CheckIcon, DocumentIcon, SettingsIcon, UnitIcon } from '../../components/icons/Icons'
@@ -12,7 +14,9 @@ import { MotorElectricalReports } from '../../features/electricalReports/MotorEl
 import { testsApi } from '../../features/tests/api'
 import { TestHistory } from '../../features/tests/TestHistory'
 import type { TestCategory } from '../../features/tests/types'
+import { vibrationReportsApi } from '../../features/vibrationReports/api'
 import { VibrationReadings } from '../../features/vibrationReports/VibrationReadings'
+import { GenerateReportButton } from '../../features/generatedReports/GenerateReportDialog'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './Motor.module.css'
@@ -28,6 +32,7 @@ function MotorHub({ asset }: { asset: AssetDetail }) {
       <PageHeader
         eyebrow={`Motor · ${asset.unit.name}`}
         title={asset.name}
+        icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Elija qué desea consultar."
         breadcrumbs={motorCrumbs(asset)}
       />
@@ -72,6 +77,7 @@ function MotorDocumentation({ asset, refresh }: { asset: AssetDetail; refresh: (
       <PageHeader
         eyebrow="Documentación técnica"
         title={asset.name}
+        icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Carpeta del motor: arrastre aquí los archivos (o carpetas completas) y quedan guardados tal cual. Doble clic para abrir; puede tener varios archivos abiertos en pestañas."
         breadcrumbs={motorCrumbs(asset, [{ label: 'Documentación' }])}
       />
@@ -99,10 +105,15 @@ function useCategoryCounts(assetId: string) {
           .then((list) => [category, list.total] as const),
       ),
     )
-    const reports = await electricalReportsApi.listForAsset(assetId, signal)
+    const [reports, vibration] = await Promise.all([
+      electricalReportsApi.listForAsset(assetId, signal),
+      // Lecturas del informe de vibraciones (software o DEMO); si falla, cuenta cero.
+      vibrationReportsApi.listForAsset(assetId, signal).catch(() => ({ total: 0 })),
+    ])
     return {
       ...(Object.fromEntries(totals) as Record<TestCategory, number>),
       reports: reports.total,
+      vibrationReadings: vibration.total,
     }
   }, assetId)
 }
@@ -125,6 +136,11 @@ const HISTORY_LINKS = [
   },
 ]
 
+function vibrationLabel(readings: number, manual: number | undefined): string {
+  const text = `${readings} ${readings === 1 ? 'informe de vibraciones' : 'informes de vibraciones'}`
+  return manual ? `${text} · ${countLabel(manual)}` : text
+}
+
 function countLabel(count: number | undefined): string | undefined {
   if (count === undefined) return undefined
   return count === 0 ? 'Sin pruebas registradas' : `${count} ${count === 1 ? 'prueba' : 'pruebas'}`
@@ -138,6 +154,7 @@ function MotorTests({ asset }: { asset: AssetDetail }) {
       <PageHeader
         eyebrow="Pruebas realizadas"
         title={asset.name}
+        icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Elija la categoría de evaluación de condición."
         breadcrumbs={motorCrumbs(asset, [{ label: 'Pruebas realizadas' }])}
       />
@@ -155,7 +172,9 @@ function MotorTests({ asset }: { asset: AssetDetail }) {
                     ? `${counts.data.reports} ${counts.data.reports === 1 ? 'informe' : 'informes'} cargados`
                     : 'Sin informe cargado'
                   : undefined
-                : countLabel(counts.data?.[item.category])
+                : item.category === 'vibration' && counts.data?.vibrationReadings
+                  ? vibrationLabel(counts.data.vibrationReadings, counts.data.vibration)
+                  : countLabel(counts.data?.[item.category])
             }
             icon={
               item.category === 'electrical' ? (
@@ -203,6 +222,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
       ? { slug, category: 'other' as TestCategory, title: 'Otras pruebas', description: '' }
       : null)
   useDocumentTitle(route ? `${route.title} · ${asset.name}` : 'Pruebas')
+  const motorRef = useMemo(() => ({ id: asset.id, name: asset.name }), [asset.id, asset.name])
   if (!route) return <NotFoundPage />
   if (route.category === 'electrical') {
     return (
@@ -210,11 +230,21 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
         <PageHeader
           eyebrow={route.title}
           title={asset.name}
+          icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
           description="Resultados tomados del informe consolidado de la unidad: datos de placa, ensayos OFF-LINE y ON-LINE, tablas, tendencias y espectros. Use el candado para corregir o comparar datos."
           breadcrumbs={motorCrumbs(asset, [
             { label: 'Pruebas realizadas', to: `/motores/${asset.id}/pruebas` },
             { label: route.title },
           ])}
+          actions={
+            <GenerateReportButton
+              label="Generar informe de este motor"
+              unitCode={asset.unit.code}
+              unitName={asset.unit.name}
+              initialKind="electrical"
+              motor={motorRef}
+            />
+          }
         />
         <MotorElectricalReports asset={asset} />
       </div>
@@ -225,11 +255,23 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
       <PageHeader
         eyebrow={route.title}
         title={asset.name}
+        icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Registros históricos de esta categoría, del más reciente al más antiguo. Abra uno para ver sus informes, mediciones y estado de revisión."
         breadcrumbs={motorCrumbs(asset, [
           { label: 'Pruebas realizadas', to: `/motores/${asset.id}/pruebas` },
           { label: route.title },
         ])}
+        actions={
+          route.category === 'vibration' ? (
+            <GenerateReportButton
+              label="Generar informe de este motor"
+              unitCode={asset.unit.code}
+              unitName={asset.unit.name}
+              initialKind="vibration"
+              motor={motorRef}
+            />
+          ) : undefined
+        }
       />
       {route.category === 'vibration' ? <VibrationReadings asset={asset} /> : null}
       <TestHistory asset={asset} fixedCategory={route.category} />

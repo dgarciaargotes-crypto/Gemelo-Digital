@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-11 — Informes en PowerPoint (pruebas eléctricas y vibraciones)
+- **Generación de informes** por unidad o por motor, en PowerPoint horizontal 16:9 editable, al estilo del resumen de la contratista (una hoja por motor y modo: qué falla frente al límite del informe, por qué según la contratista, tabla, tendencia e imagen; en vibraciones, puntos en alarma, tabla, 4 tendencias y los 2 espectros más críticos), con Urbanist, Arial en gráficas, paleta GECELCA e isotipo «G». Botón «Generar informe» en la unidad y «Generar informe de este motor» en las pruebas eléctricas y de vibraciones del motor. Detalle en `docs/modules/GENERATED_REPORTS.md`.
+- **Eléctricas:** filtro por condición global declarada (Normal, Observación, Precaución, Severo, No test); por motor, apartados OFF-LINE y ON-LINE con los parámetros que explican la condición, el análisis de la contratista, gráficas de tendencia nativas y recomendaciones. Campaña elegible o prueba más reciente de cada motor.
+- **Contradicciones:** si el resumen del informe declara una condición global distinta de la de sus anexos, el motor entra por cualquiera de las dos y el informe muestra ambas (6 motores de U1 2026; la bomba de circulación B: Normal frente a Precaución).
+- **Vibraciones:** filtro por alarma del software; tabla global de la unidad y una hoja por motor con los puntos en alarma, lecturas, tendencias de los cuatro puntos y los espectros de los dos puntos más críticos (los demás siguen en la vista del motor). Lee el modelo interno, así que el futuro CSV de ADASH DDS solo debe llenar ese modelo.
+- **Corrección: las lecturas de vibraciones no se veían al navegar.** El recuadro del motor en la unidad decía «Vibraciones: Sin prueba» porque solo miraba las evaluaciones técnicas, y la tarjeta «Pruebas de vibraciones» decía «Sin pruebas registradas» porque solo contaba las pruebas digitadas a mano. Ahora el recuadro muestra la alarma del software en la lectura más reciente («Alarma roja», con su criterio, fecha y aviso DEMO), o la evaluación si es posterior, y la tarjeta cuenta los informes de vibraciones.
+- **Icono del equipo que acciona cada motor** (bomba, ventilador, pulverizador de carbón dibujado como molino de bolas, o motor genérico), grande, junto al nombre en los recuadros de la unidad y en el título de las páginas del motor. Se deduce de la familia registrada o, si falta, del nombre; es decorativo y no se guarda como dato.
+- **Menú lateral que se oculta:** el botón «Ocultar el menú», al pie de la navegación, lo reduce a iconos (76 px) y la preferencia se recuerda en el navegador; abierto sigue en 264 px. Cada opción tiene un símbolo propio: casa (Inicio), edificio con el número de la unidad (Unidad 1 y Unidad 2), caja (Inventario), carpeta (Documentación), libro (Normativas) y engranaje (Configuración). Reducido, cada icono muestra su nombre al pasar el cursor y lo conserva para lectores de pantalla.
+- **Recuadro del motor con el color de su señal más alta:** en la unidad, el borde de cada motor toma el color de la peor señal entre eléctricas, vibraciones y termografía (rojo, naranja, amarillo, azul o verde), con texto oculto para lectores de pantalla.
+- **Datos DEMO de vibraciones ampliados a tres motores** (bomba de circulación A, ventilador de aire primario A, pulverizador de carbón E de U1) con alarmas rojo, naranja y amarillo.
+- **API:** `GET /units/{codigo}/generated-reports/candidates`, `POST /units/{codigo}/generated-reports/electrical` y `/vibration`. Dependencias `python-pptx==1.0.2` y `XlsxWriter==3.3.5`.
+- **Revisión independiente** con un agente sin contexto. Se corrigieron:
+  - explicaciones que culpaban a valores dentro del límite (ahora por grupo de ensayos, como los declara la contratista);
+  - fallos con datos tipo CSV de ADASH;
+  - títulos montados sobre el subtítulo y subtítulos huérfanos;
+  - condiciones sin criterio escrito;
+  - casos límite (NaN, No aplica, No test);
+  - listas vacías en la API y nombre de archivo;
+  - colores fuera de la paleta: la serie «Vertical» pasa a gris también en la app.
+- **Pruebas:** backend 10 pruebas nuevas de informes; Vitest 5 nuevas. Comprobado en PowerPoint exportando a PDF: el informe completo de U1 (68 páginas) no tiene textos que se crucen.
+
 ## Sin versión — 2026-12-08 — Lecturas de vibraciones por motor (vista con datos DEMO)
 - **Vista nueva en «Pruebas de vibraciones» del motor:** tabla del «Informe básico» (punto 1H…4A, descripción, fecha y hora, valor −2, valor −1, última, unidad, % último/previo) agrupada en **Motor** (puntos 1 y 2) y **Equipo accionado** (puntos 3 y 4), con selector del informe. Cada celda lleva el **color de alarma del software** (verde, amarillo, naranja, rojo) y su nombre escrito; la aplicación no calcula niveles.
 - **Tendencias por punto:** una gráfica por punto con las líneas H, V y A (última lectura de cada informe); el relleno de cada punto es el color de alarma. Se pueden ampliar como las eléctricas.

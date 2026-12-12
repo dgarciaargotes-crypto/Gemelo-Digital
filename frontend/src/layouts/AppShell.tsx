@@ -8,8 +8,30 @@ import { MobileDrawer, Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import styles from './AppShell.module.css'
 
+const COLLAPSED_KEY = 'gemelo.menu-lateral.reducido'
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  // Menú lateral reducido a iconos (escritorio); la preferencia se recuerda.
+  const [collapsed, setCollapsed] = useState(readCollapsed)
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, value ? '0' : '1')
+      } catch {
+        // Sin almacenamiento local: la preferencia dura solo esta sesión.
+      }
+      return !value
+    })
+  }, [])
   const { pathname } = useLocation()
 
   const openSidebar = useCallback(() => setSidebarOpen(true), [])
@@ -23,12 +45,12 @@ export function AppShell() {
 
   return (
     <AssistantProvider>
-      <div className={styles.shell}>
+      <div className={styles.shell} data-menu={collapsed ? 'reducido' : undefined}>
         <a className="skip-link" href="#contenido">
           Saltar al contenido principal
         </a>
 
-        <Sidebar />
+        <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />
         <div className={styles.mainColumn}>
           <Topbar onOpenMenu={openSidebar} menuOpen={sidebarOpen} />
           <main id="contenido" className={styles.content} tabIndex={-1}>

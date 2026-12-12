@@ -201,25 +201,70 @@ def vibration_context(session: Session, asset_id: str) -> dict[str, Any]:
 # --- Datos de demostración ----------------------------------------------------
 
 DEMO_ASSET_NAME = "Motor bomba de agua de circulación A – U1"
-DEMO_BASE = "DEMO · CIRCULACIÓN UNIDAD 1"
-DEMO_MACHINE = 'BOMBA DE AGUA DE CIRCULACIÓN "A" UNIDAD 1 (DEMO)'
+DEMO_BASE = "DEMO · UNIDAD 1"
 DEMO_CAMPAIGNS = 8
 
-# Valor base (mm/s) y deriva por campaña de cada punto y dirección. Sintéticos.
-_DEMO_PROFILE = {
-    "1H": (1.8, 0.02),
-    "1V": (1.2, 0.01),
-    "1A": (0.9, 0.0),
-    "2H": (2.1, 0.06),
-    "2V": (1.4, 0.03),
-    "2A": (1.1, 0.02),
-    "3H": (3.2, 0.55),
-    "3V": (2.2, 0.12),
-    "3A": (3.6, 0.35),
-    "4H": (2.6, 0.18),
-    "4V": (1.9, 0.09),
-    "4A": (2.4, 0.30),
-}
+# Perfiles SINTÉTICOS: valor base (mm/s) y deriva por campaña de cada punto y dirección.
+# Tres motores con criticidades distintas para probar los filtros de los informes.
+DEMO_MACHINES: tuple[dict[str, Any], ...] = (
+    {
+        "asset": DEMO_ASSET_NAME,
+        "machine": 'BOMBA DE AGUA DE CIRCULACIÓN "A" UNIDAD 1 (DEMO)',
+        "driven": "BOMBA",
+        "profile": {
+            "1H": (1.8, 0.02),
+            "1V": (1.2, 0.01),
+            "1A": (0.9, 0.0),
+            "2H": (2.1, 0.06),
+            "2V": (1.4, 0.03),
+            "2A": (1.1, 0.02),
+            "3H": (3.2, 0.55),
+            "3V": (2.2, 0.12),
+            "3A": (3.6, 0.35),
+            "4H": (2.6, 0.18),
+            "4V": (1.9, 0.09),
+            "4A": (2.4, 0.30),
+        },
+    },
+    {
+        "asset": "Motor ventilador de aire primario A – U1",
+        "machine": 'VENTILADOR AIRE PRIMARIO "A" UNIDAD 1 (DEMO)',
+        "driven": "VENTILADOR",
+        "profile": {
+            "1H": (1.8, 0.0),
+            "1V": (1.3, 0.01),
+            "1A": (0.95, 0.0),
+            "2H": (2.2, 0.02),
+            "2V": (1.4, 0.0),
+            "2A": (1.2, 0.01),
+            "3H": (4.9, 0.12),
+            "3V": (2.3, 0.02),
+            "3A": (3.9, 0.06),
+            "4H": (3.3, 0.05),
+            "4V": (2.2, 0.03),
+            "4A": (3.0, 0.08),
+        },
+    },
+    {
+        "asset": "Motor pulverizador de carbón E – U1",
+        "machine": 'PULVERIZADOR DE CARBÓN "E" UNIDAD 1 (DEMO)',
+        "driven": "PULVERIZADOR",
+        "profile": {
+            "1H": (1.1, 0.0),
+            "1V": (0.9, 0.0),
+            "1A": (0.7, 0.0),
+            "2H": (1.5, 0.01),
+            "2V": (1.0, 0.0),
+            "2A": (0.8, 0.0),
+            "3H": (2.3, 0.04),
+            "3V": (1.6, 0.01),
+            "3A": (1.4, 0.01),
+            "4H": (1.7, 0.01),
+            "4V": (1.2, 0.0),
+            "4A": (1.1, 0.01),
+        },
+    },
+)
 
 
 def _demo_alarm(value: float) -> str:
@@ -249,7 +294,7 @@ def _demo_spectrum(
     """Espectro de velocidad SINTÉTICO cuyo valor global coincide con la lectura.
 
     Picos en 1X, 2X y 3X de la velocidad de giro, 2× la frecuencia de línea en el
-    motor y paso de álabes (5X) en la bomba, sobre un piso de ruido.
+    motor y un paso de álabes (5X) en el equipo accionado, sobre un piso de ruido.
     """
 
     point, direction = int(code[0]), code[1]
@@ -299,17 +344,38 @@ class DemoSummary:
     removed: int
 
 
-def seed_vibration_demo(session: Session, *, actor: str = "semilla-demo") -> DemoSummary:
-    """Reemplaza los datos DEMO de la bomba de circulación A de U1 (idempotente)."""
+def _demo_series(
+    rng: random.Random, profile: dict[str, tuple[float, float]]
+) -> dict[str, list[float]]:
+    # Una lectura por campaña y punto, y dos de más al inicio para los valores −2 y −1.
+    series: dict[str, list[float]] = {}
+    for code, (base, drift) in profile.items():
+        values = []
+        for index in range(DEMO_CAMPAIGNS + 2):
+            noise = rng.uniform(-0.12, 0.12) * base
+            values.append(round(max(0.3, base + drift * index + noise), 2))
+        series[code] = values
+    return series
 
-    asset = session.scalar(select(Asset).where(Asset.name == DEMO_ASSET_NAME))
-    if asset is None:
+
+def seed_vibration_demo(session: Session, *, actor: str = "semilla-demo") -> DemoSummary:
+    """Reemplaza los datos DEMO de vibraciones de U1 (idempotente).
+
+    Crea una campaña mensual por informe con las máquinas DEMO cuyo motor exista en
+    el inventario. Exige al menos la bomba de circulación A.
+    """
+
+    assets = {
+        spec["asset"]: session.scalar(select(Asset).where(Asset.name == spec["asset"]))
+        for spec in DEMO_MACHINES
+    }
+    if assets[DEMO_ASSET_NAME] is None:
         raise ApiError(
             404, "asset_not_found", f"No existe el motor «{DEMO_ASSET_NAME}». Cargue antes U1."
         )
     previous = session.scalars(
         select(VibrationReport).where(
-            VibrationReport.source == "demo", VibrationReport.base == DEMO_BASE
+            VibrationReport.source == "demo", VibrationReport.base.like("DEMO%")
         )
     ).all()
     for report in previous:
@@ -317,68 +383,71 @@ def seed_vibration_demo(session: Session, *, actor: str = "semilla-demo") -> Dem
     session.flush()
 
     rng = random.Random(20261207)
-    # Una lectura por campaña y punto; tres de más al inicio para los valores −2 y −1.
-    count = DEMO_CAMPAIGNS + 2
-    series: dict[str, list[float]] = {}
-    for code, (base, drift) in _DEMO_PROFILE.items():
-        values = []
-        for index in range(count):
-            noise = rng.uniform(-0.12, 0.12) * base
-            values.append(round(max(0.3, base + drift * index + noise), 2))
-        series[code] = values
+    machines = []
+    for spec in DEMO_MACHINES:
+        asset = assets[spec["asset"]]
+        if asset is None:
+            continue
+        running_hz, line_hz = _nameplate_speed(session, asset.id)
+        machines.append((spec, asset, _demo_series(rng, spec["profile"]), running_hz, line_hz))
 
-    running_hz, line_hz = _nameplate_speed(session, asset.id)
+    unit_id = assets[DEMO_ASSET_NAME].unit_id
     last = date(2026, 12, 7)
     for campaign in range(DEMO_CAMPAIGNS):
         day = last - timedelta(days=30 * (DEMO_CAMPAIGNS - 1 - campaign))
-        start = datetime(day.year, day.month, day.day, 9, 23, 36, tzinfo=BOGOTA)
-        points = []
-        for offset, code in enumerate(_DEMO_PROFILE):
-            point, direction = int(code[0]), code[1]
-            window = series[code][campaign : campaign + 3]
-            previous_value, latest = window[1], window[2]
-            points.append(
-                {
-                    "codigo": code,
-                    "punto": point,
-                    "direccion": direction,
-                    "descripcion": f"{DIRECTIONS[direction]} {POINT_SIDES[point]}",
-                    "parametro": "VEL RMS",
-                    "fecha_hora": (start + timedelta(seconds=18 * offset)).isoformat(),
-                    "valores": window,
-                    "alarmas": [_demo_alarm(value) for value in window],
-                    "unidad": "mm/s",
-                    "variacion_pct": round((latest - previous_value) / previous_value * 100),
-                }
-            )
-        measured = datetime.fromisoformat(points[-1]["fecha_hora"]).astimezone(UTC)
         report = VibrationReport(
-            unit_id=asset.unit_id,
+            unit_id=unit_id,
             base=DEMO_BASE,
             report_date=day.isoformat(),
             source="demo",
-            extractor="demo/1",
+            extractor="demo/2",
             uploaded_by=actor,
         )
-        report.machines.append(
-            VibrationReportMachine(
-                asset_id=asset.id,
-                position=0,
-                machine_name=DEMO_MACHINE,
-                page=None,
-                measured_at=measured,
-                data={
-                    "puntos": points,
-                    "espectros": {
-                        p["codigo"]: _demo_spectrum(
-                            rng, p["codigo"], p["valores"][2], running_hz, line_hz
-                        )
-                        for p in points
+        for position, (spec, asset, series, running_hz, line_hz) in enumerate(machines):
+            sides = {
+                **POINT_SIDES,
+                3: f"LADO ACOPLE {spec['driven']}",
+                4: f"LADO LIBRE {spec['driven']}",
+            }
+            start = datetime(day.year, day.month, day.day, 9, 23 + 6 * position, 36, tzinfo=BOGOTA)
+            points = []
+            for offset, code in enumerate(spec["profile"]):
+                point, direction = int(code[0]), code[1]
+                window = series[code][campaign : campaign + 3]
+                previous_value, latest = window[1], window[2]
+                points.append(
+                    {
+                        "codigo": code,
+                        "punto": point,
+                        "direccion": direction,
+                        "descripcion": f"{DIRECTIONS[direction]} {sides[point]}",
+                        "parametro": "VEL RMS",
+                        "fecha_hora": (start + timedelta(seconds=18 * offset)).isoformat(),
+                        "valores": window,
+                        "alarmas": [_demo_alarm(value) for value in window],
+                        "unidad": "mm/s",
+                        "variacion_pct": round((latest - previous_value) / previous_value * 100),
+                    }
+                )
+            report.machines.append(
+                VibrationReportMachine(
+                    asset_id=asset.id,
+                    position=position,
+                    machine_name=spec["machine"],
+                    page=None,
+                    measured_at=datetime.fromisoformat(points[-1]["fecha_hora"]).astimezone(UTC),
+                    data={
+                        "puntos": points,
+                        "espectros": {
+                            p["codigo"]: _demo_spectrum(
+                                rng, p["codigo"], p["valores"][2], running_hz, line_hz
+                            )
+                            for p in points
+                        },
+                        "demo": True,
                     },
-                    "demo": True,
-                },
+                )
             )
-        )
         session.add(report)
     session.commit()
     return DemoSummary(reports=DEMO_CAMPAIGNS, removed=len(previous))

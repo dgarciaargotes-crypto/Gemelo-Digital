@@ -70,6 +70,15 @@ export function conditionTone(value: string | null | undefined): string {
       return 'precaucion'
     case 'SEVERO':
       return 'severo'
+    // Alarmas del software de vibraciones: mismos tonos, con su nombre escrito aparte.
+    case 'verde':
+      return 'normal'
+    case 'amarillo':
+      return 'precaucion'
+    case 'naranja':
+      return 'naranja'
+    case 'rojo':
+      return 'severo'
     default:
       return 'neutral'
   }

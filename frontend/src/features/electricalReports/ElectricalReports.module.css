@@ -142,6 +142,12 @@
   color: #ffffff;
 }
 
+/* Alarma naranja del software de vibraciones (mezcla de #FFC20E y #D62828, como en sus vistas). */
+.naranja {
+  background: #eb751b;
+  color: #000000;
+}
+
 .neutral {
   background: #d9d9d9;
   color: #0b1b2b;
