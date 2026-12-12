@@ -119,12 +119,26 @@ def _electrical_results(
     return list(latest.values())
 
 
+def _report_order(session: Session, unit: Unit) -> dict[str, int]:
+    """Posición de cada motor en el listado 7.1 de su informe eléctrico más reciente.
+
+    Los motores se presentan en el mismo orden que el informe; los que no figuran en
+    ninguno van al final, por nombre.
+    """
+
+    order: dict[str, int] = {}
+    for row in _electrical_results(session, unit, None):
+        order[row.asset_id] = row.position
+    return order
+
+
 def electrical_candidates(
     session: Session, unit_code: str, report_id: str | None = None
 ) -> dict[str, Any]:
     unit = _unit(session, unit_code)
     results = _electrical_results(session, unit, report_id)
     names = _names(session, {r.asset_id for r in results})
+    positions = {r.asset_id: r.position for r in results}
     items = sorted(
         (
             {
@@ -137,7 +151,7 @@ def electrical_candidates(
             }
             for r in results
         ),
-        key=lambda item: item["name"],
+        key=lambda item: (positions.get(item["asset_id"], 10**6), item["name"]),
     )
     campaigns = [
         {"report_id": r.id, "name": r.name or r.original_filename, "test_date": r.test_date}
@@ -161,10 +175,9 @@ def build_electrical(
     allowed_assets = _check_assets(session, unit, asset_ids)
     results = _electrical_results(session, unit, report_id)
     names = _names(session, {r.asset_id for r in results})
-    # «Condiciones globales»: todos los motores de la unidad, como en el resumen de GECELCA.
-    unit_rows = sorted(
-        ((names.get(r.asset_id, r.report_name), r.data) for r in results), key=lambda row: row[0]
-    )
+    # «Condiciones globales»: todos los motores de la unidad, en el orden del listado 7.1.
+    results.sort(key=lambda r: (r.position, names.get(r.asset_id, r.report_name)))
+    unit_rows = [(names.get(r.asset_id, r.report_name), r.data) for r in results]
     selected = [
         r
         for r in results
@@ -174,7 +187,6 @@ def build_electrical(
         raise ApiError(
             422, "empty_selection", "Ningún motor cumple el alcance y la criticidad elegidos."
         )
-    selected.sort(key=lambda r: names.get(r.asset_id, r.report_name))
     motors = [
         electrical_pptx.MotorEntry(
             asset_id=r.asset_id,
@@ -249,6 +261,7 @@ def vibration_candidates(session: Session, unit_code: str) -> dict[str, Any]:
     unit = _unit(session, unit_code)
     by_asset = _vibration_rows(session, unit)
     names = _names(session, set(by_asset))
+    order = _report_order(session, unit)
     items = sorted(
         (
             {
@@ -260,7 +273,7 @@ def vibration_candidates(session: Session, unit_code: str) -> dict[str, Any]:
             }
             for asset_id, rows in by_asset.items()
         ),
-        key=lambda item: item["name"],
+        key=lambda item: (order.get(item["asset_id"], 10**6), item["name"]),
     )
     return {"items": items, "campaigns": []}
 
@@ -297,8 +310,9 @@ def build_vibration(
         raise ApiError(
             422, "empty_selection", "Ningún motor cumple el alcance y la criticidad elegidos."
         )
-    entries.sort(key=lambda e: e.name)
-    everyone.sort(key=lambda e: e.name)
+    order = _report_order(session, unit)
+    entries.sort(key=lambda e: (order.get(e.asset_id, 10**6), e.name))
+    everyone.sort(key=lambda e: (order.get(e.asset_id, 10**6), e.name))
     sources = sorted(
         {f"{e.latest['report_base']} (informe del {_d(e.latest['report_date'])})" for e in entries}
     )

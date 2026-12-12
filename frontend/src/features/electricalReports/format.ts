@@ -123,3 +123,17 @@ export function latestByAsset(
   }
   return out
 }
+
+/**
+ * Posición de cada motor en el listado 7.1 de su informe más reciente (los informes
+ * llegan del más reciente al más antiguo y sus motores en el orden del listado).
+ */
+export function reportOrder(reports: ElectricalReport[]): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const report of reports) {
+    report.motors.forEach((motor, index) => {
+      if (motor.asset_id && !out.has(motor.asset_id)) out.set(motor.asset_id, index)
+    })
+  }
+  return out
+}

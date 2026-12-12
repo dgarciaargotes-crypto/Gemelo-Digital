@@ -15,9 +15,9 @@ La regla 37 anterior impedía resolver discrepancias, de modo que se mostraba el
 
 ## Decisión
 
-1. **Se muestra la fuente de medición** de cada dato: tabla del anexo 1 (OFF-LINE); punto actual de la gráfica del anexo 2.4 (desbalances ON-LINE, que coincide con la tabla del analizador, una imagen en el PDF); anexo 2.4.3 (THD, cos φ, HVF); tablas de los anexos 2.1 y 2.2 (FPP y picos); encabezado de cada anexo (condición por ensayo y fechas).
+1. **Se muestra la fuente de medición** de cada dato: tabla del anexo 1 (OFF-LINE); punto actual de la gráfica del anexo 2.4 (desbalances ON-LINE, que coincide con la tabla del analizador, una imagen en el PDF); anexo 2.4.3 (THD, cos φ, HVF); tablas de los anexos 2.1 y 2.2 (FPP y picos); encabezado de cada anexo (fechas). **Enmienda del 2026-12-11 (decisión del usuario):** las condiciones, por ensayo y global, se transcriben de la sección 8; el encabezado del anexo y el listado 7.1, si dicen otra cosa, quedan como contradicción.
 2. **Cada contradicción queda registrada** en `data.discrepancias` con el valor mostrado, su fuente y página, y los otros valores con las suyas. La aplicación las lista en el motor («El informe se contradice en N datos»). No se calcula ni se inventa ningún valor: solo se elige entre lo que el informe ya dice. El redondeo del resumen no cuenta como contradicción.
-3. La condición global declarada por el informe se conserva; si no es el peor nivel de los ensayos, se señala.
+3. La condición global se transcribe de la sección 8. Si el listado 7.1 declara otra, se señalan las dos. Ya no se compara con el peor nivel de los ensayos (enmienda del 2026-12-11).
 4. Cada informe tiene **nombre** (`name`, «Informe año AAAA», automático y editable) y **fecha de prueba** (`test_date`, la prueba más reciente de sus motores).
 5. Los informes y los resultados de cada motor se ordenan y se eligen por **fecha de prueba**. Cada motor muestra su prueba más reciente; uno sin prueba en la última campaña muestra la anterior.
 6. Un informe se puede **eliminar** (queda en la auditoría; por la regla de originales inmutables el almacenamiento no borra el PDF, que queda sin referencia) y **volver a leer** con el extractor actual, conservando las correcciones hechas con el candado.

@@ -83,12 +83,14 @@ Todo campo se normaliza al leerlo, de modo que el informe no falla con datos inc
 
 ## 4. Contradicciones del informe de origen
 
-Si el resumen del informe de la contratista declara una condición global distinta de la peor condición entre sus ensayos (`data.discrepancias`, campo `condicion_global`), el motor:
+Si el informe de la contratista declara para un motor una condición global en la sección 8 y otra en el listado 7.1 (`data.discrepancias`, campo `condicion_global`), el motor:
 
 - entra en el filtro por **cualquiera de las dos**;
 - muestra ambas en la tabla de condiciones y en su página, con su fuente.
 
-No se resuelve automáticamente (AGENTS 46): se corrige con el candado del motor. Ejemplo real, U1 2026: la bomba de circulación B está en Normal en el resumen y en Precaución en los anexos.
+No se resuelve automáticamente (AGENTS 46): se corrige con el candado del motor. Ejemplos reales, U1 2026: la bomba de circulación B está en Normal en la sección 8 y en Precaución en el listado 7.1; el pulverizador C, en Observación y en Normal. Desde el 2026-12-11 ya no se marca como contradicción que un ensayo esté peor que la condición global: el informe lo declara así.
+
+Los motores van en el orden del listado 7.1 del informe, también en «Condiciones globales» y en las hojas por motor.
 
 ## 5. API
 

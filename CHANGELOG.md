@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-11 — Lectura del informe eléctrico: transcripción y orden
+- **Condiciones transcritas de la sección 8 del informe** (decisión del usuario).
+  - **Corrección:** algunos ensayos se veían en Normal cuando el informe los declaraba en Observación. El encabezado del anexo reemplazaba la condición de la sección 8: aire de sello A (IP) y tiro inducido A y B (Step Voltage) en U1 2026, entre otros. Ahora se muestra la de la sección 8 y, si el anexo dice otra cosa, queda como contradicción con las dos.
+  - **Condición global:** se compara con el listado 7.1, no con «la peor condición entre los ensayos». En U1 2026 se señalan dos contradicciones del propio informe: el pulverizador C y la bomba de circulación B.
+- **Motores en el orden del listado del informe:**
+  - en la página de la unidad;
+  - en el diálogo «Generar informe»;
+  - en los informes de PowerPoint, eléctricas y vibraciones.
+- Extractor `plantilla-gew/3`; los dos informes cargados se volvieron a leer, y ningún motor tenía correcciones manuales.
+- Pruebas: backend 2 nuevas o actualizadas; Vitest 65.
+
+
 ## Sin versión — 2026-12-11 — Informes en PowerPoint (pruebas eléctricas y vibraciones)
 - **Generación de informes** por unidad o por motor, en PowerPoint horizontal 16:9 editable, al estilo del resumen de la contratista (una hoja por motor y modo: qué falla frente al límite del informe, por qué según la contratista, tabla, tendencia e imagen; en vibraciones, puntos en alarma, tabla, 4 tendencias y los 2 espectros más críticos), con Urbanist, Arial en gráficas, paleta GECELCA e isotipo «G». Botón «Generar informe» en la unidad y «Generar informe de este motor» en las pruebas eléctricas y de vibraciones del motor. Detalle en `docs/modules/GENERATED_REPORTS.md`.
 - **Eléctricas:** filtro por condición global declarada (Normal, Observación, Precaución, Severo, No test); por motor, apartados OFF-LINE y ON-LINE con los parámetros que explican la condición, el análisis de la contratista, gráficas de tendencia nativas y recomendaciones. Campaña elegible o prueba más reciente de cada motor.

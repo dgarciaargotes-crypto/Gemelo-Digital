@@ -1460,12 +1460,16 @@ def _empty_motor(nombre: str) -> dict[str, Any]:
 #               de la gráfica del anexo 2.4 (coincide con la tabla del analizador,
 #               que en el PDF es una imagen); THD, cos φ y HVF: el anexo 2.4.3;
 #               FPP y picos: las tablas de los anexos 2.1 y 2.2.
-#   Condición → la del encabezado de cada anexo; si no hay, la de la sección 8.
+#   Condición → se TRANSCRIBE la de la sección 8 (por ensayo y global; decisión
+#               del usuario del 2026-12-11). Si el encabezado de un anexo o el
+#               listado 7.1 dicen otra cosa, queda como contradicción con los dos
+#               valores. Si la sección 8 no la trae, se usa la del anexo.
 #   Fechas    → las del encabezado de los anexos.
 #
 # No se corrige ningún número: solo se elige entre lo que el informe ya dice.
 
 _SOURCE_NAMES = {
+    "listado": "Listado de motores (7.1)",
     "resumen_motor": "Resumen del motor",
     "resumen_general": "Resumen general (sección 8)",
     "anexo1_a": "Anexo 1.1",
@@ -1538,8 +1542,6 @@ _CONDITION_FIELDS = (
     ("air_gap", "Condición · Air gap (excentricidad)", ("excentricidad", "condicion"), "Anexo 2.2"),
 )
 
-_LEVEL_ORDER = {"NORMAL": 0, "OBSERVACION": 1, "PRECAUCION": 2, "SEVERO": 3}
-
 
 def _same(a: Any, b: Any) -> bool:
     """Iguales salvo el redondeo con que el resumen muestra el valor del anexo."""
@@ -1567,8 +1569,15 @@ def _current_point(series: list[dict[str, Any]] | None) -> float | None:
     return None
 
 
-def reconcile(datos: dict[str, Any], fuentes: dict[str, int]) -> None:
-    """Elige la fuente de medición de cada dato y registra las contradicciones."""
+def reconcile(
+    datos: dict[str, Any], fuentes: dict[str, int], listado_global: str | None = None
+) -> None:
+    """Elige la fuente de medición de cada dato y registra las contradicciones.
+
+    Las condiciones se transcriben de la sección 8; las demás fuentes del informe
+    que digan otra cosa quedan como contradicción (`listado_global`: la condición
+    del listado 7.1).
+    """
 
     anexos = datos.get("anexos", {})
     discrepancias: list[dict[str, Any]] = []
@@ -1676,7 +1685,9 @@ def reconcile(datos: dict[str, Any], fuentes: dict[str, int]) -> None:
             else:
                 settle("resultados_online", key, title, pot.get(key), cite, [])
 
-    # Condición por ensayo: la del encabezado de su anexo.
+    # Condición por ensayo: se transcribe la de la sección 8; el encabezado del anexo,
+    # si dice otra cosa, queda como contradicción.
+    conditions = datos.setdefault("condiciones", {})
     for key, title, (section, field_name), label in _CONDITION_FIELDS:
         value = anexos.get(section, {}).get(field_name)
         kind = (
@@ -1689,7 +1700,22 @@ def reconcile(datos: dict[str, Any], fuentes: dict[str, int]) -> None:
             if section in ("rotor", "excentricidad")
             else "anexo2_b"
         )
-        settle("condiciones", key, title, value, _cite(fuentes, kind, label), [])
+        if value is None:
+            continue
+        declared = conditions.get(key)
+        if declared is None:
+            conditions[key] = value
+            continue
+        if not _same(declared, value):
+            discrepancias.append(
+                {
+                    "campo": f"condiciones.{key}",
+                    "titulo": title,
+                    "valor": declared,
+                    "fuente": _cite(fuentes, "resumen_general"),
+                    "otros": [{"valor": value, "fuente": _cite(fuentes, kind, label)}],
+                }
+            )
 
     # Fechas: las del encabezado de los anexos.
     settle(
@@ -1709,27 +1735,21 @@ def reconcile(datos: dict[str, Any], fuentes: dict[str, int]) -> None:
         [],
     )
 
-    # La condición global declarada se conserva; si no es el peor nivel de los
-    # ensayos, se señala.
-    levels = [v for v in (datos.get("condiciones") or {}).values() if v in _LEVEL_ORDER]
+    # La condición global se transcribe de la sección 8. Si el listado 7.1 declara
+    # otra, es una contradicción del informe y se registra con las dos.
     declared = datos.get("condicion_global")
-    if levels and declared in _LEVEL_ORDER:
-        worst = max(levels, key=lambda v: _LEVEL_ORDER[v])
-        if worst != declared:
-            discrepancias.append(
-                {
-                    "campo": "condicion_global",
-                    "titulo": "Condición global del motor",
-                    "valor": declared,
-                    "fuente": _cite(fuentes, "resumen_general"),
-                    "otros": [
-                        {
-                            "valor": worst,
-                            "fuente": "Peor condición entre los ensayos de los anexos",
-                        }
-                    ],
-                }
-            )
+    if declared is None and listado_global:
+        datos["condicion_global"] = listado_global
+    elif listado_global and declared and not _same(declared, listado_global):
+        discrepancias.append(
+            {
+                "campo": "condicion_global",
+                "titulo": "Condición global del motor",
+                "valor": declared,
+                "fuente": _cite(fuentes, "resumen_general"),
+                "otros": [{"valor": listado_global, "fuente": _cite(fuentes, "listado")}],
+            }
+        )
     datos["discrepancias"] = discrepancias
 
 
@@ -1746,6 +1766,7 @@ def parse_report(pdf_bytes: bytes) -> ParsedReport:
 def _parse_pages(doc: pymupdf.Document, pages: list[Page]) -> ParsedReport:
     avisos: list[str] = []
     listado: dict[str, dict[str, Any]] = {}
+    listado_pagina: int | None = None
     resumen: dict[str, dict[str, Any]] = {}
     blocks: dict[str, MotorBlock] = {}
     current: MotorBlock | None = None
@@ -1769,6 +1790,7 @@ def _parse_pages(doc: pymupdf.Document, pages: list[Page]) -> ParsedReport:
         kind, name = classify(pg)
         if kind == "listado":
             listado.update(parse_listado(pg))
+            listado_pagina = listado_pagina or pg.number
             continue
         if kind == "resumen_general":
             resumen.update(parse_resumen_general(pg))
@@ -1815,9 +1837,7 @@ def _parse_pages(doc: pymupdf.Document, pages: list[Page]) -> ParsedReport:
         summary = resumen.get(key, {})
         datos["seccion"] = summary.get("seccion")
         datos["condiciones"] = summary.get("condiciones", {})
-        datos["condicion_global"] = summary.get("condicion_global") or listado.get(key, {}).get(
-            "condicion_global"
-        )
+        datos["condicion_global"] = summary.get("condicion_global")
         flags = listado.get(key, {})
         anexos = datos.get("anexos", {})
         datos["ejecutados"] = {
@@ -1826,16 +1846,26 @@ def _parse_pages(doc: pymupdf.Document, pages: list[Page]) -> ParsedReport:
             ),
             "online": bool(flags.get("online", "rotor" in anexos)),
         }
-        if datos["condicion_global"] == "NO TEST" or not block.paginas:
+        listado_global = listado.get(key, {}).get("condicion_global")
+        if (datos["condicion_global"] or listado_global) == "NO TEST" or not block.paginas:
             datos["ejecutados"] = {"offline": False, "online": False}
         fuentes = dict(block.fuentes)
         if summary.get("pagina"):
             fuentes["resumen_general"] = summary["pagina"]
-        reconcile(datos, fuentes)
+        if listado_pagina:
+            fuentes["listado"] = listado_pagina
+        reconcile(datos, fuentes, listado_global)
         if not block.paginas:
             avisos.append(
                 f"{block.nombre}: figura en el informe sin páginas de resultados (No Test)."
             )
+
+    # Mismo orden que el listado 7.1 del informe; los que no figuran en él, al final
+    # en el orden de sus páginas.
+    rank = {key: index for index, key in enumerate(listado)}
+    ordered = sorted(
+        blocks.values(), key=lambda b: (rank.get(b.key, len(rank)), b.paginas[:1] or [10**6])
+    )
 
     if unidad is None and blocks:
         unidad = next(iter(blocks)).split(":")[-1]
@@ -1845,6 +1875,6 @@ def _parse_pages(doc: pymupdf.Document, pages: list[Page]) -> ParsedReport:
         fecha_informe=fecha_informe,
         total_paginas=doc.page_count,
         listado=listado,
-        motores=list(blocks.values()),
+        motores=ordered,
         avisos=avisos,
     )

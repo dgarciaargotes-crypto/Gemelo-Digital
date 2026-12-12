@@ -151,12 +151,18 @@ def test_reconcile_shows_the_measurement_and_records_contradictions() -> None:
             },
         },
     }
-    reconcile(datos, {"resumen_motor": 12, "resumen_general": 6, "anexo1_a": 13, "anexo2_b": 16})
+    reconcile(
+        datos,
+        {"resumen_motor": 12, "resumen_general": 6, "anexo1_a": 13, "anexo2_b": 16, "listado": 5},
+        "PRECAUCION",
+    )
     # Se muestra la medición del anexo…
     assert datos["resultados_online"]["desbalance_tension_pct"] == 0.23
     assert datos["resultados_online"]["thd_tension_pct"] == 0.75
-    assert datos["condiciones"]["step_voltage"] == "NORMAL"
-    assert datos["condiciones"]["indice_polarizacion"] == "OBSERVACION"
+    # Las condiciones se transcriben de la sección 8, aunque el anexo diga otra cosa.
+    assert datos["condiciones"]["step_voltage"] == "OBSERVACION"
+    assert datos["condiciones"]["indice_polarizacion"] == "NORMAL"
+    assert datos["condicion_global"] == "OBSERVACION"
     assert datos["fecha_offline"] == "2026-10-05"
     # …el redondeo del resumen («19» frente a 19,46) no es una contradicción…
     assert datos["resultados_offline"]["ir_1min_mohm"] == 19.46
@@ -168,7 +174,15 @@ def test_reconcile_shows_the_measurement_and_records_contradictions() -> None:
     assert tension["valor"] == 0.23
     assert {"valor": 0.13, "fuente": "Resumen del motor · pág. 12"} in tension["otros"]
     assert any(o["valor"] == 0.16 for o in tension["otros"])
-    assert fields["condiciones.step_voltage"]["otros"][0]["fuente"].startswith("Resumen general")
+    step = fields["condiciones.step_voltage"]
+    assert step["valor"] == "OBSERVACION" and step["fuente"].startswith("Resumen general")
+    assert [other["valor"] for other in step["otros"]] == ["NORMAL"]
+    # El listado 7.1 contradice a la sección 8: se registran las dos, no se elige.
+    overall = fields["condicion_global"]
+    assert overall["valor"] == "OBSERVACION"
+    assert overall["otros"] == [
+        {"valor": "PRECAUCION", "fuente": "Listado de motores (7.1) · pág. 5"}
+    ]
     assert fields["fecha_offline"]["otros"][0]["valor"] == "2025-07-02"
 
 
@@ -209,7 +223,7 @@ def test_reports_are_named_ordered_by_test_date_renamed_and_deleted(client) -> N
 
     again = client.post(f"/api/v1/electrical-reports/{newer['id']}/reprocess")
     assert again.status_code == 200, again.text
-    assert again.json()["extractor"] == "plantilla-gew/2"
+    assert again.json()["extractor"] == "plantilla-gew/3"
 
     assert client.delete(f"/api/v1/electrical-reports/{older['id']}").status_code == 204
     left = client.get(f"/api/v1/assets/{asset['id']}/electrical-report-results").json()
@@ -222,3 +236,31 @@ def test_reports_are_named_ordered_by_test_date_renamed_and_deleted(client) -> N
     assert reload.status_code == 201, reload.text
     assert reload.json()["name"] == "Informe año 2025"
 
+
+def _listing_report() -> bytes:
+    """Listado 7.1 con el pulverizador B antes que el A; las hojas van al revés."""
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=612, height=792)
+    page.insert_text((24, 30), "INF-OGE 18063 MOT U1-TGUAJIRA U1.", fontsize=8)
+    page = doc.new_page(width=612, height=792)
+    page.insert_text((24, 80), "7.1. LISTADO DE MOTORES ELECTRICOS - UNIDAD 1", fontsize=8)
+    page.insert_text((60, 120), "MOTOR PULVERIZADOR DE CARBON B - U1", fontsize=6)
+    page.insert_text((480, 120), "NORMAL", fontsize=6)
+    page.insert_text((60, 140), "MOTOR PULVERIZADOR DE CARBON A - U1", fontsize=6)
+    page.insert_text((480, 140), "OBSERVACION", fontsize=6)
+    for letter in ("A", "B"):
+        page = doc.new_page(width=612, height=792)
+        page.insert_text(
+            (24, 30), f"8.1. RESULTADOS MOTOR PULVERIZADOR DE CARBON {letter} - U1", fontsize=8
+        )
+    return doc.tobytes()
+
+
+def test_motors_follow_the_report_listing_order() -> None:
+    from app.services.electrical_report_parser import parse_report
+
+    parsed = parse_report(_listing_report())
+    assert [block.key for block in parsed.motores] == ["pulverizador:B:U1", "pulverizador:A:U1"]
+    # Sin sección 8, la condición global sale del listado tal cual.
+    assert parsed.motores[1].datos["condicion_global"] == "OBSERVACION"

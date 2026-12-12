@@ -47,11 +47,17 @@ El usuario encontró errores de transcripción al subir el informe de U1 de 2025
 
 - OFF-LINE: la tabla del anexo 1 (FP @2 kV, tip-up, capacitancia, IR 1 min corregido, IP, CTG, desbalances).
 - ON-LINE: desbalances de tensión, corriente e impedancia, el **punto actual de la gráfica** del anexo 2.4 (coincide con la tabla del analizador, que en el PDF es una imagen); THD, cos φ y HVF, el anexo 2.4.3; FPP y picos, las tablas de los anexos 2.1 y 2.2.
-- Condición por ensayo: la del encabezado de cada anexo; si no hay, la de la sección 8. La condición global declarada se conserva y se señala si no es el peor nivel de los ensayos.
+- **Condiciones (cambio del 2026-12-11, decisión del usuario):** se **transcriben de la sección 8**, tanto la de cada ensayo como la global. Antes, la del encabezado de cada anexo reemplazaba a la de la sección 8. Por eso algunos ensayos se veían en Normal cuando la sección 8 los declaraba en Observación (aire de sello A: IP; tiro inducido A y B: Step Voltage).
+  - Si el encabezado del anexo dice otra cosa, queda como contradicción con las dos condiciones.
+  - La condición global se compara con la del **listado 7.1**. En U1 2026 no coinciden en dos motores, y quedan las dos registradas: pulverizador C (sección 8 Observación, listado Normal) y bomba de circulación B (sección 8 Normal, listado Precaución).
+  - Ya no se compara la condición global con «la peor condición entre los ensayos»: es un cálculo, no algo que diga el informe.
+  - Si la sección 8 no trae una condición, se usa la del anexo o la del listado.
 - Fechas: las del encabezado de los anexos.
 - Las gráficas se transcriben tal como están (también cuando no coinciden con su tabla). No se corrige ningún número: solo se elige entre lo que el informe ya dice. El redondeo del resumen («19» frente a 19,46) no es contradicción.
 
-Resultado con los tres informes: 63 motores, todos asignados; 282 contradicciones del PDF señaladas (U1-2025: 93; U1-2026: 110; U2-2026: 79). Versión del extractor: `plantilla-gew/2`.
+Resultado con los tres informes: 63 motores, todos asignados; 282 contradicciones del PDF señaladas (U1-2025: 93; U1-2026: 110; U2-2026: 79). Versión del extractor: `plantilla-gew/3` (2026-12-11: condiciones transcritas de la sección 8 y motores en el orden del listado 7.1).
+
+**Orden de los motores (2026-12-11, decisión del usuario).** Los motores se guardan en el orden del **listado 7.1** del informe (`position`); los que no figuran en él van al final, en el orden de sus páginas. Ese mismo orden se usa en la página de la unidad (según el informe más reciente de cada motor; los que no están en ningún informe van al final, por nombre) y en los informes generados en PowerPoint.
 
 **Nombre del informe.** Al cargar se propone «Informe año AAAA» con el año de la prueba más reciente del informe («(2)» si ya existe en la unidad). Se cambia en el mismo diálogo de carga, apenas termina la lectura, o después en la lista de informes de la unidad. El nombre es solo visible; el PDF no cambia.
 

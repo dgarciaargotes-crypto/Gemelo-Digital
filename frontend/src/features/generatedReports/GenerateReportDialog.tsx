@@ -48,7 +48,7 @@ function levelOf(kind: ReportKind, item: ReportCandidate): string {
   return item.level ?? (kind === 'electrical' ? 'NO TEST' : 'sin_dato')
 }
 
-/** Mismo criterio que el servidor: entra por la condición declarada o, si el informe se contradice, por la de los anexos. */
+/** Mismo criterio que el servidor: entra por la condición de la sección 8 o, si el informe se contradice, por la del listado 7.1. */
 function matches(kind: ReportKind, item: ReportCandidate, levels: Set<string>): boolean {
   if (levels.has(levelOf(kind, item))) return true
   return Boolean(item.conflict_level && levels.has(item.conflict_level))
@@ -296,8 +296,8 @@ export function GenerateReportDialog({
                     </label>
                     {item.conflict_level ? (
                       <span className={styles.conflict}>
-                        El informe se contradice: los anexos indican{' '}
-                        {levelLabel(kind, item.conflict_level)}.
+                        El informe se contradice: la sección 8 indica {levelLabel(kind, item.level)}{' '}
+                        y el listado 7.1, {levelLabel(kind, item.conflict_level)}.
                       </span>
                     ) : null}
                     {!fits ? (

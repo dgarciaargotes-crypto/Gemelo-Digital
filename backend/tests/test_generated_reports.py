@@ -67,10 +67,8 @@ def _motor_data(global_level, conditions, *, conflict=None):
                 "campo": "condicion_global",
                 "titulo": "Condición global del motor",
                 "valor": global_level,
-                "fuente": "Resumen general · pág. 7",
-                "otros": [
-                    {"valor": conflict, "fuente": "Peor condición entre los ensayos de los anexos"}
-                ],
+                "fuente": "Resumen general (sección 8) · pág. 7",
+                "otros": [{"valor": conflict, "fuente": "Listado de motores (7.1) · pág. 5"}],
             }
         )
     return data
@@ -168,10 +166,12 @@ def test_electrical_report_filters_by_criticality_and_keeps_contradictions(clien
     # Horizontal 16:9 como el resumen de la contratista, editable.
     assert (deck.slide_width, deck.slide_height) == (Inches(13.333), Inches(7.5))
     assert "Motor DEMO precaución – U1".upper() in text
-    # El que contradice su resumen entra por la condición de los anexos y lo dice.
+    # El que contradice su resumen entra por la condición del listado 7.1 y lo dice.
     assert "Motor DEMO contradicción – U1".upper() in text
-    assert "El informe se contradice: resumen Normal, anexos Precaución." in text
-    assert "Anexos: Precaución" in text  # columna de la tabla de condiciones globales
+    assert (
+        "El informe se contradice: sección 8 Normal, listado de motores (7.1) Precaución." in text
+    )
+    assert "Listado 7.1: Precaución" in text  # columna de la tabla de condiciones globales
     # La tabla global lista toda la unidad; el motor normal no tiene hoja propia.
     assert "MOTOR DEMO NORMAL – U1" not in _sheet_titles(deck)
     # Qué falla: el grupo que declara la contratista, con el valor frente al límite del informe.

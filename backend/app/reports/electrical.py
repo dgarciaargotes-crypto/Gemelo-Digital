@@ -360,9 +360,9 @@ def _texts(value: Any) -> list[str]:
 def global_conflict(data: dict[str, Any]) -> tuple[str, str] | None:
     """Contradicción del propio informe sobre la condición global (AGENTS, regla 46).
 
-    Devuelve (condición de los anexos, fuente) cuando el resumen declara una condición
-    global distinta de la peor entre los ensayos. No se resuelve: el informe muestra
-    las dos y el usuario corrige con el candado si corresponde.
+    La condición global se transcribe de la sección 8. Devuelve (otra condición, su
+    fuente) cuando otro lugar del informe, como el listado 7.1, declara otra. No se
+    calcula nada: solo se repite lo que el informe dice en dos sitios.
     """
 
     declared = data.get("condicion_global")
@@ -374,12 +374,15 @@ def global_conflict(data: dict[str, Any]) -> tuple[str, str] | None:
                     and other.get("valor") in SEVERITY
                     and other.get("valor") != declared
                 ):
-                    return other["valor"], other.get("fuente") or "anexos del informe"
-    conditions = data.get("condiciones")
-    annexes = worst(list(conditions.values()) if isinstance(conditions, dict) else [])
-    if annexes and (declared not in SEVERITY or SEVERITY[annexes] > SEVERITY[declared]):
-        return annexes, "Peor condición entre los ensayos del informe"
+                    return other["valor"], str(other.get("fuente") or "otra parte del informe")
     return None
+
+
+def source_name(source: str) -> str:
+    """«Listado de motores (7.1) · pág. 5» → «listado de motores (7.1)»."""
+
+    name = source.split(" · ")[0].strip()
+    return name[:1].lower() + name[1:] if name else "otra parte del informe"
 
 
 def not_tested(data: dict[str, Any]) -> bool:
@@ -606,7 +609,7 @@ def _motor_sheet(
     level = data.get("condicion_global")
     conflict = global_conflict(data)
     note = (
-        f"El informe se contradice: resumen {label(level)}, anexos {label(conflict[0])}. Se muestran las dos."
+        f"El informe se contradice: sección 8 {label(level)}, {source_name(conflict[1])} {label(conflict[0])}. Se muestran las dos."
         if conflict
         else ""
     )
@@ -783,7 +786,7 @@ def _global_conditions(
                 f"{index:02d}.",
                 name.upper(),
                 label(data.get("condicion_global")).upper(),
-                f"Anexos: {label(conflict[0])}" if conflict else "",
+                f"Listado 7.1: {label(conflict[0])}" if conflict else "",
             ]
         )
     has_notes = any(notes)

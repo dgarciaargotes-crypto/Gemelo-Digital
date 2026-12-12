@@ -27,7 +27,7 @@ PDF_MAGIC = b"%PDF-"
 # Versión del extractor que leyó el informe. «/2» (2026-11-16): separador decimal
 # por informe, columnas del resumen general por encabezado, etiquetas en dos
 # renglones, ejes y textos duplicados excluidos, y conciliación de fuentes.
-EXTRACTOR = "plantilla-gew/2"
+EXTRACTOR = "plantilla-gew/3"
 NAME_MAX_LENGTH = 120
 
 

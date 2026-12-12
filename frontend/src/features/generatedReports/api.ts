@@ -8,7 +8,7 @@ export interface ReportCandidate {
   name: string
   /** Eléctricas: condición global declarada. Vibraciones: alarma máxima del software. */
   level: string | null
-  /** Eléctricas: condición de los anexos cuando el informe contradice su resumen. */
+  /** Eléctricas: condición del listado 7.1 cuando contradice la de la sección 8. */
   conflict_level?: string | null
   test_date: string | null
   source: string | null

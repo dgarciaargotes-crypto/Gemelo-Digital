@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { motorKind } from '../../src/features/assets/motorKind'
+import { reportOrder } from '../../src/features/electricalReports/format'
+import type { ElectricalReport } from '../../src/features/electricalReports/types'
 import { makeAsset, mockApi, renderApp } from './test-utils'
 
 const MENU_KEY = 'gemelo.menu-lateral.reducido'
@@ -72,5 +74,22 @@ describe('Menú lateral reducido', () => {
 
     const menu = screen.getByRole('complementary', { name: 'Menú lateral' })
     expect(within(menu).getByRole('button', { name: 'Mostrar el menú' })).toBeInTheDocument()
+  })
+})
+
+describe('Orden de los motores', () => {
+  const report = (id: string, assets: (string | null)[]) =>
+    ({ id, motors: assets.map((asset_id) => ({ asset_id })) }) as unknown as ElectricalReport
+
+  it('sigue el listado del informe más reciente; uno anterior solo completa los que faltan', () => {
+    // Los informes llegan del más reciente al más antiguo.
+    const order = reportOrder([
+      report('2026', ['m-3', null, 'm-1']),
+      report('2025', ['m-1', 'm-2', 'm-3']),
+    ])
+    expect(order.get('m-3')).toBe(0)
+    expect(order.get('m-1')).toBe(2)
+    expect(order.get('m-2')).toBe(1)
+    expect(order.has('m-9')).toBe(false)
   })
 })

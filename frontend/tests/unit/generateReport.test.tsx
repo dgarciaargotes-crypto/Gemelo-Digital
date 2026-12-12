@@ -107,7 +107,7 @@ describe('Generar informe en PowerPoint', () => {
     // Alcance por motores: la contradicción se avisa en la lista.
     await user.click(screen.getByRole('radio', { name: 'Motores seleccionados' }))
     const list = screen.getByRole('list', { name: 'Motores del informe' })
-    expect(within(list).getByText(/los anexos indican Precaución/)).toBeInTheDocument()
+    expect(within(list).getByText(/el listado 7\.1, Precaución/)).toBeInTheDocument()
     await user.click(within(list).getByRole('checkbox', { name: /Motor DEMO B/ }))
     expect(screen.getByText('Se incluirán 1 motor.')).toBeInTheDocument()
 

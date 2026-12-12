@@ -10,7 +10,12 @@ import { assetsApi } from '../features/assets/api'
 import { MotorKindIcon } from '../features/assets/MotorKindIcon'
 import { electricalReportsApi } from '../features/electricalReports/api'
 import { CondPill } from '../features/electricalReports/editing'
-import { conditionLabel, fmtDate, latestByAsset } from '../features/electricalReports/format'
+import {
+  conditionLabel,
+  fmtDate,
+  latestByAsset,
+  reportOrder,
+} from '../features/electricalReports/format'
 import { evaluationsApi } from '../features/evaluations/api'
 import { generatedReportsApi, type ReportCandidate } from '../features/generatedReports/api'
 import { GenerateReportButton } from '../features/generatedReports/GenerateReportDialog'
@@ -175,7 +180,11 @@ export function UnitPage() {
     }
   }
 
-  const all = motors.data ?? []
+  // Mismo orden que el listado de motores del informe eléctrico; los que no figuran
+  // en ningún informe van al final, en el orden del inventario (por nombre).
+  const order = reportOrder(reportItems)
+  const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER
+  const all = [...(motors.data ?? [])].sort((a, b) => rank(a.id) - rank(b.id))
   const retiredCount = all.filter((motor) => motor.status === 'retired').length
   const visible = showRetired ? all : all.filter((motor) => motor.status !== 'retired')
 
