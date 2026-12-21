@@ -31,6 +31,13 @@ from app.models.test import (
     ThermalImageAnalysis,
     ThermalImagePoint,
 )
+from app.models.transformer import (
+    Transformer,
+    TransformerComment,
+    TransformerImport,
+    TransformerSample,
+    TransformerValue,
+)
 from app.models.unit import Unit
 from app.models.vibration_report import VibrationReport, VibrationReportMachine
 
@@ -66,6 +73,11 @@ __all__ = [
     "ThermalExtractionItem",
     "ThermalImageAnalysis",
     "ThermalImagePoint",
+    "Transformer",
+    "TransformerComment",
+    "TransformerImport",
+    "TransformerSample",
+    "TransformerValue",
     "Unit",
     "VibrationReport",
     "VibrationReportMachine",

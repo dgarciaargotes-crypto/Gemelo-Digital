@@ -7,6 +7,7 @@ import {
   InventoryIcon,
   NormativeIcon,
   PlantIcon,
+  TransformerIcon,
 } from '../components/icons/Icons'
 
 export interface NavItem {
@@ -32,6 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/unidades/u1', label: 'Unidad 1', icon: <PlantIcon number="1" /> },
       { to: '/unidades/u2', label: 'Unidad 2', icon: <PlantIcon number="2" /> },
+      { to: '/transformadores', label: 'Transformadores', icon: <TransformerIcon /> },
       {
         to: '/inventario',
         label: 'Inventario',

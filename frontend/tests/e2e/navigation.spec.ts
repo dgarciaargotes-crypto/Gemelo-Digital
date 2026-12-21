@@ -65,7 +65,7 @@ test.describe('Navegación', () => {
   test('presenta una página 404 para rutas desconocidas', async ({ page }) => {
     await page.goto('/ruta-inexistente')
 
-    await expect(page).toHaveTitle('Página no encontrada · Gemelo Digital · Termoguajira')
+    await expect(page).toHaveTitle('Página no encontrada · Gemelo Digital · Central Termoguajira')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
     ).toBeVisible()

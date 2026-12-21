@@ -91,6 +91,14 @@ erDiagram
 - `electrical_report_edits`: auditoría de cada corrección (ruta, antes, después, motivo, actor, fecha).
 Los resultados se consultan por activo y no pasan por `TEST_RUN`; los espectros se guardan como derivados PNG del informe.
 
+## Transformadores auxiliares (ADR-027, migración 0013)
+
+- `transformers`: uno por unidad (`TX-AUX-U1`, `TX-AUX-U2`). Guarda la placa y los criterios transcritos (JSON).
+- `transformer_imports`: libro original con SHA-256 y clave de almacenamiento, avisos, comentarios por hoja y notas. Solo una importación activa por transformador.
+- `transformer_samples`: una muestra de aceite por fecha. Su origen es `excel`, con referencia a la importación, o `manual`.
+- `transformer_values`: un valor por parámetro de la lista cerrada (`transformer_catalog.py`), con número, texto informado, nota y origen (`Hoja!Celda` o `calculado: …`).
+- `transformer_comments` (migración 0014): comentarios escritos en la aplicación, por tema (hoja del libro), con fecha digitada (`comment_date`, aaaa-mm-dd), texto y autor. Se pueden eliminar (queda en la auditoría). Al importar un libro, sus notas de celda (`transformer_values.note`) y el área de comentarios de cada hoja (`transformer_imports.sheet_comments`) se copian aquí a nombre de quien importa, sin repetir los iguales.
+
 ## Reglas de integridad
 1. El ID interno del motor es único y no se reutiliza.
 2. Una unidad no impone máximo de activos.

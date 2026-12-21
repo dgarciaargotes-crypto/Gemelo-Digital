@@ -14,6 +14,7 @@ from app.api.v1.routes import (
     prueba_catalog,
     prueba_evaluations,
     prueba_executions,
+    transformers,
     units,
     vibration_reports,
 )
@@ -34,3 +35,4 @@ router.include_router(normatives.router)
 router.include_router(assistant.router)
 router.include_router(vibration_reports.router)
 router.include_router(generated_reports.router)
+router.include_router(transformers.router)

@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-20 — Hoja de vida de los transformadores auxiliares
+- **Transformadores auxiliares U1 y U2** (ADR-027, `docs/modules/TRANSFORMER_HISTORY.md`).
+  - Navegación: tarjeta en Inicio, entrada «Transformadores» en el menú y sección en la página de cada unidad.
+  - Página `/transformadores/{id}`:
+    - placa del transformador;
+    - años seleccionables;
+    - una pestaña por hoja del libro, con tendencia, tabla y comentarios desplegables;
+    - pestañas «Resumen por año», «Criterios y placa» y «Notas y origen».
+  - Gráficas: el puntero muestra la nota y la celda de origen; la leyenda oculta series; opciones de valores, escala logarítmica y pantalla completa.
+- **Importación del libro `.xlsx`, transcrita:**
+  - cada valor cita su hoja y celda;
+  - se importan cotas («<0,02»), notas de celda, comentarios por hoja, criterios, placa y notas de actualización;
+  - se guarda el original con SHA-256 y el mismo libro no se repite.
+- **«Añadir prueba»:** asistente que pide la fecha y luego cada dato, uno por uno, con opción de omitirlo.
+  - Calcula las relaciones de Rogers y Dornenburg sin emitir diagnóstico.
+  - Las muestras digitadas se marcan y se pueden eliminar.
+  - Captura manual autorizada por el usuario solo para transformadores; la regla 35 sigue para los motores.
+- **Nombre nuevo de la aplicación** (decisión del usuario): «Central Termoguajira · Gemelo Digital para Motores de Media Tensión · Historial de Transformadores Auxiliares».
+  - El nombre completo aparece en Inicio, en el pie de página, en la API, en el README y en `.env.example`.
+  - El menú lateral usa una versión corta en tres líneas y muestra el nombre completo al pasar el puntero.
+  - La pestaña del navegador dice «Gemelo Digital · Central Termoguajira».
+- **Rediseño para personas mayores** (pedido del usuario), en tres pasos numerados con botones grandes:
+  - periodo con listas «desde / hasta el año» (abre con todo el historial; sin botones rápidos, a pedido del usuario);
+  - comentarios por tema como en YouTube: fecha digitada, «Comentar» y «Eliminar»; los del Excel se copian al importar como comentarios normales con la fecha de su muestra (23 copiados de los libros ya cargados); tabla `transformer_comments`, migración 0014;
+  - recuadro de Inicio de transformadores en verde con degradado, texto centrado y dibujo detallado del transformador;
+  - lista de transformadores con recuadros grandes en verde (dibujo, unidad en grande, marca, potencia y tensiones de placa, muestras, años, última muestra y «Ver hoja de vida»);
+  - franja «Últimos 5 datos» bajo cada gráfica; tarjetas de dato con el nombre más visible y «Última muestra: fecha»;
+  - cifras de las gráficas en recuadros azules pequeños, visibles por omisión, con la casilla «Mostrar los números» para ocultarlas; leyenda completa (dato y unidad) en el eje Y;
+  - «Tabla por año» como una sola tabla, ordenable por columna y filtrable por grupo de datos, origen y texto;
+  - seis botones de consulta en lugar de 21 pestañas;
+  - tarjetas por dato con su último valor.
+  - **Color propio por variable** (decisión del usuario, excepción a la regla 45 registrada en ADR-027 §7): franja en la tarjeta del dato y en su gráfica; colores validados contra daltonismo en tema claro y oscuro.
+  - **Rogers y Dornenburg:** una gráfica por relación, apiladas, cada una con su escala.
+  - **Gráficas:** más grandes, con línea vertical que sigue al cursor o a las flechas del teclado y muestra todas las series de esa fecha; forma por serie, nombre al final de la línea y colores propios en el tema oscuro.
+- **Migración `0013_transformers`.** Libros reales importados en la base local: U1 con 40 muestras (1996–2025) y U2 con 33.
+- **Pruebas:** backend 6 nuevas (suite completa: 246); Vitest 6 nuevas (83 en total).
+
 ## Sin versión — 2026-12-20 — Modelo 3D del motor con parámetros simulados
 - **Visor 3D** en el menú del motor («Ver modelo 3D», `/motores/{id}/modelo-3d`), solo para motores con plano.
   - Por ahora: los cinco pulverizadores de carbón de U1 (decisión del usuario), con el plano del motor SF-FH, carcasa 400LL.

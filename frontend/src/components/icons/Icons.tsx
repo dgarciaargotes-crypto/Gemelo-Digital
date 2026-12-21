@@ -309,6 +309,79 @@ export function CubeIcon(props: IconProps) {
   )
 }
 
+/** Transformador: dos devanados sobre un núcleo, con bornes arriba. */
+export function TransformerIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M7 7V4M12 7V3M17 7V4" />
+      <path d="M7.5 10.5a2 2 0 1 1 0 4a2 2 0 1 1 0 4" />
+      <path d="M16.5 10.5a2 2 0 1 0 0 4a2 2 0 1 0 0 4" />
+      <path d="M12 9.5v9" />
+    </IconBase>
+  )
+}
+
+/**
+ * Transformador de potencia en detalle, para recuadros grandes: cuba con
+ * radiadores a los lados, tanque conservador arriba, tres aisladores de alta y
+ * tres de baja tensión, y la base. Trazo en el color del texto (currentColor).
+ */
+export function TransformerIllustration(props: IconProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 120 96"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {/* Tanque conservador y su tubería a la cuba */}
+      <rect x="70" y="6" width="38" height="12" rx="6" />
+      <path d="M78 18v10" />
+      {/* Aisladores de alta tensión (con faldones) */}
+      {[34, 48, 62].map((x) => (
+        <g key={`at-${x}`}>
+          <path d={`M${x} 30V12`} />
+          <path d={`M${x - 5} 26h10M${x - 4} 21h8M${x - 3} 16h6`} />
+          <circle cx={x} cy={10} r="2" />
+        </g>
+      ))}
+      {/* Aisladores de baja tensión */}
+      {[86, 94, 102].map((x) => (
+        <g key={`bt-${x}`}>
+          <path d={`M${x} 30v-6`} />
+          <path d={`M${x - 3} 27h6`} />
+        </g>
+      ))}
+      {/* Cuba */}
+      <rect x="26" y="30" width="84" height="46" rx="3" />
+      <path d="M26 38h84" />
+      {/* Placa de datos */}
+      <rect x="58" y="50" width="20" height="13" rx="1.5" />
+      <path d="M61 55h14M61 59h10" />
+      {/* Radiadores (aletas de enfriamiento) a la izquierda */}
+      <path d="M26 42h-6M26 70h-6" />
+      {[6, 10, 14, 18].map((x) => (
+        <rect key={`r-${x}`} x={x - 1.5} y="40" width="3" height="32" rx="1.5" />
+      ))}
+      {/* Aletas en la cara frontal */}
+      {[34, 40, 46, 88, 94, 100].map((x) => (
+        <path key={`f-${x}`} d={`M${x} 44v26`} />
+      ))}
+      {/* Base y ruedas */}
+      <path d="M22 80h92" />
+      <circle cx="36" cy="86" r="4" />
+      <circle cx="100" cy="86" r="4" />
+    </svg>
+  )
+}
+
 // --- Menú lateral --------------------------------------------------------------------
 
 /** Unidad de generación: edificio con chimenea y el número de la unidad, grande para leerse. */

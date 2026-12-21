@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { APP_NAME } from '../config/app'
+import { TransformerIllustration } from '../components/icons/Icons'
 import { SystemStatusCard } from '../components/ui/SystemStatusCard'
 import { assetsApi } from '../features/assets/api'
 import { useResource } from '../features/assets/useResource'
@@ -30,7 +32,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Central Termoguajira · Motores de media tensión</p>
+        <p className={styles.eyebrow}>{APP_NAME}</p>
         <h1 className={styles.title}>Seleccione la unidad de generación</h1>
       </header>
 
@@ -49,6 +51,16 @@ export function HomePage() {
           </Link>
         ))}
       </nav>
+
+      <Link className={styles.equipmentCard} to="/transformadores">
+        <TransformerIllustration className={styles.equipmentArt} />
+        <span className={styles.equipmentTitle}>Transformadores auxiliares</span>
+        <span className="visually-hidden"> · </span>
+        <span className={styles.equipmentText}>
+          Hoja de vida del aceite de los transformadores auxiliares de U1 y U2: tendencias, gases
+          disueltos y pruebas por año.
+        </span>
+      </Link>
 
       <section className={styles.status} aria-label="Estado del sistema">
         <SystemStatusCard />

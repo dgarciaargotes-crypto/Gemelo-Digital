@@ -64,6 +64,10 @@ def seed_units(session: Session) -> int:
             session.add(Unit(**data))
             created += 1
     session.commit()
+    # Cada unidad tiene su transformador auxiliar (ADR-027).
+    from app.services.transformers import seed_transformers
+
+    seed_transformers(session)
     return created
 
 
@@ -265,9 +269,7 @@ def main(argv: list[str] | None = None) -> None:
 
     only_catalog = (
         args.test_catalog or args.attributes or args.normative or args.vibration_demo
-    ) and not (
-        args.units or args.assets_u1 or args.assets_u2 or args.all
-    )
+    ) and not (args.units or args.assets_u1 or args.assets_u2 or args.all)
     run_units = not only_catalog and (
         args.units or args.all or not (args.assets_u1 and not args.units)
     )

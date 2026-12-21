@@ -4,7 +4,7 @@ test.describe('Inicio', () => {
   test('inicia con la selección de unidad y el estado real del sistema', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page).toHaveTitle('Inicio · Gemelo Digital · Termoguajira')
+    await expect(page).toHaveTitle('Inicio · Gemelo Digital · Central Termoguajira')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Seleccione la unidad de generación' }),
     ).toBeVisible()

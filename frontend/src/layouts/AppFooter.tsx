@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { APP_PHASE, APP_SHORT_NAME } from '../config/app'
+import { APP_PHASE, APP_SCOPE, APP_SHORT_NAME, APP_SUBTITLE } from '../config/app'
 import { formatLongDate } from '../utils/format'
 import styles from './AppFooter.module.css'
 
@@ -20,7 +20,7 @@ export function AppFooter() {
       <p className={styles.context}>
         <strong>{getContext(pathname)}</strong>
         <span aria-hidden="true"> · </span>
-        {APP_SHORT_NAME} de Motores de Media Tensión
+        {APP_SHORT_NAME} {APP_SCOPE} · {APP_SUBTITLE}
       </p>
       <p className={styles.date}>
         <time dateTime={today.toISOString()}>{formatLongDate(today)}</time>

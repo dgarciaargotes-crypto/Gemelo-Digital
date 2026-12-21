@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Interfaz web del Gemelo Digital Inteligente de Motores de Media Tensión - Termoguajira",
+  "description": "Interfaz web: Central Termoguajira · Gemelo Digital para Motores de Media Tensión · Historial de Transformadores Auxiliares",
   "engines": {
     "node": ">=22.0.0"
   },

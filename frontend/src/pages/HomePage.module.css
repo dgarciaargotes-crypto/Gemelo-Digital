@@ -105,3 +105,69 @@
     transform: none;
   }
 }
+
+/*
+ * Transformadores auxiliares: mismo recuadro que U1 y U2, en verde GECELCA. El
+ * degradado va de un tono oscuro derivado del verde (arriba) al verde de marca
+ * (abajo), como el de las unidades va del azul oscuro al azul.
+ */
+.equipmentCard {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: 240px;
+  padding: var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-green) 48%, #000000) 0%,
+    var(--brand-green) 100%
+  );
+  box-shadow: var(--shadow-raised);
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.equipmentCard:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--shadow-raised),
+    0 0 0 3px var(--brand-light-blue);
+}
+
+.equipmentCard:focus-visible {
+  outline: 4px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.equipmentArt {
+  width: 176px;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+
+.equipmentTitle {
+  display: block;
+  font-size: 2rem;
+  font-weight: var(--weight-extrabold);
+  line-height: 1.15;
+}
+
+.equipmentText {
+  display: block;
+  max-width: 60ch;
+  font-size: var(--text-md, 1rem);
+  font-weight: var(--weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .equipmentCard {
+    transition: none;
+  }
+}

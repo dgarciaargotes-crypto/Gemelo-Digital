@@ -20,7 +20,10 @@ class Settings(BaseSettings):
     credenciales ni secretos. El archivo `.env` de la raíz es opcional.
     """
 
-    app_name: str = "Gemelo Digital Inteligente de Motores de Media Tensión - Termoguajira"
+    app_name: str = (
+        "Central Termoguajira · Gemelo Digital para Motores de Media Tensión · "
+        "Historial de Transformadores Auxiliares"
+    )
     app_version: str = "0.1.0"
     environment: str = "development"
     debug: bool = False

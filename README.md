@@ -1,4 +1,4 @@
-# Gemelo Digital Inteligente de Motores de Media Tensión — Termoguajira
+# Central Termoguajira · Gemelo Digital para Motores de Media Tensión · Historial de Transformadores Auxiliares
 
 **Paquete SDD v0.5 — identidad visual GECELCA Brand Spec 1.0**  
 **Fecha de actualización:** 2026-11-09 (especificación v0.12)

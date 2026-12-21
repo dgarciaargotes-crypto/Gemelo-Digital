@@ -30,6 +30,8 @@ import { formatUnitTitle } from '../utils/format'
 import { NotFoundPage } from './NotFoundPage'
 import styles from './UnitPage.module.css'
 import { LoadingState } from '../components/ui/LoadingState'
+import { transformersApi } from '../features/transformers/api'
+import { TransformerTile } from './transformer/TransformerPages'
 
 const VALID_CODES = new Set(['U1', 'U2'])
 
@@ -120,6 +122,15 @@ export function UnitPage() {
     (signal) => (isValid ? loadAllMotors(code, signal) : Promise.resolve([])),
     code,
   )
+  // Transformador auxiliar de la unidad (ADR-027); si la consulta falla, no se muestra.
+  const transformers = useResource(
+    (signal) =>
+      isValid
+        ? transformersApi.list(signal).catch(() => ({ items: [], total: 0 }))
+        : Promise.resolve({ items: [], total: 0 }),
+    `transformers-${code}`,
+  )
+  const unitTransformers = (transformers.data?.items ?? []).filter((t) => t.unit_code === code)
 
   if (!isValid) return <NotFoundPage />
 
@@ -292,6 +303,21 @@ export function UnitPage() {
             })}
           </ul>
         </>
+      ) : null}
+
+      {unitTransformers.length ? (
+        <section aria-labelledby="unit-transformers" className={styles.transformers}>
+          <h2 id="unit-transformers" className={styles.sectionTitle}>
+            Transformador auxiliar
+          </h2>
+          <ul className={styles.transformerList}>
+            {unitTransformers.map((item) => (
+              <li key={item.id}>
+                <TransformerTile transformer={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {retiredCount ? (
