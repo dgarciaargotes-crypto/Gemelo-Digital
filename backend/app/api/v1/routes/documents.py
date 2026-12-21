@@ -94,6 +94,65 @@ def upload_document(
 
 
 @router.get(
+    "/transformers/{transformer_id}/documents",
+    response_model=DocumentList,
+    summary="Listar los documentos de un transformador auxiliar",
+)
+def list_transformer_documents(
+    transformer_id: str,
+    db: DbSession,
+    category: Annotated[str | None, Query(max_length=30)] = None,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    include_archived: Annotated[bool, Query()] = False,
+) -> DocumentList:
+    items = documents_service.list_documents(
+        db,
+        None,
+        transformer_id=transformer_id,
+        category=category,
+        q=q,
+        include_archived=include_archived,
+    )
+    return DocumentList(
+        items=[DocumentRead.model_validate(item) for item in items], total=len(items)
+    )
+
+
+@router.post(
+    "/transformers/{transformer_id}/documents",
+    response_model=DocumentUploadResult,
+    status_code=status.HTTP_201_CREATED,
+    summary="Cargar un documento original de un transformador auxiliar",
+)
+def upload_transformer_document(
+    transformer_id: str,
+    request: Request,
+    db: DbSession,
+    actor: ActorInfo,
+    file: Annotated[UploadFile, File(description="Archivo original")],
+    category: Annotated[str, Form(max_length=30)],
+    title: Annotated[str | None, Form(max_length=255)] = None,
+    document_date: Annotated[date | None, Form()] = None,
+    notes: Annotated[str | None, Form(max_length=2000)] = None,
+) -> DocumentUploadResult:
+    document, warnings = documents_service.create_document(
+        db,
+        request.app.state.storage,
+        None,
+        transformer_id=transformer_id,
+        stream=file.file,
+        filename=file.filename,
+        category=category,
+        title=title,
+        document_date=document_date,
+        notes=notes,
+        actor=actor.identifier,
+        max_bytes=request.app.state.settings.document_max_bytes,
+    )
+    return DocumentUploadResult(document=DocumentRead.model_validate(document), warnings=warnings)
+
+
+@router.get(
     "/documents/{document_id}", response_model=DocumentRead, summary="Consultar un documento"
 )
 def get_document(document_id: str, db: DbSession) -> DocumentRead:

@@ -14,6 +14,7 @@ import { Alert } from '../../../components/ui/Alert'
 import { getErrorMessage } from '../../../services/api'
 import { cx } from '../../../utils/cx'
 import type { AssetDetail } from '../../assets/types'
+import { assetOwner, type DocumentOwner } from './owner'
 import { useResource } from '../../assets/useResource'
 import { documentsApi } from '../api'
 import { MAX_UPLOAD_BYTES, formatBytes, suggestCategory } from '../labels'
@@ -146,11 +147,12 @@ function FileIcon({ document, large }: { document: DocumentItem; large?: boolean
  */
 export function DocumentFolder({
   asset,
+  owner: ownerProp,
   onChanged,
 }: {
-  asset: AssetDetail
   onChanged?: () => void
-}) {
+} & ({ asset: AssetDetail; owner?: undefined } | { asset?: undefined; owner: DocumentOwner })) {
+  const owner = ownerProp ?? assetOwner(asset)
   const [view, setView] = useState<ViewMode>(readView)
   const [sortKey, setSortKey] = useState<SortKey>('name')
   const [ascending, setAscending] = useState(true)
@@ -174,11 +176,11 @@ export function DocumentFolder({
   const dragDepth = useRef(0)
   const fileInput = useRef<HTMLInputElement>(null)
   const itemRefs = useRef(new Map<string, HTMLElement>())
-  const canUpload = asset.status !== 'retired'
+  const canUpload = owner.canUpload
 
   const resource = useResource(
-    (signal) => documentsApi.list(asset.id, { include_archived: true }, signal),
-    `${asset.id}|${reload}`,
+    (signal) => documentsApi.listAt(owner.apiBase, { include_archived: true }, signal),
+    `${owner.apiBase}|${reload}`,
   )
   const all = useMemo(() => resource.data?.items ?? [], [resource.data])
   const byId = useMemo(() => new Map(all.map((item) => [item.id, item])), [all])
@@ -518,7 +520,7 @@ export function DocumentFolder({
           const result = await documentsApi.addVersion(
             existing.id,
             file,
-            'Reemplazado desde la carpeta del motor',
+            `Reemplazado desde la carpeta del ${owner.noun}`,
             onProgress,
           )
           byName.set(file.name.toLocaleLowerCase('es'), result.document)
@@ -528,8 +530,8 @@ export function DocumentFolder({
             message: `Reemplazó al archivo con el mismo nombre (versión ${result.document.current_version.version_number}; la anterior se conserva).`,
           })
         } else {
-          const result = await documentsApi.create(
-            asset.id,
+          const result = await documentsApi.createAt(
+            owner.apiBase,
             { file, category: suggestCategory(file.name), title: '', documentDate: '', notes: '' },
             onProgress,
           )
@@ -608,7 +610,7 @@ export function DocumentFolder({
   const folder = (
     <section
       className={cx(styles.folder, dragging && styles.folderDragging)}
-      aria-label={`Carpeta de documentación de ${asset.name}`}
+      aria-label={`Carpeta de documentación de ${owner.name}`}
       data-testid="document-folder"
       onDragEnter={onDragEnter}
       onDragOver={(event) => {
@@ -620,7 +622,7 @@ export function DocumentFolder({
       <div className={styles.address}>
         <FolderGlyph />
         <span className={styles.addressPath}>
-          {asset.unit.name} <span aria-hidden="true">›</span> {asset.name}{' '}
+          {owner.place} <span aria-hidden="true">›</span> {owner.name}{' '}
           <span aria-hidden="true">›</span> <strong>{trash ? 'Papelera' : 'Documentación'}</strong>
         </span>
         <label className={styles.search}>
@@ -795,7 +797,7 @@ export function DocumentFolder({
         className={cx(styles.items, view === 'icons' ? styles.itemsIcons : styles.itemsDetails)}
         role="listbox"
         aria-multiselectable="true"
-        aria-label={trash ? 'Archivos en la papelera' : 'Archivos del motor'}
+        aria-label={trash ? 'Archivos en la papelera' : `Archivos del ${owner.noun}`}
         onKeyDown={onListKey}
         onClick={(event) => {
           if (event.target === event.currentTarget) setSelected([])
@@ -849,7 +851,7 @@ export function DocumentFolder({
                 </p>
               </>
             ) : (
-              <p>Este motor está retirado y su carpeta no tiene archivos.</p>
+              <p>Este {owner.noun} está retirado y su carpeta no tiene archivos.</p>
             )}
           </div>
         ) : null}
@@ -916,7 +918,7 @@ export function DocumentFolder({
       {dragging ? (
         <div className={styles.dropOverlay} aria-hidden="true">
           <FolderGlyph large />
-          <p>Suelte para guardar en la carpeta de {asset.name}</p>
+          <p>Suelte para guardar en la carpeta de {owner.name}</p>
         </div>
       ) : null}
     </section>
@@ -985,7 +987,7 @@ export function DocumentFolder({
             </strong>
             <Link
               className={styles.iconTool}
-              to={`/motores/${asset.id}/documentacion/${activeDoc.id}`}
+              to={`${owner.pagePath}/${activeDoc.id}`}
               aria-label="Detalles y versiones"
               title="Detalles y versiones"
             >
@@ -1071,7 +1073,7 @@ export function DocumentFolder({
               {selection.length === 1 ? (
                 <Link
                   role="menuitem"
-                  to={`/motores/${asset.id}/documentacion/${selection[0].id}`}
+                  to={`${owner.pagePath}/${selection[0].id}`}
                   onClick={() => setMenu(null)}
                 >
                   Detalles y versiones

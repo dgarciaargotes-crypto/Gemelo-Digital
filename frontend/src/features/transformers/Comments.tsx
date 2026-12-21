@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { Dialog } from '../../components/ui/Dialog'
 import { getErrorMessage } from '../../services/api'
 import { transformersApi } from './api'
 import { fmtDay } from './format'
@@ -50,6 +51,9 @@ export function CommentsSection({
   const [body, setBody] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Comentario que espera la confirmación para eliminarse. */
+  const [toDelete, setToDelete] = useState<TransformerComment | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -93,15 +97,19 @@ export function CommentsSection({
     }
   }
 
-  async function remove(comment: TransformerComment) {
-    const when = comment.comment_date ? ` del ${fmtDay(comment.comment_date)}` : ''
-    if (!window.confirm(`¿Eliminar el comentario${when}?`)) return
+  async function confirmDelete() {
+    if (!toDelete) return
+    setDeleting(true)
     setError(null)
     try {
-      await transformersApi.deleteComment(comment.id)
+      await transformersApi.deleteComment(toDelete.id)
+      setToDelete(null)
       await load()
     } catch (err) {
+      setToDelete(null)
       setError(getErrorMessage(err))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -175,7 +183,7 @@ export function CommentsSection({
                   <button
                     type="button"
                     className={styles.linkDanger}
-                    onClick={() => void remove(c)}
+                    onClick={() => setToDelete(c)}
                   >
                     Eliminar
                   </button>
@@ -185,6 +193,33 @@ export function CommentsSection({
           ))}
         </ol>
       )}
+
+      <Dialog
+        open={toDelete !== null}
+        title="¿Eliminar este comentario?"
+        description="El comentario se quitará de la lista. Esta acción no se puede deshacer."
+        onClose={() => (deleting ? undefined : setToDelete(null))}
+        footer={
+          <>
+            <Button variant="secondary" disabled={deleting} onClick={() => setToDelete(null)}>
+              No, conservarlo
+            </Button>
+            <Button disabled={deleting} onClick={() => void confirmDelete()}>
+              {deleting ? 'Eliminando…' : 'Sí, eliminar'}
+            </Button>
+          </>
+        }
+      >
+        {toDelete ? (
+          <blockquote className={styles.deleteQuote}>
+            <p className={styles.commentHead}>
+              <strong>{toDelete.author}</strong>
+              <span>{toDelete.comment_date ? fmtDay(toDelete.comment_date) : 'Sin fecha'}</span>
+            </p>
+            <p className={styles.commentBody}>{toDelete.body}</p>
+          </blockquote>
+        ) : null}
+      </Dialog>
     </section>
   )
 }

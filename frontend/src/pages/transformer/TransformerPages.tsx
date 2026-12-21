@@ -1,22 +1,27 @@
 import { Link, useParams } from 'react-router-dom'
 
-import { TransformerIcon, TransformerIllustration } from '../../components/icons/Icons'
+import {
+  DocumentIcon,
+  TransformerIcon,
+  TransformerIllustration,
+} from '../../components/icons/Icons'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useResource } from '../../features/assets/useResource'
+import { documentsApi, transformerDocumentsBase } from '../../features/documents/api'
+import { DocumentFolder } from '../../features/documents/folder/DocumentFolder'
+import type { DocumentOwner } from '../../features/documents/folder/owner'
 import { AddSampleButton } from '../../features/transformers/AddSampleWizard'
 import { transformersApi } from '../../features/transformers/api'
 import { fmtDay, fmtNumber } from '../../features/transformers/format'
 import { ImportWorkbookButton } from '../../features/transformers/ImportWorkbookButton'
 import { TransformerHistory } from '../../features/transformers/TransformerHistory'
 import styles from '../../features/transformers/Transformers.module.css'
-import type { TransformerSummary } from '../../features/transformers/types'
+import type { TransformerDetail, TransformerSummary } from '../../features/transformers/types'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-
-const PLATE_KEYS = ['nº serie', 'potencia', 'voltaje primario', 'voltaje secundario', 'conexión']
 
 /** Valor de placa cuyo rótulo empieza por `prefix` («Potencia», «Voltaje primario»…). */
 function plateValue(transformer: TransformerSummary, prefix: string): string | null {
@@ -105,10 +110,7 @@ export function TransformersPage() {
 
 export function TransformerPage() {
   const { transformerId = '' } = useParams()
-  const detail = useResource(
-    (signal) => transformersApi.get(transformerId, signal),
-    `tx-${transformerId}`,
-  )
+  const detail = useTransformer(transformerId)
   const samples = useResource(
     (signal) => transformersApi.samples(transformerId, signal),
     `tx-samples-${transformerId}`,
@@ -120,10 +122,6 @@ export function TransformerPage() {
     detail.reload()
     samples.reload()
   }
-
-  const plate = (detail.data?.nameplate ?? []).filter((item) =>
-    PLATE_KEYS.some((key) => item.etiqueta.toLowerCase().startsWith(key)),
-  )
 
   return (
     <div className={styles.history}>
@@ -150,13 +148,10 @@ export function TransformerPage() {
           ) : null
         }
       />
-      {plate.length ? (
-        <div className={styles.plateStrip} aria-label="Datos de placa">
-          {plate.map((item) => (
-            <span key={item.etiqueta} className={styles.plateChip}>
-              {item.etiqueta}: <strong>{item.valor}</strong>
-            </span>
-          ))}
+      {detail.data ? (
+        <div className={styles.plateRow}>
+          <Nameplate detail={detail.data} />
+          <DocumentsCard transformerId={transformerId} />
         </div>
       ) : null}
       {detail.error || samples.error ? (
@@ -190,6 +185,132 @@ export function TransformerPage() {
           />
         )
       ) : null}
+    </div>
+  )
+}
+
+/** Unidad entre paréntesis del rótulo de placa: «Potencia (MVA)» → «Potencia», «MVA». */
+function splitUnit(label: string): { name: string; unit: string | null } {
+  const match = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(label)
+  // «Nº» se confunde con «No» en la letra de la aplicación.
+  if (!match) return { name: label.replace(/^N[º°o]\.?\s+/i, 'Número de '), unit: null }
+  // «KV» en el libro: el símbolo del kilovoltio es «kV».
+  const unit = match[2].trim().replace(/^kv$/i, 'kV')
+  return { name: match[1], unit: /^[A-ZÁÉÍÓÚ][a-záéíóú]+$/.test(unit) ? unit.toLowerCase() : unit }
+}
+
+/**
+ * Placa de datos del transformador, transcrita de la hoja «Inicio» del libro. Las
+ * cifras con unidad se escriben con coma decimal; el número de serie, tal cual.
+ */
+function Nameplate({ detail }: { detail: TransformerDetail }) {
+  const items = detail.nameplate.filter((item) => item.valor !== null && item.valor !== '')
+  const brand = items.find((item) => item.etiqueta.toLowerCase() === 'marca')
+  const rest = items.filter((item) => item !== brand)
+  return (
+    <section className={styles.nameplate} aria-labelledby="tx-nameplate">
+      <header className={styles.nameplateHead}>
+        <h2 id="tx-nameplate" className={styles.nameplateTitle}>
+          Placa de datos
+        </h2>
+        {brand ? <span className={styles.nameplateBrand}>{String(brand.valor)}</span> : null}
+      </header>
+      {rest.length ? (
+        <dl className={styles.nameplateGrid}>
+          {rest.map((item) => {
+            const { name, unit } = splitUnit(item.etiqueta)
+            const raw = String(item.valor)
+            const n = Number(raw.replace(',', '.'))
+            const value = unit && Number.isFinite(n) ? fmtNumber(n) : raw
+            return (
+              <div key={item.etiqueta} className={styles.nameplateItem}>
+                <dt>{name}</dt>
+                <dd>
+                  {value}
+                  {unit ? <small> {unit}</small> : null}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      ) : (
+        <p className={styles.muted}>Sin datos de placa: importe la hoja de vida en Excel.</p>
+      )}
+      <p className={styles.nameplateNote}>Transcrita de la hoja «Inicio» del libro.</p>
+    </section>
+  )
+}
+
+/** Acceso a la carpeta de documentación, como en el menú de cada motor. */
+function DocumentsCard({ transformerId }: { transformerId: string }) {
+  const docs = useResource(
+    (signal) => documentsApi.listAt(transformerDocumentsBase(transformerId), {}, signal),
+    `tx-docs-${transformerId}`,
+  )
+  const total = docs.data?.total
+  return (
+    <Link className={styles.docsCard} to={`/transformadores/${transformerId}/documentacion`}>
+      <DocumentIcon className={styles.docsIcon} aria-hidden="true" />
+      <span className={styles.docsTitle}>Documentación</span>
+      <span className={styles.docsText}>
+        Planos, manuales, informes y fotos del transformador, guardados tal cual.
+      </span>
+      <span className={styles.docsCount}>
+        {total === undefined
+          ? 'Abriendo la carpeta…'
+          : total === 0
+            ? 'Carpeta vacía'
+            : `${total} ${total === 1 ? 'archivo' : 'archivos'}`}
+      </span>
+      <span className={styles.docsAction} aria-hidden="true">
+        Abrir la carpeta ›
+      </span>
+    </Link>
+  )
+}
+
+function useTransformer(transformerId: string) {
+  return useResource((signal) => transformersApi.get(transformerId, signal), `tx-${transformerId}`)
+}
+
+function transformerOwner(detail: TransformerDetail): DocumentOwner {
+  return {
+    apiBase: transformerDocumentsBase(detail.id),
+    pagePath: `/transformadores/${detail.id}/documentacion`,
+    name: detail.name,
+    place: `Unidad ${detail.unit_code.slice(1)}`,
+    noun: 'transformador',
+    canUpload: true,
+  }
+}
+
+/** Carpeta de documentación del transformador: la misma de los motores (FR-13). */
+export function TransformerDocumentationPage() {
+  const { transformerId = '' } = useParams()
+  const detail = useTransformer(transformerId)
+  const name = detail.data?.name ?? 'Transformador'
+  useDocumentTitle(`Documentación · ${name}`)
+  return (
+    <div className={styles.history}>
+      <PageHeader
+        eyebrow="Documentación técnica"
+        title={name}
+        icon={<TransformerIcon />}
+        description="Carpeta del transformador: arrastre aquí los archivos (o carpetas completas) y quedan guardados tal cual. Doble clic para abrir; puede tener varios archivos abiertos en pestañas."
+        breadcrumbs={[
+          { label: 'Inicio', to: '/' },
+          { label: 'Transformadores auxiliares', to: '/transformadores' },
+          { label: name, to: `/transformadores/${transformerId}` },
+          { label: 'Documentación' },
+        ]}
+      />
+      {detail.error ? (
+        <Alert tone="error" title="No fue posible cargar el transformador">
+          {detail.error}
+        </Alert>
+      ) : null}
+      {detail.loading && !detail.data ? <LoadingState label="Cargando la carpeta…" /> : null}
+      {detail.data ? <DocumentFolder owner={transformerOwner(detail.data)} /> : null}
     </div>
   )
 }

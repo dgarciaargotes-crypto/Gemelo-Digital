@@ -1,16 +1,41 @@
-import { useContext, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { Alert } from '../../components/ui/Alert'
 import { getErrorMessage } from '../../services/api'
 import { ThemeContext } from '../theme/theme-context'
 import { transformersApi } from './api'
 import { CommentsSection } from './Comments'
+import { CriteriaLayout, CriteriaPanel, CriteriaTable, type CriteriaKind } from './Criteria'
 import { boundNumber, fmtDay, fmtValue, paramColor, unitLabel, valueOf, yearOf } from './format'
 import styles from './Transformers.module.css'
 import { TrendChart, type ChartSeries } from './TrendChart'
 import type { ParameterGroup, Sample, TransformerDetail, TransformerParameter } from './types'
 
 type SectionId = ParameterGroup | 'tabla' | 'info'
+
+const CRITERIA_KEY = 'gemelo.transformadores.criterios'
+
+type CriteriaFactory = (kinds: CriteriaKind[], highlight?: string, closable?: boolean) => ReactNode
+
+/** Preferencia guardada: tabla de criterios a la vista (desmarcada por omisión). */
+function useCriteriaVisible(): [boolean, (value: boolean) => void] {
+  const [visible, setVisible] = useState(() => {
+    try {
+      return window.localStorage.getItem(CRITERIA_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const update = (value: boolean) => {
+    setVisible(value)
+    try {
+      window.localStorage.setItem(CRITERIA_KEY, value ? '1' : '0')
+    } catch {
+      // Sin almacenamiento local: la preferencia dura hasta recargar.
+    }
+  }
+  return [visible, update]
+}
 
 /** Tema efectivo (claro u oscuro) para elegir el tono de cada variable. */
 function useResolvedTheme(): 'light' | 'dark' {
@@ -51,6 +76,7 @@ export function TransformerHistory({
   const [range, setRange] = useState<[number, number]>([bounds.first, bounds.last])
   const [section, setSection] = useState<SectionId>('fisicoquimico')
   const [error, setError] = useState<string | null>(null)
+  const [showCriteria, setShowCriteria] = useCriteriaVisible()
 
   const [from, to] = range
   const filtered = samples.filter((s) => {
@@ -80,6 +106,20 @@ export function TransformerHistory({
   }
 
   const groupParams = (group: ParameterGroup) => detail.parameters.filter((p) => p.group === group)
+
+  /**
+   * Ventana de criterios (o `null` si están ocultos). `closable` agrega «Ocultar»,
+   * que desmarca la casilla; dentro de la pantalla completa se oculta aparte.
+   */
+  const criteriaPanel: CriteriaFactory = (kinds, highlight, closable = false) =>
+    showCriteria && detail.criteria.length ? (
+      <CriteriaPanel
+        detail={detail}
+        kinds={kinds}
+        highlight={highlight}
+        onHide={closable ? () => setShowCriteria(false) : undefined}
+      />
+    ) : null
 
   return (
     <div className={styles.history}>
@@ -163,6 +203,16 @@ export function TransformerHistory({
             </button>
           ))}
         </div>
+        {detail.criteria.length ? (
+          <label className={`${styles.check} ${styles.criteriaToggle}`}>
+            <input
+              type="checkbox"
+              checked={showCriteria}
+              onChange={(e) => setShowCriteria(e.target.checked)}
+            />
+            Mostrar la tabla de criterios de aceptación
+          </label>
+        ) : null}
       </section>
 
       {section === 'fisicoquimico' || section === 'gases' ? (
@@ -172,19 +222,25 @@ export function TransformerHistory({
           samples={filtered}
           transformerId={detail.id}
           onDelete={remove}
+          criteria={criteriaPanel}
         />
       ) : section === 'rogers' || section === 'dornenburg' ? (
-        <ParameterView
-          key={section}
-          name={section === 'rogers' ? 'Relaciones de Rogers' : 'Relaciones de Dornenburg'}
-          params={groupParams(section)}
-          samples={filtered}
-          transformerId={detail.id}
-          onDelete={remove}
-          ratios
-        />
+        <CriteriaLayout panel={criteriaPanel(['gases'], undefined, true)}>
+          <ParameterView
+            key={section}
+            name={section === 'rogers' ? 'Relaciones de Rogers' : 'Relaciones de Dornenburg'}
+            params={groupParams(section)}
+            samples={filtered}
+            transformerId={detail.id}
+            onDelete={remove}
+            ratios
+            chartAside={criteriaPanel(['gases'])}
+          />
+        </CriteriaLayout>
       ) : section === 'tabla' ? (
-        <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
+        <CriteriaLayout panel={criteriaPanel(['aceite', 'gases'], undefined, true)}>
+          <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
+        </CriteriaLayout>
       ) : (
         <>
           <CriteriaTab detail={detail} />
@@ -201,11 +257,14 @@ function ParameterPicker({
   samples,
   transformerId,
   onDelete,
+  criteria,
 }: {
   params: TransformerParameter[]
   samples: Sample[]
   transformerId: string
   onDelete: (sample: Sample) => void
+  /** Ventana de criterios para el dato elegido (`null` si están ocultos). */
+  criteria: CriteriaFactory
 }) {
   const theme = useResolvedTheme()
   const [picked, setPicked] = useState(params[0]?.key ?? '')
@@ -220,6 +279,7 @@ function ParameterPicker({
   }
   const param = params.find((p) => p.key === picked) ?? params[0]
   if (!param) return null
+  const kinds: CriteriaKind[] = [param.group === 'gases' ? 'gases' : 'aceite']
   return (
     <>
       <section className={styles.step} aria-labelledby="tx-step-3">
@@ -258,16 +318,19 @@ function ParameterPicker({
           })}
         </div>
       </section>
-      <div ref={view} className={styles.scrollTarget}>
-        <ParameterView
-          key={param.key}
-          name={param.label}
-          params={[param]}
-          samples={samples}
-          transformerId={transformerId}
-          onDelete={onDelete}
-        />
-      </div>
+      <CriteriaLayout panel={criteria(kinds, param.key, true)}>
+        <div ref={view} className={styles.scrollTarget}>
+          <ParameterView
+            key={param.key}
+            name={param.label}
+            params={[param]}
+            samples={samples}
+            transformerId={transformerId}
+            onDelete={onDelete}
+            chartAside={criteria(kinds, param.key)}
+          />
+        </div>
+      </CriteriaLayout>
     </>
   )
 }
@@ -295,7 +358,10 @@ function ParameterView({
   transformerId,
   onDelete,
   ratios = false,
+  chartAside,
 }: {
+  /** Criterios que acompañan a la gráfica en pantalla completa. */
+  chartAside?: ReactNode
   name: string
   params: TransformerParameter[]
   samples: Sample[]
@@ -342,6 +408,7 @@ function ParameterView({
                 series={[s]}
                 height={320}
                 yLabel={`Relación ${s.label}`}
+                fullscreenAside={chartAside}
               />
             </div>
           ))}
@@ -353,6 +420,7 @@ function ParameterView({
             unit={unit}
             series={series}
             yLabel={numeric.length === 1 ? unitLabel(numeric[0]) : (unit ?? undefined)}
+            fullscreenAside={chartAside}
           />
         </div>
       )}
@@ -706,43 +774,16 @@ function CriteriaTab({ detail }: { detail: TransformerDetail }) {
           <p className={styles.muted}>Sin datos de placa: importe la hoja de vida en Excel.</p>
         )}
       </details>
-      {groups.map((group) => {
-        const items = detail.criteria.filter((c) => c.grupo === group)
-        const levels = items[0]?.niveles.map((n) => n.nombre) ?? []
-        return (
-          <details key={group} className={styles.section} open>
-            <summary>{group} · criterios de aceptabilidad</summary>
-            <p className={styles.muted}>
-              Transcritos de la hoja «Inicio» de la hoja de vida. No citan norma ni edición: se
-              muestran como referencia y la aplicación no los usa para calificar las muestras.
-            </p>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Parámetro</th>
-                    {levels.map((level) => (
-                      <th key={level} scope="col">
-                        {level}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr key={item.parametro}>
-                      <th scope="row">{item.parametro}</th>
-                      {item.niveles.map((n) => (
-                        <td key={n.nombre}>{n.rango ?? '—'}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        )
-      })}
+      {groups.map((group) => (
+        <details key={group} className={styles.section} open>
+          <summary>{group} · criterios de aceptabilidad</summary>
+          <p className={styles.muted}>
+            Transcritos de la hoja «Inicio» de la hoja de vida. No citan norma ni edición: se
+            muestran como referencia y la aplicación no los usa para calificar las muestras.
+          </p>
+          <CriteriaTable items={detail.criteria.filter((c) => c.grupo === group)} />
+        </details>
+      ))}
     </div>
   )
 }

@@ -5,6 +5,14 @@ import type { DocumentItem, DocumentListQuery, DocumentUploadResult } from './ty
 
 const DOCUMENTS = '/api/v1/documents'
 
+interface DocumentFields {
+  file: File
+  category: string
+  title: string
+  documentDate: string
+  notes: string
+}
+
 function documentUrl(id: string): string {
   return `${DOCUMENTS}/${encodeURIComponent(id)}`
 }
@@ -50,38 +58,39 @@ export function upload<T = DocumentUploadResult>(
   })
 }
 
+/** Ruta de la API del dueño de una carpeta: un motor o un transformador. */
+export const assetDocumentsBase = (assetId: string) =>
+  `/api/v1/assets/${encodeURIComponent(assetId)}`
+export const transformerDocumentsBase = (transformerId: string) =>
+  `/api/v1/transformers/${encodeURIComponent(transformerId)}`
+
 export const documentsApi = {
-  list: (assetId: string, query: DocumentListQuery, signal?: AbortSignal) => {
+  list: (assetId: string, query: DocumentListQuery, signal?: AbortSignal) =>
+    documentsApi.listAt(assetDocumentsBase(assetId), query, signal),
+  /** Documentos de una carpeta, dada la ruta de su dueño (`assetDocumentsBase`…). */
+  listAt: (base: string, query: DocumentListQuery, signal?: AbortSignal) => {
     const params = new URLSearchParams()
     if (query.category) params.set('category', query.category)
     if (query.q) params.set('q', query.q)
     if (query.include_archived) params.set('include_archived', 'true')
     const text = params.toString()
     return request<{ items: DocumentItem[]; total: number }>(
-      `/api/v1/assets/${encodeURIComponent(assetId)}/documents${text ? `?${text}` : ''}`,
+      `${base}/documents${text ? `?${text}` : ''}`,
       {},
       signal,
     )
   },
   get: (id: string, signal?: AbortSignal) => request<DocumentItem>(documentUrl(id), {}, signal),
-  create: (
-    assetId: string,
-    fields: {
-      file: File
-      category: string
-      title: string
-      documentDate: string
-      notes: string
-    },
-    onProgress?: (percent: number) => void,
-  ) => {
+  create: (assetId: string, fields: DocumentFields, onProgress?: (percent: number) => void) =>
+    documentsApi.createAt(assetDocumentsBase(assetId), fields, onProgress),
+  createAt: (base: string, fields: DocumentFields, onProgress?: (percent: number) => void) => {
     const body = new FormData()
     body.append('file', fields.file)
     body.append('category', fields.category)
     if (fields.title.trim()) body.append('title', fields.title.trim())
     if (fields.documentDate) body.append('document_date', fields.documentDate)
     if (fields.notes.trim()) body.append('notes', fields.notes.trim())
-    return upload(`/api/v1/assets/${encodeURIComponent(assetId)}/documents`, body, onProgress)
+    return upload(`${base}/documents`, body, onProgress)
   },
   addVersion: (id: string, file: File, notes: string, onProgress?: (percent: number) => void) => {
     const body = new FormData()

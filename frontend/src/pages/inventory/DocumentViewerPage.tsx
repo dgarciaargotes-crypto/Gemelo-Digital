@@ -19,6 +19,7 @@ import {
   formatDocumentDate,
 } from '../../features/documents/labels'
 import type { DocumentVersion } from '../../features/documents/types'
+import { transformersApi } from '../../features/transformers/api'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from '../../features/documents/Documents.module.css'
@@ -51,16 +52,29 @@ function Preview({ documentId, version }: { documentId: string; version: Documen
 }
 
 export function DocumentViewerPage() {
-  const { assetId = '', documentId = '' } = useParams()
+  // Carpeta de un motor (`assetId`) o de un transformador auxiliar (`transformerId`).
+  const { assetId = '', transformerId = '', documentId = '' } = useParams()
   const [params, setParams] = useSearchParams()
-  const view = params.get('vista') === 'tabla' ? 'tabla' : 'original'
+  const view = params.get('vista') === 'tabla' && !transformerId ? 'tabla' : 'original'
   const document = useResource((signal) => documentsApi.get(documentId, signal), documentId)
-  const asset = useResource((signal) => assetsApi.get(assetId, signal), assetId)
+  const asset = useResource(
+    (signal) => (assetId ? assetsApi.get(assetId, signal) : Promise.resolve(null)),
+    `asset-${assetId}`,
+  )
+  const transformer = useResource(
+    (signal) =>
+      transformerId ? transformersApi.get(transformerId, signal) : Promise.resolve(null),
+    `tx-${transformerId}`,
+  )
   const data = document.data
   useDocumentTitle(data?.title ?? 'Documento')
 
   if (document.error && !data && document.error.includes('no existe')) return <NotFoundPage />
-  if (data && data.asset_id !== assetId) return <NotFoundPage />
+  if (data && (transformerId ? data.transformer_id !== transformerId : data.asset_id !== assetId))
+    return <NotFoundPage />
+  const folderPath = transformerId
+    ? `/transformadores/${transformerId}/documentacion`
+    : `/motores/${assetId}/documentacion`
 
   const requested = Number.parseInt(params.get('version') ?? '', 10)
   const version =
@@ -75,6 +89,14 @@ export function DocumentViewerPage() {
         description={data ? DOCUMENT_CATEGORY_LABELS[data.category] : undefined}
         breadcrumbs={[
           { label: 'Inicio', to: '/' },
+          ...(transformerId
+            ? [
+                { label: 'Transformadores auxiliares', to: '/transformadores' },
+                ...(transformer.data
+                  ? [{ label: transformer.data.name, to: `/transformadores/${transformerId}` }]
+                  : []),
+              ]
+            : []),
           ...(asset.data
             ? [
                 {
@@ -84,7 +106,7 @@ export function DocumentViewerPage() {
                 { label: asset.data.name, to: `/motores/${assetId}` },
               ]
             : []),
-          { label: 'Documentación', to: `/motores/${assetId}/documentacion` },
+          { label: 'Documentación', to: folderPath },
           { label: data?.title ?? 'Documento' },
         ]}
       />
@@ -105,7 +127,8 @@ export function DocumentViewerPage() {
             label="Forma de ver el documento"
             tabs={[
               { id: 'original', label: 'Documento original' },
-              { id: 'tabla', label: 'Datos en tabla' },
+              // «Datos en tabla» pasa datos a la ficha del motor: no aplica a transformadores.
+              ...(transformerId ? [] : [{ id: 'tabla', label: 'Datos en tabla' }]),
             ]}
             active={view}
             onChange={(id) => {

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-21 — Confirmación propia al eliminar comentarios y criterios a la vista
+- **Más ancho en toda la aplicación** (pedido del usuario): el contenido de las páginas pasa de 1240 px a 1800 px (`--content-max`). Las gráficas de transformadores se dibujan al ancho real de su espacio, sin encoger la letra, y en pantalla completa usan el alto de la pantalla junto a los criterios.
+- **Tablas de criterios ordenadas y completas sin deslizar:** rangos en lectura sencilla («≥ 25 y < 30», «101–700»; el texto del libro queda en el título de la celda), nombres cortos («Metano»), filas sin rango nombradas debajo y valores centrados por nivel.
+- **Placa de datos del transformador** en un recuadro tipo placa, con los ocho datos transcritos de la hoja «Inicio».
+- **Documentación de los transformadores:** la misma carpeta de los motores en `/transformadores/{id}/documentacion`. Un documento pertenece a un motor o a un transformador (columna `transformer_id`, migración 0015); rutas `GET/POST /api/v1/transformers/{id}/documents`.
+- **Recuadros de motores de cada unidad:** el icono y el nombre van en una franja azul GECELCA con letra blanca (el icono en un círculo blanco), con el nombre más visible y el texto de las señales más grande (pedido del usuario). La franja toma el color del estado más grave del motor (letra negra sobre amarillo y naranja) y late a un ritmo según la gravedad: de 6 s en Normal a 1,1 s en Severo; sin animación si el equipo pide reducir el movimiento. El estado sigue escrito en cada señal.
+- Tabla de criterios de aceptación a la vista de forma opcional (casilla recordada), en una ventana flotante al lado de la gráfica, también en pantalla completa: aceite o cromatografía según la consulta, con la fila del dato elegido resaltada; solo referencia, no califica (pedido del usuario).
+- Al eliminar un comentario de un transformador, la confirmación es una ventana de la aplicación (no el aviso del navegador): cita el comentario y ofrece «No, conservarlo» y «Sí, eliminar» (pedido del usuario).
+
 ## Sin versión — 2026-12-20 — Hoja de vida de los transformadores auxiliares
 - **Transformadores auxiliares U1 y U2** (ADR-027, `docs/modules/TRANSFORMER_HISTORY.md`).
   - Navegación: tarjeta en Inicio, entrada «Transformadores» en el menú y sección en la página de cada unidad.

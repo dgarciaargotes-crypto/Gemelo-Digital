@@ -28,7 +28,9 @@ export interface DocumentVersion {
 
 export interface DocumentItem {
   id: string
-  asset_id: string
+  /** Dueño de la carpeta: un motor o un transformador auxiliar. */
+  asset_id: string | null
+  transformer_id?: string | null
   category: DocumentCategory
   title: string
   document_date: string | null

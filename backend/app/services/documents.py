@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import BinaryIO
 
-from sqlalchemy import or_, select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
@@ -21,6 +21,7 @@ from app.models.document import Document, DocumentVersion
 from app.models.enums import DOCUMENT_CATEGORY_VALUES, DocumentStatus
 from app.services import assets as assets_service
 from app.services import audit
+from app.services import transformers as transformers_service
 from app.services.file_validation import DetectedFile, detect_file
 from app.storage.base import CHUNK_SIZE, StorageError, StorageProvider, storage_key_for
 
@@ -97,18 +98,47 @@ def _store(
     return version
 
 
+@dataclass(frozen=True)
+class Owner:
+    """Dueño de una carpeta: un motor (`asset`) o un transformador auxiliar."""
+
+    kind: str
+    id: str
+
+    @property
+    def noun(self) -> str:
+        return "motor" if self.kind == "asset" else "transformador"
+
+    def matches(self) -> ColumnElement[bool]:
+        column = Document.asset_id if self.kind == "asset" else Document.transformer_id
+        return column == self.id
+
+
+def owner_of(document: Document) -> Owner:
+    if document.transformer_id:
+        return Owner("transformer", document.transformer_id)
+    return Owner("asset", document.asset_id or "")
+
+
+def _resolve_owner(session: Session, asset_id: str | None, transformer_id: str | None) -> Owner:
+    if transformer_id:
+        transformer = transformers_service.get_transformer(session, transformer_id)
+        return Owner("transformer", transformer.id)
+    return Owner("asset", assets_service.get_asset_or_404(session, asset_id or "").id)
+
+
 def _duplicate_warnings(
-    session: Session, asset_id: str, sha256: str, *, exclude_document_id: str | None = None
+    session: Session, owner: Owner, sha256: str, *, exclude_document_id: str | None = None
 ) -> list[str]:
     query = (
         select(Document.title, DocumentVersion.version_number)
         .join(DocumentVersion, DocumentVersion.document_id == Document.id)
-        .where(Document.asset_id == asset_id, DocumentVersion.sha256 == sha256)
+        .where(owner.matches(), DocumentVersion.sha256 == sha256)
     )
     if exclude_document_id:
         query = query.where(Document.id != exclude_document_id)
     return [
-        f"Este archivo es idéntico a «{title}» (versión {number}) de este mismo motor."
+        f"Este archivo es idéntico a «{title}» (versión {number}) de este mismo {owner.noun}."
         for title, number in session.execute(query).all()
     ]
 
@@ -123,8 +153,9 @@ def _clean_notes(notes: str | None) -> str | None:
 def create_document(
     session: Session,
     storage: StorageProvider,
-    asset_id: str,
+    asset_id: str | None,
     *,
+    transformer_id: str | None = None,
     stream: BinaryIO,
     filename: str | None,
     category: str,
@@ -134,7 +165,7 @@ def create_document(
     actor: str,
     max_bytes: int,
 ) -> tuple[Document, list[str]]:
-    asset = assets_service.get_asset_or_404(session, asset_id)
+    owner = _resolve_owner(session, asset_id, transformer_id)
     if category not in DOCUMENT_CATEGORY_VALUES:
         raise ApiError(422, "invalid_category", "La categoría del documento no es válida.")
     ingested = inspect_upload(stream, filename, max_bytes=max_bytes)
@@ -142,10 +173,11 @@ def create_document(
     if len(cleaned_title) > TITLE_MAX_LENGTH:
         raise ApiError(422, "invalid_title", f"El título admite {TITLE_MAX_LENGTH} caracteres.")
     cleaned_notes = _clean_notes(notes)
-    warnings = _duplicate_warnings(session, asset.id, ingested.sha256)
+    warnings = _duplicate_warnings(session, owner, ingested.sha256)
 
     document = Document(
-        asset_id=asset.id,
+        asset_id=owner.id if owner.kind == "asset" else None,
+        transformer_id=owner.id if owner.kind == "transformer" else None,
         category=category,
         title=cleaned_title,
         document_date=document_date,
@@ -165,8 +197,8 @@ def create_document(
     )
     audit.record(
         session,
-        entity_type="asset",
-        entity_id=asset.id,
+        entity_type=owner.kind,
+        entity_id=owner.id,
         action="document_uploaded",
         actor=actor,
         changes={
@@ -210,7 +242,7 @@ def add_version(
         raise ApiError(
             409, "document_version_unchanged", "El archivo es idéntico a la versión vigente."
         )
-    warnings = _duplicate_warnings(session, document.asset_id, ingested.sha256)
+    warnings = _duplicate_warnings(session, owner_of(document), ingested.sha256)
     number = document.current_version.version_number + 1
     version = _store(
         session,
@@ -224,8 +256,8 @@ def add_version(
     )
     audit.record(
         session,
-        entity_type="asset",
-        entity_id=document.asset_id,
+        entity_type=owner_of(document).kind,
+        entity_id=owner_of(document).id,
         action="document_version_added",
         actor=actor,
         changes={
@@ -243,14 +275,15 @@ def add_version(
 
 def list_documents(
     session: Session,
-    asset_id: str,
+    asset_id: str | None,
     *,
+    transformer_id: str | None = None,
     category: str | None = None,
     q: str | None = None,
     include_archived: bool = False,
 ) -> list[Document]:
-    assets_service.get_asset_or_404(session, asset_id)
-    query = select(Document).where(Document.asset_id == asset_id)
+    owner = _resolve_owner(session, asset_id, transformer_id)
+    query = select(Document).where(owner.matches())
     if not include_archived:
         query = query.where(Document.status == DocumentStatus.ACTIVE.value)
     if category:
@@ -279,8 +312,8 @@ def _set_status(
     document.status = status
     audit.record(
         session,
-        entity_type="asset",
-        entity_id=document.asset_id,
+        entity_type=owner_of(document).kind,
+        entity_id=owner_of(document).id,
         action=action,
         actor=actor,
         changes={"document_id": document.id, "title": document.title},
@@ -327,7 +360,7 @@ def rename_document(session: Session, document_id: str, title: str, *, actor: st
         return document
     taken = session.scalar(
         select(Document.id).where(
-            Document.asset_id == document.asset_id,
+            owner_of(document).matches(),
             Document.id != document.id,
             Document.status == DocumentStatus.ACTIVE.value,
             Document.title.ilike(cleaned),
@@ -339,8 +372,8 @@ def rename_document(session: Session, document_id: str, title: str, *, actor: st
     document.title = cleaned
     audit.record(
         session,
-        entity_type="asset",
-        entity_id=document.asset_id,
+        entity_type=owner_of(document).kind,
+        entity_id=owner_of(document).id,
         action="document_renamed",
         actor=actor,
         changes={"document_id": document.id, "before": previous, "after": cleaned},

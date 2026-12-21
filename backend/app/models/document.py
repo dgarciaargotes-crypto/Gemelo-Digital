@@ -42,12 +42,22 @@ class Document(Base):
             "status IN (" + ", ".join(f"'{value}'" for value in DOCUMENT_STATUS_VALUES) + ")",
             name="status",
         ),
+        # Cada carpeta es de un motor o de un transformador auxiliar, nunca de los dos.
+        CheckConstraint(
+            "(asset_id IS NULL) <> (transformer_id IS NULL)",
+            name="single_owner",
+        ),
         Index("ix_documents_asset_status", "asset_id", "status"),
+        Index("ix_documents_transformer_status", "transformer_id", "status"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    asset_id: Mapped[str] = mapped_column(
-        ForeignKey("assets.id", ondelete="RESTRICT"), nullable=False
+    asset_id: Mapped[str | None] = mapped_column(
+        ForeignKey("assets.id", ondelete="RESTRICT"), nullable=True
+    )
+    # Documentación de los transformadores auxiliares (decisión del usuario del 2026-12-21).
+    transformer_id: Mapped[str | None] = mapped_column(
+        ForeignKey("transformers.id", ondelete="RESTRICT"), nullable=True
     )
     category: Mapped[str] = mapped_column(String(30), nullable=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)

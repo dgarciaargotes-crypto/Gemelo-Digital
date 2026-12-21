@@ -256,3 +256,56 @@ def test_workbook_comments_become_regular_comments(client):
     left = {c["id"] for c in client.get(url).json()["items"]}
     assert note["id"] not in left and comment["id"] not in left
     assert client.delete(f"/api/v1/transformer-comments/{note['id']}").status_code == 404
+
+
+PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+
+
+def test_transformer_has_its_own_document_folder(client):
+    """La carpeta de documentación es la de los motores, con el transformador como dueño."""
+    txs = _transformers(client)
+    u1, u2 = txs["TX-AUX-U1"]["id"], txs["TX-AUX-U2"]["id"]
+    url = f"/api/v1/transformers/{u1}/documents"
+
+    uploaded = client.post(
+        url,
+        data={"category": "technical_report"},
+        files={"file": ("placa.pdf", PDF)},
+    )
+    assert uploaded.status_code == 201
+    document = uploaded.json()["document"]
+    assert document["transformer_id"] == u1
+    assert document["asset_id"] is None
+    assert uploaded.json()["warnings"] == []
+
+    # El mismo archivo en la misma carpeta avisa; en la del otro transformador, no.
+    again = client.post(
+        url, data={"category": "technical_report"}, files={"file": ("copia.pdf", PDF)}
+    )
+    assert "de este mismo transformador" in again.json()["warnings"][0]
+    other = client.post(
+        f"/api/v1/transformers/{u2}/documents",
+        data={"category": "technical_report"},
+        files={"file": ("placa.pdf", PDF)},
+    )
+    assert other.json()["warnings"] == []
+
+    listed = client.get(url).json()
+    assert listed["total"] == 2
+    assert {item["title"] for item in listed["items"]} == {"placa.pdf", "copia.pdf"}
+
+    # Renombrar, enviar a la Papelera y descargar funcionan igual que en los motores.
+    doc_id = document["id"]
+    renamed = client.patch(f"/api/v1/documents/{doc_id}", json={"title": "Placa U1"})
+    assert renamed.json()["title"] == "Placa U1.pdf"
+    taken = client.patch(
+        f"/api/v1/documents/{again.json()['document']['id']}", json={"title": "Placa U1"}
+    )
+    assert taken.status_code == 409
+    assert client.post(f"/api/v1/documents/{doc_id}/archive").json()["status"] == "archived"
+    assert client.get(url).json()["total"] == 1
+    assert client.get(url, params={"include_archived": True}).json()["total"] == 2
+    content = client.get(f"/api/v1/documents/{doc_id}/versions/1/content")
+    assert content.content == PDF
+
+    assert client.get("/api/v1/transformers/no-existe/documents").status_code == 404

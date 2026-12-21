@@ -1,4 +1,12 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 
 import { useFullscreen } from '../documents/useFullscreen'
 import { fmtDay, fmtNumber } from './format'
@@ -20,9 +28,15 @@ export interface ChartSeries {
   points: ChartPoint[]
 }
 
-const W = 960
+/** Ancho del dibujo mientras no se conoce el del contenedor (pruebas, primer pintado). */
+const W_DEFAULT = 960
+/** Ancho mínimo: en pantallas angostas la gráfica se desplaza de lado. */
+const W_MIN = 420
 /** Alto por omisión; las gráficas apiladas usan uno menor. */
 const H_DEFAULT = 420
+/** Espacio que dejan en pantalla completa el título, las opciones y los últimos datos. */
+const FULL_RESERVED = 330
+const FULL_H_MAX = 900
 const PAD = { top: 28, bottom: 60 }
 /** Forma por serie: la identidad nunca depende solo del color. */
 const SHAPES = ['circle', 'square', 'triangle', 'diamond'] as const
@@ -192,7 +206,10 @@ export function TrendChart({
   defaultLog = false,
   height = H_DEFAULT,
   yLabel,
+  fullscreenAside,
 }: {
+  /** Ventana que acompaña a la gráfica en pantalla completa (criterios de aceptación). */
+  fullscreenAside?: ReactNode
   title: string
   unit: string | null
   /** Leyenda completa del eje Y (nombre del dato y unidad). Por omisión, la unidad. */
@@ -203,16 +220,42 @@ export function TrendChart({
   /** Alto del dibujo (unidades del viewBox). */
   height?: number
 }) {
-  const H = height
+  const box = useRef<HTMLDivElement>(null)
+  const { active, fallback, toggle } = useFullscreen(box)
+  const full = active || fallback
+  // El dibujo toma el ancho real de su espacio: una unidad del dibujo es un píxel
+  // y la letra conserva su tamaño, sin encogerse ni agrandarse con la ventana.
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
+  const [room, setRoom] = useState<{ w: number; h: number } | null>(null)
+  useEffect(() => {
+    if (!scrollEl || typeof ResizeObserver === 'undefined') return
+    const update = () =>
+      setRoom((prev) => {
+        const w = scrollEl.clientWidth
+        const h = window.innerHeight
+        return prev && prev.w === w && prev.h === h ? prev : { w, h }
+      })
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(scrollEl)
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [scrollEl])
+  const W = room?.w ? Math.max(W_MIN, Math.floor(room.w)) : W_DEFAULT
+  // En pantalla completa la gráfica usa el alto disponible.
+  const H = full && room ? Math.max(height, Math.min(FULL_H_MAX, room.h - FULL_RESERVED)) : height
   const axisText = yLabel ?? unit ?? ''
   const axisLines = axisText ? splitAxisLabel(axisText, H - PAD.top - PAD.bottom) : []
   const padLeft = axisLines.length > 1 ? 104 : 86
-  const box = useRef<HTMLDivElement>(null)
-  const { active, fallback, toggle } = useFullscreen(box)
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [logWanted, setLogWanted] = useState(defaultLog)
   const [labels, setLabels] = useState(true)
   const [focusDate, setFocusDate] = useState<string | null>(null)
+  const [asideOpen, setAsideOpen] = useState(true)
+  const withAside = full && Boolean(fullscreenAside) && asideOpen
   /** Ancho total del dibujo. */
   const WT = W
 
@@ -373,254 +416,279 @@ export function TrendChart({
   const tipY = at.length && scale ? Math.min(...at.map((e) => scale.y(e.p.y))) / H : 0
 
   return (
-    <div ref={box} className={`${styles.chartBox} ${fallback ? styles.chartFallback : ''}`}>
-      <div className={styles.chartBar}>
-        <strong className={styles.chartTitle}>{title}</strong>
-        {series.length > 1 ? (
-          <div className={styles.legend} role="group" aria-label="Series: toque para ocultar">
-            {series.map((s) => (
-              <button
-                key={s.key}
-                type="button"
-                className={styles.legendItem}
-                aria-pressed={!hidden.has(s.key)}
-                title={hidden.has(s.key) ? 'Mostrar esta serie' : 'Ocultar esta serie'}
-                onClick={() =>
-                  setHidden((prev) => {
-                    const next = new Set(prev)
-                    if (next.has(s.key)) next.delete(s.key)
-                    else next.add(s.key)
-                    return next
-                  })
-                }
-              >
-                <SeriesKey shape={shapeOf(s.key)} color={s.color} />
-                {s.label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div className={styles.chartOptions}>
-        <label className={styles.check}>
-          <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
-          Mostrar los números
-        </label>
-        {logAllowed ? (
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={logWanted}
-              onChange={(e) => setLogWanted(e.target.checked)}
-            />
-            Escala logarítmica
-          </label>
-        ) : null}
-        <button type="button" className={styles.smallButton} onClick={toggle}>
-          {active ? 'Salir de pantalla completa' : 'Ver en pantalla completa'}
-        </button>
-      </div>
-      {omitted ? (
-        <p className={styles.muted}>
-          Escala logarítmica:{' '}
-          {omitted === 1
-            ? '1 valor igual a 0 no se dibuja'
-            : `${omitted} valores iguales a 0 no se dibujan`}
-          ; siguen en la tabla.
-        </p>
-      ) : null}
-      {!scale ? (
-        <p className={styles.muted}>Sin valores numéricos para graficar en los años elegidos.</p>
-      ) : (
-        <>
-          <p className={styles.chartHint}>
-            Pase el cursor sobre la gráfica, o haga clic en ella y use las flechas ← →, para ver
-            cada muestra.
-          </p>
-          <div className={styles.chartScroll}>
-            {/* Eje Y a la izquierda, en su propio dibujo. */}
-            <svg
-              viewBox={`0 0 ${padLeft} ${H}`}
-              className={styles.axisColumn}
-              style={{ width: `${(padLeft / W) * 100}%` }}
-              aria-hidden="true"
-            >
-              {scale.ticks.map((v) => (
-                <text
-                  key={v}
-                  x={padLeft - 10}
-                  y={scale.y(v) + 5}
-                  textAnchor="end"
-                  className={styles.axis}
+    <div
+      ref={box}
+      className={`${styles.chartBox} ${fallback ? styles.chartFallback : ''} ${withAside ? styles.chartWithAside : ''}`}
+    >
+      <div className={styles.chartMain}>
+        <div className={styles.chartBar}>
+          <strong className={styles.chartTitle}>{title}</strong>
+          {series.length > 1 ? (
+            <div className={styles.legend} role="group" aria-label="Series: toque para ocultar">
+              {series.map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  className={styles.legendItem}
+                  aria-pressed={!hidden.has(s.key)}
+                  title={hidden.has(s.key) ? 'Mostrar esta serie' : 'Ocultar esta serie'}
+                  onClick={() =>
+                    setHidden((prev) => {
+                      const next = new Set(prev)
+                      if (next.has(s.key)) next.delete(s.key)
+                      else next.add(s.key)
+                      return next
+                    })
+                  }
                 >
-                  {fmtNumber(v)}
-                </text>
+                  <SeriesKey shape={shapeOf(s.key)} color={s.color} />
+                  {s.label}
+                </button>
               ))}
-              {axisLines.map((line, i) => {
-                const x = 18 + i * 19
-                const y = PAD.top + (H - PAD.top - PAD.bottom) / 2
-                return (
-                  <text
-                    key={line}
-                    x={x}
-                    y={y}
-                    className={styles.axisTitle}
-                    transform={`rotate(-90 ${x} ${y})`}
-                    textAnchor="middle"
-                  >
-                    {line}
-                  </text>
-                )
-              })}
-            </svg>
-            <div className={styles.plotWrap} style={{ width: `${((WT - padLeft) / W) * 100}%` }}>
+            </div>
+          ) : null}
+        </div>
+        <div className={styles.chartOptions}>
+          <label className={styles.check}>
+            <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
+            Mostrar los números
+          </label>
+          {logAllowed ? (
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={logWanted}
+                onChange={(e) => setLogWanted(e.target.checked)}
+              />
+              Escala logarítmica
+            </label>
+          ) : null}
+          {full && fullscreenAside && !asideOpen ? (
+            <button type="button" className={styles.smallButton} onClick={() => setAsideOpen(true)}>
+              Ver los criterios
+            </button>
+          ) : null}
+          <button type="button" className={styles.smallButton} onClick={toggle}>
+            {full ? 'Salir de pantalla completa' : 'Ver en pantalla completa'}
+          </button>
+        </div>
+        {omitted ? (
+          <p className={styles.muted}>
+            Escala logarítmica:{' '}
+            {omitted === 1
+              ? '1 valor igual a 0 no se dibuja'
+              : `${omitted} valores iguales a 0 no se dibujan`}
+            ; siguen en la tabla.
+          </p>
+        ) : null}
+        {!scale ? (
+          <p className={styles.muted}>Sin valores numéricos para graficar en los años elegidos.</p>
+        ) : (
+          <>
+            <p className={styles.chartHint}>
+              Pase el cursor sobre la gráfica, o haga clic en ella y use las flechas ← →, para ver
+              cada muestra.
+            </p>
+            <div className={styles.chartScroll} ref={setScrollEl}>
+              {/* Eje Y a la izquierda, en su propio dibujo. */}
               <svg
-                viewBox={`${padLeft} 0 ${WT - padLeft} ${H}`}
-                className={styles.chart}
-                role="img"
-                tabIndex={0}
-                aria-label={`${title}: ${all.length} valores entre ${fmtDay(firstDate)} y ${fmtDay(lastDate)}`}
-                onMouseMove={onMove}
-                onMouseLeave={() => setFocusDate(null)}
-                onKeyDown={onKey}
-                onBlur={() => setFocusDate(null)}
+                viewBox={`0 0 ${padLeft} ${H}`}
+                className={styles.axisColumn}
+                style={{ width: `${(padLeft / W) * 100}%` }}
+                aria-hidden="true"
               >
                 {scale.ticks.map((v) => (
-                  <line
+                  <text
                     key={v}
-                    x1={padLeft}
-                    x2={WT - padRight}
-                    y1={scale.y(v)}
-                    y2={scale.y(v)}
-                    className={styles.grid}
-                  />
-                ))}
-                {years.map((y) => {
-                  const x = scale.x(`${y}-01-01`)
-                  return (
-                    <g key={y}>
-                      <line
-                        x1={x}
-                        x2={x}
-                        y1={H - PAD.bottom}
-                        y2={H - PAD.bottom + 6}
-                        className={styles.tick}
-                      />
-                      <text
-                        x={x}
-                        y={H - PAD.bottom + 26}
-                        textAnchor="middle"
-                        className={styles.axis}
-                      >
-                        {y}
-                      </text>
-                    </g>
-                  )
-                })}
-                <line
-                  x1={padLeft}
-                  x2={WT - padRight}
-                  y1={H - PAD.bottom}
-                  y2={H - PAD.bottom}
-                  className={styles.baseline}
-                />
-                {focusDate ? (
-                  <line
-                    x1={scale.x(focusDate)}
-                    x2={scale.x(focusDate)}
-                    y1={PAD.top - 6}
-                    y2={H - PAD.bottom}
-                    className={styles.crosshair}
-                  />
-                ) : null}
-                {visible.map((s) => (
-                  <g key={s.key}>
-                    <polyline
-                      fill="none"
-                      style={{ stroke: s.color }}
-                      strokeWidth={2.5}
-                      strokeLinejoin="round"
-                      points={s.points.map((p) => `${scale.x(p.date)},${scale.y(p.y)}`).join(' ')}
-                    />
-                    {s.points.map((p, i) => (
-                      <Marker
-                        key={`${p.date}-${i}`}
-                        shape={shapeOf(s.key)}
-                        x={scale.x(p.date)}
-                        y={scale.y(p.y)}
-                        r={p.date === focusDate ? 7.5 : 5}
-                        color={s.color}
-                        hollow={Boolean(p.bound)}
-                      />
-                    ))}
-                  </g>
-                ))}
-                {endLabels.map(({ s, y }) => (
-                  <text key={s.key} x={WT - padRight + 12} y={y} className={styles.endLabel}>
-                    {s.label}
+                    x={padLeft - 10}
+                    y={scale.y(v) + 5}
+                    textAnchor="end"
+                    className={styles.axis}
+                  >
+                    {fmtNumber(v)}
                   </text>
                 ))}
-                {pointLabels.map((l) => (
-                  <g key={l.key} aria-hidden="true">
-                    {l.leader ? (
-                      <line
-                        x1={l.px}
-                        y1={l.py}
-                        x2={l.x}
-                        y2={l.y + (l.y < l.py ? BOX_H / 2 : -BOX_H / 2)}
-                        className={styles.valueLeader}
-                      />
-                    ) : null}
-                    <rect
-                      x={l.x - l.w / 2}
-                      y={l.y - BOX_H / 2}
-                      width={l.w}
-                      height={BOX_H}
-                      rx={5}
-                      className={styles.valueBox}
-                    />
-                    <text x={l.x} y={l.y + 3.8} textAnchor="middle" className={styles.valueText}>
-                      {l.text}
+                {axisLines.map((line, i) => {
+                  const x = 18 + i * 19
+                  const y = PAD.top + (H - PAD.top - PAD.bottom) / 2
+                  return (
+                    <text
+                      key={line}
+                      x={x}
+                      y={y}
+                      className={styles.axisTitle}
+                      transform={`rotate(-90 ${x} ${y})`}
+                      textAnchor="middle"
+                    >
+                      {line}
                     </text>
-                  </g>
-                ))}
+                  )
+                })}
               </svg>
-              {focusDate && at.length ? (
-                <div
-                  className={styles.tooltip}
-                  style={{
-                    left: `${tipX * 100}%`,
-                    top: `${tipY * 100}%`,
-                    // Cerca de los bordes, el recuadro se abre hacia dentro.
-                    transform: `translate(${tipX > 0.6 ? 'calc(-100% - 16px)' : tipX < 0.3 ? '16px' : '-50%'}, ${tipY < 0.4 ? '18px' : 'calc(-100% - 16px)'})`,
-                  }}
-                  role="status"
+              <div className={styles.plotWrap} style={{ width: `${((WT - padLeft) / W) * 100}%` }}>
+                <svg
+                  viewBox={`${padLeft} 0 ${WT - padLeft} ${H}`}
+                  className={styles.chart}
+                  role="img"
+                  tabIndex={0}
+                  aria-label={`${title}: ${all.length} valores entre ${fmtDay(firstDate)} y ${fmtDay(lastDate)}`}
+                  onMouseMove={onMove}
+                  onMouseLeave={() => setFocusDate(null)}
+                  onKeyDown={onKey}
+                  onBlur={() => setFocusDate(null)}
                 >
-                  <span className={styles.tooltipDate}>{fmtDay(focusDate)}</span>
-                  {at.map(({ s, p }) => (
-                    <span key={s.key} className={styles.tooltipRow}>
-                      {multi ? <SeriesKey shape={shapeOf(s.key)} color={s.color} /> : null}
-                      <strong>
-                        {p.bound ?? fmtNumber(p.y)}
-                        {unit ? ` ${unit}` : ''}
-                      </strong>
-                      {multi ? <span>{s.label}</span> : null}
-                    </span>
+                  {scale.ticks.map((v) => (
+                    <line
+                      key={v}
+                      x1={padLeft}
+                      x2={WT - padRight}
+                      y1={scale.y(v)}
+                      y2={scale.y(v)}
+                      className={styles.grid}
+                    />
                   ))}
-                  {at.some((e) => e.p.bound) ? (
-                    <em>Resultado informado como cota; se dibuja con punto hueco.</em>
+                  {years.map((y) => {
+                    const x = scale.x(`${y}-01-01`)
+                    return (
+                      <g key={y}>
+                        <line
+                          x1={x}
+                          x2={x}
+                          y1={H - PAD.bottom}
+                          y2={H - PAD.bottom + 6}
+                          className={styles.tick}
+                        />
+                        <text
+                          x={x}
+                          y={H - PAD.bottom + 26}
+                          textAnchor="middle"
+                          className={styles.axis}
+                        >
+                          {y}
+                        </text>
+                      </g>
+                    )
+                  })}
+                  <line
+                    x1={padLeft}
+                    x2={WT - padRight}
+                    y1={H - PAD.bottom}
+                    y2={H - PAD.bottom}
+                    className={styles.baseline}
+                  />
+                  {focusDate ? (
+                    <line
+                      x1={scale.x(focusDate)}
+                      x2={scale.x(focusDate)}
+                      y1={PAD.top - 6}
+                      y2={H - PAD.bottom}
+                      className={styles.crosshair}
+                    />
                   ) : null}
-                  {at[0].p.note ? <span className={styles.tooltipNote}>{at[0].p.note}</span> : null}
-                  {!multi && at[0].p.source ? <small>Origen: {at[0].p.source}</small> : null}
-                </div>
-              ) : null}
+                  {visible.map((s) => (
+                    <g key={s.key}>
+                      <polyline
+                        fill="none"
+                        style={{ stroke: s.color }}
+                        strokeWidth={2.5}
+                        strokeLinejoin="round"
+                        points={s.points.map((p) => `${scale.x(p.date)},${scale.y(p.y)}`).join(' ')}
+                      />
+                      {s.points.map((p, i) => (
+                        <Marker
+                          key={`${p.date}-${i}`}
+                          shape={shapeOf(s.key)}
+                          x={scale.x(p.date)}
+                          y={scale.y(p.y)}
+                          r={p.date === focusDate ? 7.5 : 5}
+                          color={s.color}
+                          hollow={Boolean(p.bound)}
+                        />
+                      ))}
+                    </g>
+                  ))}
+                  {endLabels.map(({ s, y }) => (
+                    <text key={s.key} x={WT - padRight + 12} y={y} className={styles.endLabel}>
+                      {s.label}
+                    </text>
+                  ))}
+                  {pointLabels.map((l) => (
+                    <g key={l.key} aria-hidden="true">
+                      {l.leader ? (
+                        <line
+                          x1={l.px}
+                          y1={l.py}
+                          x2={l.x}
+                          y2={l.y + (l.y < l.py ? BOX_H / 2 : -BOX_H / 2)}
+                          className={styles.valueLeader}
+                        />
+                      ) : null}
+                      <rect
+                        x={l.x - l.w / 2}
+                        y={l.y - BOX_H / 2}
+                        width={l.w}
+                        height={BOX_H}
+                        rx={5}
+                        className={styles.valueBox}
+                      />
+                      <text x={l.x} y={l.y + 3.8} textAnchor="middle" className={styles.valueText}>
+                        {l.text}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+                {focusDate && at.length ? (
+                  <div
+                    className={styles.tooltip}
+                    style={{
+                      left: `${tipX * 100}%`,
+                      top: `${tipY * 100}%`,
+                      // Cerca de los bordes, el recuadro se abre hacia dentro.
+                      transform: `translate(${tipX > 0.6 ? 'calc(-100% - 16px)' : tipX < 0.3 ? '16px' : '-50%'}, ${tipY < 0.4 ? '18px' : 'calc(-100% - 16px)'})`,
+                    }}
+                    role="status"
+                  >
+                    <span className={styles.tooltipDate}>{fmtDay(focusDate)}</span>
+                    {at.map(({ s, p }) => (
+                      <span key={s.key} className={styles.tooltipRow}>
+                        {multi ? <SeriesKey shape={shapeOf(s.key)} color={s.color} /> : null}
+                        <strong>
+                          {p.bound ?? fmtNumber(p.y)}
+                          {unit ? ` ${unit}` : ''}
+                        </strong>
+                        {multi ? <span>{s.label}</span> : null}
+                      </span>
+                    ))}
+                    {at.some((e) => e.p.bound) ? (
+                      <em>Resultado informado como cota; se dibuja con punto hueco.</em>
+                    ) : null}
+                    {at[0].p.note ? (
+                      <span className={styles.tooltipNote}>{at[0].p.note}</span>
+                    ) : null}
+                    {!multi && at[0].p.source ? <small>Origen: {at[0].p.source}</small> : null}
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
-          {shown.map((s) => (
-            <LastValues key={s.key} label={multi ? s.label : null} points={s.points} unit={unit} />
-          ))}
-        </>
-      )}
+            {shown.map((s) => (
+              <LastValues
+                key={s.key}
+                label={multi ? s.label : null}
+                points={s.points}
+                unit={unit}
+              />
+            ))}
+          </>
+        )}
+      </div>
+      {withAside ? (
+        <aside className={styles.fullscreenAside}>
+          <button type="button" className={styles.smallButton} onClick={() => setAsideOpen(false)}>
+            Ocultar los criterios
+          </button>
+          {fullscreenAside}
+        </aside>
+      ) : null}
     </div>
   )
 }

@@ -692,22 +692,147 @@
   }
 }
 
-.plateStrip {
+/* Placa de datos y acceso a la documentación, bajo el título del transformador. */
+.plateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .plateRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Como una placa metálica: marco azul oscuro, rótulos pequeños y cifras grandes. */
+.nameplate {
+  display: grid;
+  gap: var(--space-3);
+  border: 2px solid var(--brand-dark-blue);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: inset 0 0 0 4px var(--color-surface-subtle);
+}
+
+.nameplateHead {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
+  border-bottom: 2px solid var(--brand-dark-blue);
+  padding-bottom: var(--space-2);
 }
 
-.plateChip {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-chip);
-  padding: 2px 12px;
-  font-size: 0.8125rem;
-  background: var(--color-surface);
-}
-
-.plateChip strong {
+.nameplateTitle {
+  margin: 0;
+  font-size: 1.25rem;
   color: var(--color-heading);
+}
+
+.nameplateBrand {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--brand-dark-blue);
+}
+
+:global([data-theme='dark']) .nameplateBrand {
+  color: var(--color-heading);
+}
+
+.nameplateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.nameplateItem {
+  display: grid;
+  gap: 2px;
+  border-left: 3px solid var(--brand-blue);
+  padding-left: var(--space-2);
+}
+
+.nameplateItem dt {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.nameplateItem dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.nameplateItem dd small {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.nameplateNote {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+/* Tarjeta de la carpeta de documentación, como la del menú de cada motor. */
+.docsCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.docsCard:hover {
+  border-color: var(--brand-blue);
+  box-shadow: 0 10px 24px rgba(0, 47, 109, 0.14);
+}
+
+.docsCard:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 3px;
+}
+
+.docsIcon {
+  width: 40px;
+  height: 40px;
+  color: var(--brand-blue);
+}
+
+.docsTitle {
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--color-heading);
+}
+
+.docsText {
+  color: var(--color-text-muted);
+}
+
+.docsCount {
+  font-weight: 700;
+}
+
+.docsAction {
+  margin-top: auto;
+  font-weight: 700;
+  color: var(--color-link);
 }
 
 .chart:focus-visible {
@@ -1237,4 +1362,211 @@
   overflow-wrap: anywhere;
   line-height: 1.5;
   color: var(--color-text);
+}
+
+/* Comentario que se va a eliminar, citado en la ventana de confirmación. */
+.deleteQuote {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--brand-blue);
+  border-radius: 8px;
+  background: var(--color-surface-subtle);
+}
+
+/* Criterios de aceptación a la vista (opcional), junto a la consulta. */
+.criteriaToggle {
+  margin-top: var(--space-3);
+  font-weight: 700;
+}
+
+.criteriaPanel {
+  display: grid;
+  gap: var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+
+.criteriaTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-heading);
+}
+
+.criteriaCaption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--space-2);
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.criteriaGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Rangos centrados bajo su nivel; un intervalo puede ocupar dos renglones. */
+.criteriaTable td {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid var(--color-border);
+}
+
+.criteriaTable thead th:not(:first-child) {
+  text-align: center;
+  white-space: normal;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.criteriaTable tbody th {
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.criteriaPart {
+  white-space: nowrap;
+}
+
+.criteriaEmpty {
+  color: var(--color-text-muted);
+}
+
+.criteriaNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Fila del dato elegido. */
+.criteriaTable tr.criteriaCurrent > * {
+  background: var(--color-info-bg);
+  font-weight: 700;
+}
+
+.criteriaTable tr.criteriaCurrent > th {
+  box-shadow: inset 6px 0 0 var(--color-link);
+}
+
+/* Ventana de criterios flotando al lado de la consulta. */
+.criteriaLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 450px);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.criteriaMain {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.criteriaFloat {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  border-radius: var(--radius-card);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+}
+
+.criteriaHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* En la ventana lateral la tabla va más compacta. */
+.criteriaFloat .criteriaPanel,
+.fullscreenAside .criteriaPanel {
+  padding: var(--space-3);
+}
+
+.criteriaFloat .criteriaTable th,
+.criteriaFloat .criteriaTable td,
+.fullscreenAside .criteriaTable th,
+.fullscreenAside .criteriaTable td {
+  padding: 5px 6px;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+
+/* Ventana compacta: cabe completa en la pantalla sin deslizar. */
+.criteriaFloat .criteriaPanel > .muted,
+.fullscreenAside .criteriaPanel > .muted {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.criteriaFloat .criteriaCaption,
+.fullscreenAside .criteriaCaption {
+  padding-bottom: var(--space-1);
+}
+
+.criteriaFloat .criteriaTable th,
+.criteriaFloat .criteriaTable td,
+.fullscreenAside .criteriaTable th,
+.fullscreenAside .criteriaTable td {
+  white-space: normal;
+}
+
+/* Con las dos tablas (vista «Tabla por año») la ventana es más alta que la
+   pantalla: deja de flotar para leerse entera bajando por la página. */
+.criteriaFloat:has(.criteriaGroup + .criteriaGroup) {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 1200px) {
+  .criteriaLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .criteriaFloat {
+    order: -1;
+    position: static;
+    max-height: none;
+    box-shadow: none;
+  }
+}
+
+/* Pantalla completa: la gráfica y, a su lado, la ventana de criterios. */
+.chartMain {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartWithAside {
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 30vw, 520px);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.fullscreenAside {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow: auto;
+}
+
+.fullscreenAside .criteriaPanel {
+  justify-self: stretch;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+}
+
+/* Nombre del parámetro con ancho suficiente para no partirse en muchos renglones. */
+.criteriaFloat .criteriaTable tbody th,
+.fullscreenAside .criteriaTable tbody th {
+  min-width: 88px;
 }

@@ -28,7 +28,11 @@ import { NormativeCatalogPage } from './pages/NormativeCatalogPage'
 import { NormativesPage } from './pages/NormativesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TestCatalogPage } from './pages/TestCatalogPage'
-import { TransformerPage, TransformersPage } from './pages/transformer/TransformerPages'
+import {
+  TransformerDocumentationPage,
+  TransformerPage,
+  TransformersPage,
+} from './pages/transformer/TransformerPages'
 import { UnitPage } from './pages/UnitPage'
 
 export function App() {
@@ -56,6 +60,14 @@ export function App() {
         <Route path="motores/:assetId/pruebas/:categoria" element={<MotorTestCategoryPage />} />
         <Route path="transformadores" element={<TransformersPage />} />
         <Route path="transformadores/:transformerId" element={<TransformerPage />} />
+        <Route
+          path="transformadores/:transformerId/documentacion"
+          element={<TransformerDocumentationPage />}
+        />
+        <Route
+          path="transformadores/:transformerId/documentacion/:documentId"
+          element={<DocumentViewerPage />}
+        />
         <Route path="documentacion" element={<DocumentationPage />} />
         <Route path="normativas" element={<NormativesPage />} />
         <Route path="configuracion" element={<SettingsPage />} />

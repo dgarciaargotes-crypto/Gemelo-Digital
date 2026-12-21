@@ -22,6 +22,7 @@ El modelo debe soportar más de 30 motores y crecer sin cambiar estructura cada 
 - Evita campos rígidos o cambios de esquema constantes para datos de fabricante que varíen por motor.
 
 ### 5. Document
+- Dueño: `asset_id` (motor) o `transformer_id` (transformador auxiliar, desde el 2026-12-21, migración 0015); exactamente uno de los dos (`ck_documents_single_owner`).
 - `id`, `asset_id` nullable si aún no se ha asignado, `category`, `original_filename`, `mime_type`, `extension`, `size_bytes`, `sha256`, `storage_provider`, `storage_key`, `uploaded_by`, `uploaded_at`, `document_date` nullable, `source`, `version`, `parent_document_id` para derivado y `processing_status`.
 - Categorías: placa, datasheet, manual, plano, informe de prueba, termografía, vibración, orden/intervención, procedimiento, norma/referencia autorizada, otro.
 - `storage_key` no debe contener credenciales ni public URLs.

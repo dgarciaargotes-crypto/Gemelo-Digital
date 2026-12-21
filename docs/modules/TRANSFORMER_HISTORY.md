@@ -17,7 +17,9 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
 - **Página de la unidad:** sección «Transformador auxiliar».
 - **`/transformadores`:** un recuadro por transformador.
 - **`/transformadores/{id}`** (rediseño del 2026-12-20: lo usarán personas mayores, así que todo se hace en tres pasos numerados, con botones grandes y textos explícitos):
-  - **Cabecera:** nombre, unidad, placa (chips), «Añadir prueba» e «Importar hoja de vida (Excel)».
+  - **Cabecera:** nombre, unidad, «Añadir prueba» e «Importar hoja de vida (Excel)».
+  - **Placa de datos** (pedido del usuario del 2026-12-21): recuadro con marco azul oscuro como una placa metálica; la marca arriba a la derecha y cada dato con su rótulo pequeño y la cifra grande. Todo se transcribe de la hoja «Inicio»: la unidad del rótulo entre paréntesis pasa al lado de la cifra («Potencia (MVA)» → «17 MVA», «KV» se escribe «kV»), las cifras con unidad llevan coma decimal y el número de serie va tal cual. «Nº serie» se muestra como «Número de serie» porque la letra de la aplicación confunde «º» con «o».
+  - **Documentación** (pedido del usuario del 2026-12-21): tarjeta al lado de la placa con el número de archivos y «Abrir la carpeta», que lleva a `/transformadores/{id}/documentacion`. Es la **misma carpeta de los motores** (FR-13, regla 33): se arrastran archivos o carpetas completas y se guardan tal cual, doble clic abre el visor con pestañas, se renombran y «Eliminar» los lleva a la Papelera. «Detalles y versiones» abre `/transformadores/{id}/documentacion/{documento}`, sin la vista «Datos en tabla», que solo aplica a la ficha de un motor.
   - **Paso 1, «¿Qué años quiere ver?»:**
     - la página abre con todo el historial (el usuario pidió quitar los botones «Último año», «Últimos 5 años» y «Últimos 10 años»);
     - dos listas, «Desde el año» y «hasta el año»; si quedan al revés, se intercambian solas;
@@ -34,6 +36,7 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
       - Un clic en el título de una columna la ordena y otro invierte el orden; las celdas vacías van siempre al final.
       - Filtros: grupos de datos que se muestran, origen (Excel o digitada) y búsqueda por fecha, laboratorio, informe o comentario.
     - Placa, criterios y notas.
+  - **Criterios de aceptación a la vista (opcional, pedido del usuario):** casilla «Mostrar la tabla de criterios de aceptación» bajo el paso 2, desmarcada por omisión y recordada en el navegador. Marcada, muestra la tabla del libro (hoja «Inicio») en una ventana flotante al lado derecho de la gráfica, que se queda fija al bajar por la página y tiene «Ocultar» (desmarca la casilla); en pantallas de menos de 1200 px va encima de la consulta. En pantalla completa la ventana acompaña a la gráfica, con «Ocultar los criterios» y «Ver los criterios». Las tablas se leen completas sin deslizar: rangos en lectura sencilla («≥ 25 y < 30» en vez de «[ 25 , 30 )», «101–700»; el texto del libro queda en el título de cada celda), nombres sin el «Contenido de» repetido, y las filas sin ningún rango se nombran debajo («Sin rangos en el libro: …»). Con las dos tablas, la ventana deja de flotar para leerse entera bajando por la página. Tablas según la consulta: la del análisis dieléctrico y fisicoquímico en «Análisis del aceite», la de cromatografía de gases en gases, Rogers y Dornenburg, y las dos en la tabla por año. La fila del dato elegido se resalta. Es solo referencia: no califica muestras (regla 48).
   - **Paso 3 (aceite y gases), «Elija el dato»:** una tarjeta por parámetro; el nombre va en grande, debajo el último valor y «Última muestra: fecha». Al elegirla, la página baja sola hasta la gráfica.
   - **Gráfica:**
     - letra grande y una línea vertical que sigue al cursor, o a las flechas ← → después de hacer clic;
@@ -42,11 +45,12 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
     - la cifra de cada muestra se ve por omisión (pedido del usuario) en un recuadro azul GECELCA pequeño y redondeado, con texto blanco de 11 px; se coloca encima o debajo del punto sin pisar las demás y, si queda lejos, una línea fina la une a su punto;
     - el eje Y lleva la leyenda completa: nombre del dato y unidad («Contenido de agua (ppm)»), o «Relación CH₄/H₂» en Rogers y Dornenburg; si no cabe, se parte en dos renglones;
     - opciones «Mostrar los números» (marcada al abrir), «Escala logarítmica» y «Ver en pantalla completa»;
+    - el dibujo toma el ancho real de su espacio (un punto del dibujo es un píxel), así la letra conserva su tamaño; en pantalla completa usa además el alto disponible de la pantalla;
     - bajo cada gráfica, una franja larga «Últimos 5 datos» con valor, unidad y fecha de las cinco muestras más recientes de los años elegidos, de la más antigua a la más reciente («Más reciente» resaltada);
     - las cotas («<11,3») se dibujan con punto hueco.
   - **Rogers y Dornenburg** (pedido del usuario): una gráfica por relación, una debajo de otra, cada una con su propia escala.
   - **Debajo de la gráfica:** «Ver la tabla de datos» (origen Excel o Digitada, notas y «Eliminar» solo en las digitadas).
-  - **Comentarios** (ADR-027 §8), como en YouTube: fecha del comentario (hoy por omisión), cuadro de texto, «Cancelar» y «Comentar». La lista va del más reciente al más antiguo, con autor, fecha y origen. Se eliminan con «Eliminar» (pide confirmación). Los comentarios del Excel se copian al importar el libro como comentarios normales, con la fecha de su muestra, y también se eliminan; las notas de una prueba digitada se muestran y se eliminan con su prueba. API: `GET/POST /transformers/{id}/comments` y `DELETE /transformer-comments/{id}`.
+  - **Comentarios** (ADR-027 §8), como en YouTube: fecha del comentario (hoy por omisión), cuadro de texto, «Cancelar» y «Comentar». La lista va del más reciente al más antiguo, con autor, fecha y origen. Se eliminan con «Eliminar», que abre una ventana de confirmación propia de la aplicación (no la del navegador) con el comentario citado y los botones «No, conservarlo» y «Sí, eliminar». Los comentarios del Excel se copian al importar el libro como comentarios normales, con la fecha de su muestra, y también se eliminan; las notas de una prueba digitada se muestran y se eliminan con su prueba. API: `GET/POST /transformers/{id}/comments` y `DELETE /transformer-comments/{id}`.
   - **Color propio por variable** (ADR-027 §7): la tarjeta del dato lleva una franja de su color y su gráfica usa el mismo color, en una tarjeta con franja superior. Lo que sigue aplica solo a las series sin color propio.
   - **Colores:** paleta GECELCA en orden fijo. En el tema oscuro se usa otro orden de la misma paleta (#91D9EA, #00A54E, #D9D9D9, #0050B6) porque #002F6D y #7F7F7F no se ven sobre el fondo oscuro. Se comprobó con el validador de paletas de la skill dataviz: la separación entre series pasa. La paleta de marca no cumple la banda de luminosidad, por eso se añaden las formas y los nombres al final de cada línea.
 
@@ -70,6 +74,8 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
 | DELETE | `/api/v1/transformer-samples/{id}` | solo digitadas (409 si viene del libro) |
 | POST | `/api/v1/transformers/{id}/imports` | libro `.xlsx` (máximo 60 MB; 409 si se repite; 415 si es `.xls`; 422 si es de otra unidad o no tiene muestras) |
 | GET | `/api/v1/transformer-imports/{id}/file` | descarga del original |
+| GET | `/api/v1/transformers/{id}/documents` | carpeta de documentación (mismos filtros que la de un motor) |
+| POST | `/api/v1/transformers/{id}/documents` | cargar un original a la carpeta; versiones, nombre, Papelera y descarga usan las rutas `/api/v1/documents/{id}` de siempre |
 
 ## 5. Reglas
 

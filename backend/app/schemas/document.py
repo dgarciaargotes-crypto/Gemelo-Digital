@@ -26,7 +26,8 @@ class DocumentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    asset_id: str
+    asset_id: str | None
+    transformer_id: str | None = None
     category: str
     title: str
     document_date: date | None

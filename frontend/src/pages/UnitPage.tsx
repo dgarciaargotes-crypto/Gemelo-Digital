@@ -280,8 +280,13 @@ export function UnitPage() {
                     className={
                       motor.status === 'retired' ? `${styles.tile} ${styles.retired}` : styles.tile
                     }
-                    style={top ? ({ '--tile-accent': top.color } as CSSProperties) : undefined}
+                    style={
+                      top
+                        ? ({ '--tile-accent': top.color, '--tile-ink': top.ink } as CSSProperties)
+                        : undefined
+                    }
                     data-accent={top ? 'true' : undefined}
+                    data-level={top?.level}
                     to={`/motores/${motor.id}`}
                   >
                     <span className={styles.tileName}>
@@ -341,20 +346,25 @@ export function UnitPage() {
 }
 
 // Gravedad y color (paleta GECELCA, AGENTS 45) de cada estado o alarma del software.
-const SEVERITY: Record<string, { rank: number; color: string }> = {
-  NORMAL: { rank: 1, color: '#00a54e' },
-  verde: { rank: 1, color: '#00a54e' },
-  OBSERVACION: { rank: 2, color: '#0050b6' },
-  PRECAUCION: { rank: 3, color: '#ffc20e' },
-  amarillo: { rank: 3, color: '#ffc20e' },
-  naranja: { rank: 3.5, color: '#eb751b' },
-  SEVERO: { rank: 4, color: '#d62828' },
-  rojo: { rank: 4, color: '#d62828' },
+// `ink`: letra sobre ese color (negra sobre amarillo y naranja, AGENTS 45). `level`: ritmo
+// de la animación del recuadro, más rápido cuanto más grave (UnitPage.module.css).
+const NORMAL_SEV = { rank: 1, color: '#00a54e', ink: '#ffffff', level: 'normal' }
+const YELLOW_SEV = { rank: 3, color: '#ffc20e', ink: '#000000', level: 'precaucion' }
+const RED_SEV = { rank: 4, color: '#d62828', ink: '#ffffff', level: 'severo' }
+const SEVERITY: Record<string, { rank: number; color: string; ink: string; level: string }> = {
+  NORMAL: NORMAL_SEV,
+  verde: NORMAL_SEV,
+  OBSERVACION: { rank: 2, color: '#0050b6', ink: '#ffffff', level: 'observacion' },
+  PRECAUCION: YELLOW_SEV,
+  amarillo: YELLOW_SEV,
+  naranja: { rank: 3.5, color: '#eb751b', ink: '#000000', level: 'alarma' },
+  SEVERO: RED_SEV,
+  rojo: RED_SEV,
 }
 
 /** La señal más grave del motor: el recuadro toma su color (el nombre sigue escrito). */
 function worstSignal(signals: Record<SignalKey, Signal | null>) {
-  let best: { rank: number; color: string; label: string } | null = null
+  let best: { rank: number; color: string; ink: string; level: string; label: string } | null = null
   for (const { key, label } of SIGNALS) {
     const signal = signals[key]
     const severity = signal?.code ? SEVERITY[signal.code] : undefined

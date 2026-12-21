@@ -1,5 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { documentsApi } from '../../src/features/documents/api'
+import {
+  TransformerDocumentationPage,
+  TransformerPage,
+} from '../../src/pages/transformer/TransformerPages'
 
 import { AddSampleButton } from '../../src/features/transformers/AddSampleWizard'
 import { CommentsSection } from '../../src/features/transformers/Comments'
@@ -282,6 +289,80 @@ describe('transformadores: periodo «desde–hasta»', () => {
     expect(screen.getByText(/Se muestran/)).toHaveTextContent('3 muestras')
   })
 
+  it('la tabla de criterios es opcional, se recuerda y resalta el dato elegido', () => {
+    window.localStorage.removeItem('gemelo.transformadores.criterios')
+    const withCriteria: TransformerDetail = {
+      ...DETAIL,
+      criteria: [
+        {
+          grupo: 'Análisis dieléctrico y fisicoquímico',
+          parametro: 'Rigidez dieléctrica',
+          niveles: [
+            { nombre: 'Aceptable', rango: '>=30' },
+            { nombre: 'Cuestionable', rango: '[ 25 , 30 )' },
+            { nombre: 'Inaceptable', rango: '<25' },
+          ],
+          fuente: 'Inicio!A7',
+        },
+        {
+          grupo: 'Análisis dieléctrico y fisicoquímico',
+          parametro: 'Índice de calidad',
+          niveles: [
+            { nombre: 'Aceptable', rango: null },
+            { nombre: 'Cuestionable', rango: null },
+            { nombre: 'Inaceptable', rango: null },
+          ],
+          fuente: 'Inicio!A12',
+        },
+        {
+          grupo: 'Cromatografía de gases',
+          parametro: 'Contenido de metano',
+          niveles: [
+            { nombre: 'Satisfactorio', rango: '<120' },
+            { nombre: 'Sobre lo normal', rango: '121 - 400' },
+          ],
+          fuente: 'Inicio!H9',
+        },
+      ],
+    }
+    const { unmount } = render(
+      <TransformerHistory detail={withCriteria} samples={samples} onChanged={() => undefined} />,
+    )
+    const toggle = screen.getByLabelText('Mostrar la tabla de criterios de aceptación')
+    expect(toggle).not.toBeChecked()
+    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
+    fireEvent.click(toggle)
+    const panel = screen.getByRole('region', { name: 'Criterios de aceptación' })
+    // En «Análisis del aceite» va solo la tabla del aceite, con la fila del dato elegido.
+    expect(panel).toHaveTextContent('Rigidez dieléctrica')
+    expect(panel).not.toHaveTextContent('Metano')
+    const row = panel.querySelector('tr[aria-current]')
+    expect(row).toHaveTextContent('Rigidez dieléctrica')
+    // Rangos en lectura sencilla; el texto del libro queda en el título de la celda.
+    expect(row).toHaveTextContent('≥ 30')
+    expect(row).toHaveTextContent('≥ 25 y < 30')
+    expect(screen.getByTitle('En el libro: [ 25 , 30 )')).toBeInTheDocument()
+    // La fila sin rangos no ocupa la tabla: se nombra debajo.
+    expect(panel.querySelectorAll('tbody tr')).toHaveLength(1)
+    expect(panel).toHaveTextContent('Sin rangos en el libro: Índice de calidad.')
+    unmount()
+    render(
+      <TransformerHistory detail={withCriteria} samples={samples} onChanged={() => undefined} />,
+    )
+    expect(screen.getByLabelText('Mostrar la tabla de criterios de aceptación')).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: /Relaciones de Rogers/ }))
+    const gases = screen.getByRole('region', { name: 'Criterios de aceptación' })
+    // Sin el «Contenido de» que repite el libro en cada gas.
+    expect(gases).toHaveTextContent('Metano')
+    expect(gases).not.toHaveTextContent('Contenido de')
+    expect(gases).toHaveTextContent('121–400')
+    // «Ocultar» en la ventana desmarca la casilla.
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
+    expect(screen.getByLabelText('Mostrar la tabla de criterios de aceptación')).not.toBeChecked()
+    window.localStorage.removeItem('gemelo.transformadores.criterios')
+  })
+
   it('la tabla por año es una sola tabla que se ordena y se filtra', () => {
     render(<TransformerHistory detail={DETAIL} samples={samples} onChanged={() => undefined} />)
     fireEvent.click(screen.getByRole('button', { name: /Tabla por año/ }))
@@ -345,7 +426,7 @@ describe('transformadores: comentarios', () => {
       .mockResolvedValue({ items: [mine, excel, other], total: 3 })
     const created = vi.spyOn(transformersApi, 'createComment').mockResolvedValue(mine)
     const removed = vi.spyOn(transformersApi, 'deleteComment').mockResolvedValue()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const browserConfirm = vi.spyOn(window, 'confirm')
     render(<CommentsSection transformerId="tx-demo" topic="Rigidez dieléctrica" />)
 
     expect(await screen.findByText('Nota de la celda.')).toBeInTheDocument()
@@ -371,8 +452,75 @@ describe('transformadores: comentarios', () => {
     expect(await screen.findByText('Revisar en la próxima toma.')).toBeInTheDocument()
     expect(screen.getByLabelText('Comentario')).toHaveValue('')
 
+    // Confirmación propia de la app (no la del navegador); «No» no elimina.
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    expect(screen.getByText('¿Eliminar este comentario?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'No, conservarlo' }))
+    expect(removed).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
     await waitFor(() => expect(removed).toHaveBeenCalledWith('c1'))
+    expect(browserConfirm).not.toHaveBeenCalled()
     expect(list).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('transformadores: placa y documentación', () => {
+  const WITH_PLATE: TransformerDetail = {
+    ...DETAIL,
+    nameplate: [
+      { etiqueta: 'Marca', valor: 'MARCA-DEMO' },
+      { etiqueta: 'Nº serie', valor: '123456' },
+      { etiqueta: 'Potencia (MVA)', valor: '17' },
+      { etiqueta: 'Voltaje primario (KV)', valor: '13.8' },
+    ],
+  }
+
+  function renderAt(path: string) {
+    vi.spyOn(transformersApi, 'get').mockResolvedValue(WITH_PLATE)
+    vi.spyOn(transformersApi, 'samples').mockResolvedValue({ items: [], total: 0 })
+    const list = vi.spyOn(documentsApi, 'listAt').mockResolvedValue({ items: [], total: 2 })
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/transformadores/:transformerId" element={<TransformerPage />} />
+          <Route
+            path="/transformadores/:transformerId/documentacion"
+            element={<TransformerDocumentationPage />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    )
+    return list
+  }
+
+  it('muestra la placa transcrita y el acceso a la carpeta', async () => {
+    const list = renderAt('/transformadores/tx-demo')
+    const plate = await screen.findByRole('region', { name: 'Placa de datos' })
+    expect(plate).toHaveTextContent('MARCA-DEMO')
+    // El número de serie va tal cual; las cifras con unidad, con coma decimal.
+    expect(within(plate).getByText('Número de serie').nextSibling).toHaveTextContent('123456')
+    expect(within(plate).getByText('Voltaje primario').nextSibling).toHaveTextContent('13,8 kV')
+    expect(within(plate).getByText('Potencia').nextSibling).toHaveTextContent('17 MVA')
+    const card = await screen.findByRole('link', { name: /Documentación/ })
+    expect(card).toHaveAttribute('href', '/transformadores/tx-demo/documentacion')
+    expect(await within(card).findByText('2 archivos')).toBeInTheDocument()
+    expect(list).toHaveBeenCalledWith('/api/v1/transformers/tx-demo', {}, expect.anything())
+  })
+
+  it('la carpeta del transformador es la misma de los motores', async () => {
+    const list = renderAt('/transformadores/tx-demo/documentacion')
+    expect(
+      await screen.findByRole('region', {
+        name: 'Carpeta de documentación de Transformador DEMO',
+      }),
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(list).toHaveBeenCalledWith(
+        '/api/v1/transformers/tx-demo',
+        { include_archived: true },
+        expect.anything(),
+      ),
+    )
   })
 })
