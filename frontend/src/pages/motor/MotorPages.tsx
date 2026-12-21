@@ -2,7 +2,13 @@ import { useMemo } from 'react'
 import { MotorKindIcon } from '../../features/assets/MotorKindIcon'
 import { Link, Navigate, useParams } from 'react-router-dom'
 
-import { CheckIcon, DocumentIcon, SettingsIcon, UnitIcon } from '../../components/icons/Icons'
+import {
+  CheckIcon,
+  CubeIcon,
+  DocumentIcon,
+  SettingsIcon,
+  UnitIcon,
+} from '../../components/icons/Icons'
 import { Alert } from '../../components/ui/Alert'
 import { PageHeader } from '../../components/ui/PageHeader'
 import type { AssetDetail } from '../../features/assets/types'
@@ -11,6 +17,7 @@ import { useResource } from '../../features/assets/useResource'
 import { DocumentFolder } from '../../features/documents/folder/DocumentFolder'
 import { electricalReportsApi } from '../../features/electricalReports/api'
 import { MotorElectricalReports } from '../../features/electricalReports/MotorElectricalReports'
+import { drawingForAsset } from '../../features/motorModel/models'
 import { testsApi } from '../../features/tests/api'
 import { TestHistory } from '../../features/tests/TestHistory'
 import type { TestCategory } from '../../features/tests/types'
@@ -54,6 +61,14 @@ function MotorHub({ asset }: { asset: AssetDetail }) {
           description="Historial de pruebas eléctricas, de vibraciones y termográficas, con informes y mediciones."
           icon={<CheckIcon />}
         />
+        {drawingForAsset(asset) ? (
+          <OptionCard
+            to={`/motores/${asset.id}/modelo-3d`}
+            title="Ver modelo 3D"
+            description="Motor en 3D según su plano, en funcionamiento, con parámetros simulados y sus gráficas."
+            icon={<CubeIcon />}
+          />
+        ) : null}
       </nav>
       <div className={styles.secondaryLinks}>
         <Link to={`/inventario/${asset.id}`}>

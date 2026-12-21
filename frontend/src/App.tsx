@@ -23,6 +23,7 @@ import {
   MotorTestCategoryPage,
   MotorTestsPage,
 } from './pages/motor/MotorPages'
+import { MotorModelPage } from './pages/motor/MotorModelPage'
 import { NormativeCatalogPage } from './pages/NormativeCatalogPage'
 import { NormativesPage } from './pages/NormativesPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -45,6 +46,7 @@ export function App() {
         <Route path="inventario/:assetId/pruebas/:executionId" element={<TestExecutionPage />} />
         <Route path="motores/:assetId" element={<MotorHubPage />} />
         <Route path="motores/:assetId/documentacion" element={<MotorDocumentationPage />} />
+        <Route path="motores/:assetId/modelo-3d" element={<MotorModelPage />} />
         <Route path="motores/:assetId/documentacion/:documentId" element={<DocumentViewerPage />} />
         <Route path="motores/:assetId/pruebas" element={<MotorTestsPage />} />
         <Route path="motores/:assetId/pruebas/todas" element={<MotorAllTestsPage />} />

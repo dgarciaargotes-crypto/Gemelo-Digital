@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-20 — Modelo 3D del motor con parámetros simulados
+- **Visor 3D** en el menú del motor («Ver modelo 3D», `/motores/{id}/modelo-3d`), solo para motores con plano.
+  - Por ahora: los cinco pulverizadores de carbón de U1 (decisión del usuario), con el plano del motor SF-FH, carcasa 400LL.
+  - Placa del plano: 190 kW, 6600 V, 24 A, 60 Hz, 8 polos, 900 rpm.
+  - El modelo se arma con las cotas del plano: eje Ø100 con chaveta 28 × 18, altura del eje 400, largo 1736, patas 800 × 686, placa base y graseras.
+  - Interior ilustrativo: rotor de jaula, estator con devanados, ventilador y rodamientos.
+  - Interacción: girar, acercar, desplazar; cinco vistas; giro automático de la cámara; vista en corte; nombre de la pieza bajo el puntero.
+  - El rotor gira según las RPM simuladas, con cámara lenta elegible.
+- **Panel de parámetros SIMULADOS:**
+  - Arrancar, Detener y carga de 0 a 110 %;
+  - lecturas: RPM, potencia, tensión, corriente, factor de potencia, deslizamiento, par y carga;
+  - gráficas en el tiempo (1, 2 o 5 minutos) con la línea de placa como referencia, no como límite.
+- **Placa y supuestos, separados:** la placa sale del plano; el rendimiento, el deslizamiento, la corriente y el tiempo de arranque y el tiempo de parada son supuestos editables. Nada se guarda ni se conecta a la planta.
+- **Dependencia nueva:** `three` 0.187.0, cargada en diferido; el visor solo se descarga al abrirlo.
+- **Documentación:** `docs/modules/MOTOR_3D_MODEL.md` y ADR-026.
+- **Pruebas:** 12 nuevas en Vitest (77 en total). El 3D se verificó en Chromium.
+- **Archivo `iniciar-app.bat`:** enciende el servidor y la interfaz y abre el navegador con doble clic.
+
 ## Sin versión — 2026-12-11 — Lectura del informe eléctrico: transcripción y orden
 - **Condiciones transcritas de la sección 8 del informe** (decisión del usuario).
   - **Corrección:** algunos ensayos se veían en Normal cuando el informe los declaraba en Observación. El encabezado del anexo reemplazaba la condición de la sección 8: aire de sello A (IP) y tiro inducido A y B (Step Voltage) en U1 2026, entre otros. Ahora se muestra la de la sección 8 y, si el anexo dice otra cosa, queda como contradicción con las dos.

@@ -299,6 +299,16 @@ export function MotorIcon(props: IconProps) {
   )
 }
 
+/** Modelo 3D: cubo en perspectiva. */
+export function CubeIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z" />
+      <path d="M3.5 7 12 11.5 20.5 7M12 11.5v10" />
+    </IconBase>
+  )
+}
+
 // --- Menú lateral --------------------------------------------------------------------
 
 /** Unidad de generación: edificio con chimenea y el número de la unidad, grande para leerse. */
