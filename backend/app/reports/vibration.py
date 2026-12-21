@@ -177,9 +177,11 @@ def _trend(
         for item in history
     ]
     series = []
+    masks: list[list[bool] | None] = []
     for code, name, color in DIRECTIONS:
         values: list[float | None] = []
         fills: list[Any] = []
+        flagged: list[bool] = []
         for item in history:
             point = next(
                 (
@@ -194,7 +196,9 @@ def _trend(
             values.append(_num(_last(point.get("valores"))) if point else None)
             alarm = _last(point.get("alarmas")) if point else None
             fills.append(tone(alarm)[0] if alarm in ALARM_RANK else None)
+            flagged.append(ALARM_RANK.get(alarm, 0) >= ALARM_RANK["amarillo"])
         series.append((name, values, color, fills))
+        masks.append(flagged)
     unit = next(
         (
             _text(p.get("unidad"))
@@ -215,6 +219,8 @@ def _trend(
             series=series,
             legend=False,
             title_size=8,
+            # En la hoja compacta solo se escribe el valor de los puntos en alarma amarilla o peor.
+            label_masks=masks,
         )
     return ChartSpec(
         title=title, kind="line", categories=categories, series=series, y_title=y_title
@@ -289,8 +295,9 @@ def critical_points(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
 ALARM_NOUN = {"rojo": "roja", "naranja": "naranja", "amarillo": "amarilla", "verde": "verde"}
 
 
-def what_fails(entry: VibEntry) -> list[str]:
-    """Una línea corta por punto en alarma: punto, ubicación, valor, alarma y variación."""
+def out_of_range(entry: VibEntry) -> list[str]:
+    """Fuera de rango: una línea por punto en alarma amarilla o peor (punto, ubicación,
+    valor, alarma y variación). La alarma es la del software de vibraciones."""
 
     lines = []
     flagged = critical_points(entry.points)
@@ -372,9 +379,9 @@ def _motor_sheet(deck: Slides, entry: VibEntry) -> None:
         bold=True,
     )
 
-    paragraphs: list[tuple[str, bool]] = [("Qué falla", False)]
+    paragraphs: list[tuple[str, bool]] = [("Fuera de rango", False)]
     headings = {0}
-    fails = what_fails(entry)
+    fails = out_of_range(entry)
     if fails:
         paragraphs += [(line, True) for line in fails]
     elif alarm == "sin_dato":
@@ -383,6 +390,14 @@ def _motor_sheet(deck: Slides, entry: VibEntry) -> None:
         )
     else:
         paragraphs.append(("Todas las lecturas están en alarma verde.", False))
+    headings.add(len(paragraphs))
+    paragraphs.append(("Observaciones y análisis", False))
+    paragraphs.append(
+        (
+            "El informe de vibraciones no trae análisis escrito.",
+            True,
+        )
+    )
     context = entry.context or {}
     findings = [
         f
@@ -390,25 +405,29 @@ def _motor_sheet(deck: Slides, entry: VibEntry) -> None:
         if isinstance(f, dict) and f.get("condicion") in ("OBSERVACION", "PRECAUCION", "SEVERO")
     ]
     if findings:
-        headings.add(len(paragraphs))
-        paragraphs.append(("Relación con las pruebas eléctricas", False))
         paragraphs.append(
             (
-                "; ".join(
+                "Pruebas eléctricas del motor: "
+                + "; ".join(
                     f"{_text(f.get('nombre'))}: {LEVEL_LABEL.get(f.get('condicion'), '')}"
                     for f in findings
                 )
                 + " (condición declarada por la contratista).",
-                False,
+                True,
             )
         )
+
+    # La tabla de lecturas manda: se reserva su alto (letra mínima, 6 pt) y el texto usa el resto.
+    rows, alarms, group_rows = _compact_rows(entry)
+    text_top = top + 0.34
+    table_need = (0.28 + (len(rows) + 1) * (6 * 1.2 / 72 + 0.06)) if rows else 0.0
+    text_h = max(1.3, 6.9 - text_top - table_need - 0.1)
     used = deck.text_at(
-        MARGIN, top + 0.34, LEFT_W, 2.0, paragraphs, largest=10.5, smallest=8, headings=headings
+        MARGIN, text_top, LEFT_W, text_h, paragraphs, largest=10, smallest=8, headings=headings
     )
 
-    rows, alarms, group_rows = _compact_rows(entry)
     if rows:
-        table_top = top + 0.34 + used + 0.12
+        table_top = text_top + used + 0.1
         deck.table_at(
             MARGIN,
             table_top,
@@ -453,7 +472,7 @@ def _motor_sheet(deck: Slides, entry: VibEntry) -> None:
         legend_top + 0.02,
         RIGHT_X + RIGHT_W - x - 0.1,
         0.2,
-        "Relleno del marcador = alarma del software.",
+        "Relleno = alarma del software; con número = amarilla o peor.",
         8,
         GRAY,
         italic=True,

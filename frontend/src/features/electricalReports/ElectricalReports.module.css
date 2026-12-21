@@ -1323,3 +1323,27 @@
     animation: none;
   }
 }
+
+/* Columna «Criterio de aceptación» de las tablas OFF-LINE y ON-LINE: lo que declara el
+   informe de la contratista (no es norma aprobada; AGENTS 40 y 43). */
+.criterionSource {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.criterionCell {
+  min-width: 7.5rem;
+  font-weight: 700;
+}
+
+/* El nombre del ensayo no se parte en muchos renglones al sumar la columna del criterio. */
+.testCell {
+  min-width: 10rem;
+}
+
+.criterionNone {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

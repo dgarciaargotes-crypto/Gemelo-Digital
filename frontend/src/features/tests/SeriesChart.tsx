@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { smoothPath } from '../../utils/smoothPath'
 import type { SeriesPoint } from './types'
 import styles from './Tests.module.css'
 
@@ -50,7 +51,10 @@ export function SeriesChart({
     PAD.left + (xMax === xMin ? plotW / 2 : ((x - xMin) / (xMax - xMin)) * plotW)
   const sy = (y: number) =>
     PAD.top + (yMax === yMin ? plotH / 2 : plotH - ((y - yMin) / (yMax - yMin)) * plotH)
-  const path = points.map((_, index) => `${index ? 'L' : 'M'}${sx(xs[index])},${sy(ys[index])}`)
+  const path = smoothPath(
+    points.map((_, index) => [sx(xs[index]), sy(ys[index])] as const),
+    2,
+  )
 
   return (
     <svg
@@ -95,7 +99,7 @@ export function SeriesChart({
         y1={HEIGHT - PAD.bottom}
         y2={HEIGHT - PAD.bottom}
       />
-      <path className={styles.chartLine} d={path.join(' ')} />
+      <path className={styles.chartLine} d={path} />
       {points.length <= 60
         ? points.map((point, index) => (
             <circle

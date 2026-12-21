@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { smoothPath } from '../../utils/smoothPath'
 import { useFullscreen } from '../documents/useFullscreen'
 import { fmtDay, fmtNumber } from './format'
 import styles from './Transformers.module.css'
@@ -587,12 +588,14 @@ export function TrendChart({
                   ) : null}
                   {visible.map((s) => (
                     <g key={s.key}>
-                      <polyline
+                      <path
                         fill="none"
                         style={{ stroke: s.color }}
                         strokeWidth={2.5}
                         strokeLinejoin="round"
-                        points={s.points.map((p) => `${scale.x(p.date)},${scale.y(p.y)}`).join(' ')}
+                        d={smoothPath(
+                          s.points.map((p) => [scale.x(p.date), scale.y(p.y)] as const),
+                        )}
                       />
                       {s.points.map((p, i) => (
                         <Marker

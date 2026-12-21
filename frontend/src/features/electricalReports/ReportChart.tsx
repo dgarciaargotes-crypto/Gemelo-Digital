@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 
 import { CloseIcon } from '../../components/icons/Icons'
+import { smoothPath } from '../../utils/smoothPath'
 import styles from './ElectricalReports.module.css'
 import { PALETTE, fmtNumber } from './format'
 
@@ -154,14 +155,14 @@ function ChartSvg({ spec, geo }: { spec: ChartSpec; geo: Geometry }) {
       {series.map((s, si) =>
         spec.kind === 'line' ? (
           <g key={s.name}>
-            <polyline
+            <path
               fill="none"
               stroke={s.color}
               strokeWidth={geo.big ? 2.5 : 2}
-              points={s.values
-                .map((v, i) => (v === null ? null : `${x(i)},${y(v)}`))
-                .filter(Boolean)
-                .join(' ')}
+              strokeLinejoin="round"
+              d={smoothPath(
+                s.values.flatMap((v, i) => (v === null ? [] : [[x(i), y(v)] as const])),
+              )}
             />
             {s.values.map((v, i) =>
               v === null ? null : (

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react'
 
+import { smoothPath } from '../../utils/smoothPath'
 import type { VibrationSpectrum } from './types'
 import styles from './Vibration.module.css'
 
@@ -71,12 +72,9 @@ export function SpectrumChart({
   const x = (hz: number) => PAD.left + ((hz - start) / (maxHz - start)) * plotW
   const y = (value: number) => PAD.top + plotH - (value / yMax) * plotH
 
-  const path = amplitudes
-    .map(
-      (value, index) =>
-        `${index ? 'L' : 'M'}${x(start + index * step).toFixed(1)},${y(value).toFixed(1)}`,
-    )
-    .join('')
+  const path = smoothPath(
+    amplitudes.map((value, index) => [x(start + index * step), y(value)] as const),
+  )
   const peaks = useMemo(() => topPeaks(spectrum, references), [spectrum, references])
   const visibleRefs = references.filter((ref) => ref.hz >= start && ref.hz <= maxHz)
 

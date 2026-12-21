@@ -1,5 +1,6 @@
 import { memo, useId, useState, type PointerEvent } from 'react'
 
+import { smoothPath } from '../../utils/smoothPath'
 import styles from './MotorModel.module.css'
 
 const WIDTH = 520
@@ -68,9 +69,7 @@ export const TrendChart = memo(function TrendChart({
   const x = (t: number) => PAD.left + ((t - (now - windowSeconds)) / windowSeconds) * plotW
   const y = (value: number) => PAD.top + plotH - ((value - min) / (max - min)) * plotH
 
-  const path = visible
-    .map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.value).toFixed(1)}`)
-    .join('')
+  const path = smoothPath(visible.map((p) => [x(p.t), y(p.value)] as const))
 
   const yTicks: number[] = []
   for (let value = min; value <= max + 1e-9; value += yStep) yTicks.push(value)

@@ -306,19 +306,33 @@ function ConditionGrid() {
   )
 }
 
-type Row = { zone: string; test: string; path?: Path; digits?: number; unit?: string; cond: Path }
+type Row = {
+  zone: string
+  test: string
+  /**
+   * Criterio de aceptación que declara el informe de la contratista (ELECTRICAL_REPORT_IMPORT
+   * §3). `null`: el informe no declara criterio. No es una norma aprobada (AGENTS 40 y 43).
+   */
+  criterion: string | null
+  path?: Path
+  digits?: number
+  unit?: string
+  cond: Path
+}
 
 const OFFLINE_ROWS: Row[] = [
   {
     zone: 'Aislamiento',
-    test: 'Factor de potencia / tan δ @ 2 kV (máx. 1,5 %)',
+    test: 'Factor de potencia / tan δ @ 2 kV',
+    criterion: 'Máx. 1,5 %',
     path: ['resultados_offline', 'fp_2kv'],
     unit: '%',
     cond: ['condiciones', 'fp_tan_delta'],
   },
   {
     zone: 'Aislamiento',
-    test: '«Tip-Up» por fases (máx. 1,0 %)',
+    test: '«Tip-Up» por fases',
+    criterion: 'Máx. 1,0 %',
     path: ['resultados_offline', 'tip_up'],
     unit: '%',
     cond: ['condiciones', 'fp_tan_delta'],
@@ -326,6 +340,7 @@ const OFFLINE_ROWS: Row[] = [
   {
     zone: 'Aislamiento',
     test: 'Capacitancia por fases',
+    criterion: 'Diferencia entre escalones ≤ 3,0 %',
     path: ['resultados_offline', 'capacitancia_pf'],
     digits: 1,
     unit: 'pF',
@@ -333,7 +348,8 @@ const OFFLINE_ROWS: Row[] = [
   },
   {
     zone: 'Aislamiento',
-    test: 'R. aislamiento 1 min, fases vs. tierra (mín. 100 MΩ)',
+    test: 'R. aislamiento 1 min, fases vs. tierra',
+    criterion: 'Mín. 100 MΩ',
     path: ['resultados_offline', 'ir_1min_mohm'],
     digits: 0,
     unit: 'MΩ',
@@ -341,18 +357,21 @@ const OFFLINE_ROWS: Row[] = [
   },
   {
     zone: 'Aislamiento',
-    test: 'Índice de polarización (IP ≥ 2,0)',
+    test: 'Índice de polarización',
+    criterion: 'IP ≥ 2,0',
     path: ['resultados_offline', 'indice_polarizacion'],
     cond: ['condiciones', 'indice_polarizacion'],
   },
   {
     zone: 'Aislamiento',
     test: 'Step voltage, fases vs. tierra',
+    criterion: 'Cualitativo: comportamiento de la tendencia',
     cond: ['condiciones', 'step_voltage'],
   },
   {
     zone: 'Aislamiento',
     test: 'Capacitancia a tierra (CTG)',
+    criterion: 'Cualitativo',
     path: ['resultados_offline', 'ctg_nf'],
     digits: 1,
     unit: 'nF',
@@ -360,14 +379,16 @@ const OFFLINE_ROWS: Row[] = [
   },
   {
     zone: 'Devanados',
-    test: 'Desbalance inductivo (máx. 7 %)',
+    test: 'Desbalance inductivo',
+    criterion: 'Máx. 7 %',
     path: ['resultados_offline', 'desbalance_inductivo_pct'],
     unit: '%',
     cond: ['condiciones', 'inductancias'],
   },
   {
     zone: 'Devanados',
-    test: 'Desbalance resistivo (máx. 3 %)',
+    test: 'Desbalance resistivo',
+    criterion: 'Máx. 3 %',
     path: ['resultados_offline', 'desbalance_resistivo_pct'],
     unit: '%',
     cond: ['condiciones', 'resistencia_devanados'],
@@ -377,28 +398,32 @@ const OFFLINE_ROWS: Row[] = [
 const ONLINE_ROWS: Row[] = [
   {
     zone: 'Circuito de potencia',
-    test: '% Desbalance de tensión (máx. 5 %)',
+    test: '% Desbalance de tensión',
+    criterion: 'Máx. 5 %',
     path: ['resultados_online', 'desbalance_tension_pct'],
     unit: '%',
     cond: ['condiciones', 'circuito_potencia'],
   },
   {
     zone: 'Circuito de potencia',
-    test: '% Desbalance de corriente (máx. 7 %)',
+    test: '% Desbalance de corriente',
+    criterion: 'Máx. 7 %',
     path: ['resultados_online', 'desbalance_corriente_pct'],
     unit: '%',
     cond: ['condiciones', 'circuito_potencia'],
   },
   {
     zone: 'Calidad de potencia',
-    test: 'THD de tensión fase-fase (máx. 5 %)',
+    test: 'THD de tensión fase-fase',
+    criterion: 'Máx. 5 %',
     path: ['resultados_online', 'thd_tension_pct'],
     unit: '%',
     cond: ['condiciones', 'calidad_potencia'],
   },
   {
     zone: 'Calidad de potencia',
-    test: 'THD de corriente (máx. 7 %)',
+    test: 'THD de corriente',
+    criterion: 'Máx. 7 %',
     path: ['resultados_online', 'thd_corriente_pct'],
     unit: '%',
     cond: ['condiciones', 'calidad_potencia'],
@@ -406,59 +431,74 @@ const ONLINE_ROWS: Row[] = [
   {
     zone: 'Calidad de potencia',
     test: 'Cos φ (factor de potencia)',
+    criterion: null,
     path: ['resultados_online', 'cos_phi'],
     cond: ['condiciones', 'calidad_potencia'],
   },
   {
     zone: 'Calidad de potencia',
     test: 'HVF',
+    criterion: null,
     path: ['resultados_online', 'hvf_pct'],
     unit: '%',
     cond: ['condiciones', 'calidad_potencia'],
   },
   {
     zone: 'Estator',
-    test: 'Desbalance de impedancia (máx. 7 %)',
+    test: 'Desbalance de impedancia',
+    criterion: 'Máx. 7 %',
     path: ['resultados_online', 'desbalance_impedancia_pct'],
     unit: '%',
     cond: ['condiciones', 'estator'],
   },
   {
     zone: 'Evaluación del rotor',
-    test: 'Amplitud Fpp (≥ 54 dB)',
+    test: 'Amplitud Fpp',
+    criterion: '≥ 54 dB',
     path: ['resultados_online', 'fpp_db'],
     unit: 'dB',
     cond: ['condiciones', 'rotor'],
   },
   {
     zone: 'Air gap',
-    test: 'Pico 1 (ideal < 15 dB, máx. 20 dB)',
+    test: 'Pico 1',
+    criterion: 'Ideal < 15 dB; máx. 20 dB',
     path: ['resultados_online', 'pico_1_db'],
     unit: 'dB',
     cond: ['condiciones', 'air_gap'],
   },
   {
     zone: 'Air gap',
-    test: 'Pico 2 (ideal < 15 dB, máx. 20 dB)',
+    test: 'Pico 2',
+    criterion: 'Ideal < 15 dB; máx. 20 dB',
     path: ['resultados_online', 'pico_2_db'],
     unit: 'dB',
     cond: ['condiciones', 'air_gap'],
   },
   {
     zone: 'Air gap',
-    test: 'Pico 3 (ideal < 15 dB, máx. 20 dB)',
+    test: 'Pico 3',
+    criterion: 'Ideal < 15 dB; máx. 20 dB',
     path: ['resultados_online', 'pico_3_db'],
     unit: 'dB',
     cond: ['condiciones', 'air_gap'],
   },
   {
     zone: 'Air gap',
-    test: 'Pico 4 (ideal < 15 dB, máx. 20 dB)',
+    test: 'Pico 4',
+    criterion: 'Ideal < 15 dB; máx. 20 dB',
     path: ['resultados_online', 'pico_4_db'],
     unit: 'dB',
     cond: ['condiciones', 'air_gap'],
   },
 ]
+
+/** Une número, símbolo y unidad con espacios que no se parten («máx.\u00a020\u00a0dB»). */
+function keepTogether(text: string): string {
+  return text
+    .replace(/ (%|dB|MΩ)/g, '\u00a0$1')
+    .replace(/([≤≥<>]|Máx\.|Mín\.|máx\.|mín\.) /g, '$1\u00a0')
+}
 
 function ModeTable({
   title,
@@ -481,6 +521,10 @@ function ModeTable({
               <th>Zona de falla</th>
               <th>Ensayo</th>
               <th>Resultado</th>
+              <th>
+                Criterio de aceptación
+                <span className={styles.criterionSource}>según el informe</span>
+              </th>
               <th>Condición</th>
             </tr>
           </thead>
@@ -494,9 +538,15 @@ function ModeTable({
                   <th scope="row" className={first ? undefined : styles.zoneRepeat}>
                     {first ? row.zone : ''}
                   </th>
-                  <td>{row.test}</td>
+                  <td className={styles.testCell}>{row.test}</td>
                   <td className={styles.numCell}>
                     {row.path ? <Num path={row.path} digits={row.digits} unit={row.unit} /> : '—'}
+                  </td>
+                  <td
+                    className={row.criterion ? styles.criterionCell : styles.criterionNone}
+                    title="Criterio que declara el informe de la contratista. No es una norma aprobada: la aplicación no lo usa para calificar."
+                  >
+                    {row.criterion ? keepTogether(row.criterion) : 'El informe no lo declara'}
                   </td>
                   <td>
                     <Cond path={row.cond} />

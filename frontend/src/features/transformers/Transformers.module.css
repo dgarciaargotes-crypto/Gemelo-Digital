@@ -720,7 +720,7 @@
 .nameplateHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   border-bottom: 2px solid var(--brand-dark-blue);
@@ -742,6 +742,35 @@
 
 :global([data-theme='dark']) .nameplateBrand {
   color: var(--color-heading);
+}
+
+/* Logo del fabricante tal como lo entregó el usuario (negro, fondo transparente, con
+   margen propio): solo se dimensiona. En el tema oscuro va sobre una placa blanca para
+   verse sin recolorearlo. */
+.nameplateLogoBox {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 10px;
+  margin: -18px 0 -12px;
+}
+
+.nameplateLogo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+:global([data-theme='dark']) .nameplateLogoBox {
+  margin: -6px 0;
+  background: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .nameplateLogoBox {
+    margin: -6px 0;
+    background: #ffffff;
+  }
 }
 
 .nameplateGrid {

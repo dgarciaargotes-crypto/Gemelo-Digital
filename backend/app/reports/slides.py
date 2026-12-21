@@ -44,11 +44,24 @@ FOOTER_Y = H - 0.38
 
 
 # Fin de frase: punto (o punto y coma) seguido de mayúscula; no corta siglas como «D.C.» o «I.P.».
-_SENTENCE_END = re.compile(r"(?<![A-ZÁÉÍÓÚÑ]\.)(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿¡(«\"])")
+_SENTENCE_END = re.compile(r"(?<!\b[A-ZÁÉÍÓÚÑ]\.)(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿¡(«\"])")
 
 
 def split_sentences(text: str) -> list[str]:
     return [part.strip() for part in _SENTENCE_END.split(text) if part.strip()]
+
+
+def paragraphs_height(items: Sequence[tuple[str, bool]], width: float, size: float) -> float:
+    """Alto estimado de varios párrafos en un cuadro: líneas, espacio tras cada párrafo y
+    los márgenes del cuadro una sola vez (`text_height` los suma a cada párrafo)."""
+
+    if not items:
+        return 0.0
+    margin = text_height("", 1.0, size, 1.25) - size * 1.25 / 72
+    return margin + sum(
+        text_height(t, width - (0.22 if b else 0.04), size, 1.25) - margin + size * 0.5 / 72
+        for t, b in items
+    )
 
 
 def fit_paragraphs(
@@ -65,10 +78,7 @@ def fit_paragraphs(
     """
 
     def total(items: Sequence[tuple[str, bool]], size: float) -> float:
-        return sum(
-            text_height(t, width - (0.22 if b else 0.04), size, 1.25) + size * 0.5 / 72
-            for t, b in items
-        )
+        return paragraphs_height(items, width, size)
 
     size = largest
     while size >= smallest:
@@ -225,10 +235,7 @@ class Slides(Deck):
         """
 
         kept, size = fit_paragraphs(paragraphs, width, height, largest, smallest)
-        used = sum(
-            text_height(t, width - (0.22 if b else 0.04), size, 1.25) + size * 0.5 / 72
-            for t, b in kept
-        )
+        used = paragraphs_height(kept, width, size)
         box = self.slide.shapes.add_textbox(
             Inches(left), Inches(top), Inches(width), Inches(height)
         )

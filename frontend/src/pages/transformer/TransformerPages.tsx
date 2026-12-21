@@ -200,6 +200,24 @@ function splitUnit(label: string): { name: string; unit: string | null } {
 }
 
 /**
+ * Logotipos de fabricante entregados por el usuario (assets/branding/README.md), por la
+ * marca transcrita del libro. Se muestran sin modificar; otra marca va escrita.
+ */
+const BRAND_LOGOS: Record<string, string> = {
+  MITSUBISHI: `${import.meta.env.BASE_URL}assets/branding/mitsubishi-logo-mitsubishi-icon-transparent-free-.png`,
+}
+
+function BrandMark({ brand }: { brand: string }) {
+  const logo = BRAND_LOGOS[brand.trim().toUpperCase()]
+  if (!logo) return <span className={styles.nameplateBrand}>{brand}</span>
+  return (
+    <span className={styles.nameplateLogoBox}>
+      <img className={styles.nameplateLogo} src={logo} alt={brand} title={`Marca: ${brand}`} />
+    </span>
+  )
+}
+
+/**
  * Placa de datos del transformador, transcrita de la hoja «Inicio» del libro. Las
  * cifras con unidad se escriben con coma decimal; el número de serie, tal cual.
  */
@@ -213,7 +231,7 @@ function Nameplate({ detail }: { detail: TransformerDetail }) {
         <h2 id="tx-nameplate" className={styles.nameplateTitle}>
           Placa de datos
         </h2>
-        {brand ? <span className={styles.nameplateBrand}>{String(brand.valor)}</span> : null}
+        {brand ? <BrandMark brand={String(brand.valor)} /> : null}
       </header>
       {rest.length ? (
         <dl className={styles.nameplateGrid}>

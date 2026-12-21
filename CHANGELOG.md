@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-21 — Informes con «Fuera de rango» y «Observaciones y análisis»; gráficas suaves
+- **Informes en PowerPoint rediseñados** (pedido del usuario, `docs/modules/GENERATED_REPORTS.md`): la hoja de cada motor reemplaza «Qué falla» y «Por qué» por:
+  - **«Fuera de rango»**, con dos marcas que nunca se mezclan: «Condición de la contratista» (grupo distinto de Normal) y «Fuera del criterio del informe» (valor comparado con el criterio de aceptación que declara el propio informe). En vibraciones, los puntos en alarma amarilla o peor.
+  - **«Observaciones y análisis»**: el texto de la contratista entre comillas, solo de los grupos señalados (conclusiones y análisis del anexo, sin remisiones). En vibraciones, la hoja dice que el informe no trae análisis escrito.
+- La tabla de la hoja eléctrica tiene la columna «Criterio de aceptación (informe)» y marca en rojo con «▲» el resultado fuera de él; la condición va en su propia columna.
+- **Gráficas con los datos a la vista:** las tendencias eléctricas del informe escriben el valor de cada punto; las de vibraciones, el de los puntos en alarma amarilla o peor.
+- **Gráficas suaves en los informes y en la app:** la línea pasa exactamente por cada medición sin cambiar ni ocultar valores. En la app es una curva monótona que no inventa picos (`frontend/src/utils/smoothPath.ts`); dos muestras del mismo día se unen en recta.
+- Correcciones: el corte de frases partía siglas como «D.C.» (un carácter invisible en la expresión regular); la estimación de alto del texto contaba el margen del cuadro en cada párrafo; la tabla de lecturas de vibraciones podía salirse por abajo de la hoja.
+
+## Sin versión — 2026-12-21 — Criterio de aceptación en las tablas de pruebas eléctricas
+- Las tablas «Modo OFF-LINE» y «Modo ON-LINE» del informe eléctrico de cada motor tienen una columna nueva, «Criterio de aceptación · según el informe», con el criterio que declara el informe de la contratista (antes iba entre paréntesis en el nombre del ensayo). No es una norma aprobada y no califica; si el informe no declara criterio, lo dice (pedido del usuario).
+- Placa de datos de los transformadores con el logo de Mitsubishi entregado por el usuario (`assets/branding/`, sin modificar; sobre placa blanca en el tema oscuro).
+
 ## Sin versión — 2026-12-21 — Confirmación propia al eliminar comentarios y criterios a la vista
 - **Más ancho en toda la aplicación** (pedido del usuario): el contenido de las páginas pasa de 1240 px a 1800 px (`--content-max`). Las gráficas de transformadores se dibujan al ancho real de su espacio, sin encoger la letra, y en pantalla completa usan el alto de la pantalla junto a los criterios.
 - **Tablas de criterios ordenadas y completas sin deslizar:** rangos en lectura sencilla («≥ 25 y < 30», «101–700»; el texto del libro queda en el título de la celda), nombres cortos («Metano»), filas sin rango nombradas debajo y valores centrados por nivel.

@@ -64,6 +64,9 @@ TONES: dict[str, tuple[RGBColor, RGBColor]] = {
     # Sin naranja en la paleta: mezcla del amarillo y el rojo de la marca (igual que la app).
     "naranja": (RGBColor(0xEB, 0x75, 0x1B), BLACK),
     "rojo": (RGBColor(0xD6, 0x28, 0x28), WHITE),
+    # Valor fuera del criterio de aceptación que declara el informe: no es una condición,
+    # por eso no lleva color de estado sino el rojo de valores críticos de la marca, en letra.
+    "FUERA_CRITERIO": (WHITE, RGBColor(0xC0, 0x00, 0x00)),
 }
 NEUTRAL = (LIGHT_GRAY, TEXT)
 
@@ -136,6 +139,34 @@ def _bullet(paragraph, char: str = "•", indent_in: float = 0.18) -> None:
     bullet.set("char", char)
 
 
+def _label_values(series, values: list, mask: list[bool] | None, number_format: str) -> None:
+    """Escribe el valor sobre los puntos de una serie de líneas.
+
+    Sin máscara rotula todos los puntos con el número vivo de la gráfica (se actualiza si
+    se editan los datos en PowerPoint); con máscara, solo los puntos marcados.
+    """
+
+    if mask is None:
+        labels = series.data_labels
+        labels.show_value = True
+        labels.number_format = number_format
+        labels.number_format_is_linked = False
+        labels.position = XL_LABEL_POSITION.ABOVE
+        labels.font.size = Pt(7)
+        labels.font.name = CHART_FONT
+        labels.font.color.rgb = TEXT
+        return
+    digits = len(number_format.split(".")[1]) if "." in number_format else 0
+    for point, flagged in enumerate(mask):
+        if not flagged or point >= len(values) or values[point] is None:
+            continue
+        label = series.points[point].data_label
+        label.has_text_frame = True
+        label.text_frame.text = fmt_number(values[point], digits)
+        label.position = XL_LABEL_POSITION.ABOVE
+        _set_run(label.text_frame.paragraphs[0].runs[0], 7, TEXT, bold=True, font=CHART_FONT)
+
+
 def _merge_down(table, first: int, last: int, column: int) -> None:
     """Combina celdas en vertical mostrando solo el texto de la primera.
 
@@ -176,6 +207,10 @@ class ChartSpec:
     number_format: str = "0.00"
     legend: bool = True
     title_size: float = 9
+    # Valor escrito sobre cada punto (solo «line»). None: todos los puntos de las series de
+    # datos; si no, una máscara por serie con los puntos que se rotulan (None = ninguno).
+    label_masks: list[list[bool] | None] | None = None
+    data_labels: bool = True
 
 
 class Deck:
@@ -645,10 +680,18 @@ class Deck:
             )
 
         plot = chart.plots[0]
-        for index, (_name, _values, color, markers) in enumerate(spec.series):
+        for index, (_name, values, color, markers) in enumerate(spec.series):
             series = plot.series[index]
-            series.smooth = False
+            # Curva suave que pasa exactamente por cada medición: no cambia ni oculta valores.
+            series.smooth = True
             series.format.line.color.rgb = color
+            if spec.kind == "line" and spec.data_labels:
+                mask = (
+                    None
+                    if spec.label_masks is None
+                    else (spec.label_masks[index] if index < len(spec.label_masks) else [])
+                )
+                _label_values(series, values, mask, spec.number_format)
             series.format.line.width = Pt(1.5 if spec.kind == "line" else 1.0)
             if spec.kind == "line":
                 series.marker.style = XL_MARKER_STYLE.CIRCLE

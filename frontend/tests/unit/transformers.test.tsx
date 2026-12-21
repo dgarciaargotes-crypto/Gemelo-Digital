@@ -508,6 +508,16 @@ describe('transformadores: placa y documentación', () => {
     expect(list).toHaveBeenCalledWith('/api/v1/transformers/tx-demo', {}, expect.anything())
   })
 
+  it('la marca Mitsubishi se muestra con el logo entregado por el usuario', async () => {
+    const original = WITH_PLATE.nameplate[0].valor
+    WITH_PLATE.nameplate[0].valor = 'MITSUBISHI'
+    renderAt('/transformadores/tx-demo')
+    const plate = await screen.findByRole('region', { name: 'Placa de datos' })
+    const logo = within(plate).getByRole('img', { name: 'MITSUBISHI' })
+    expect(logo.getAttribute('src')).toContain('assets/branding/mitsubishi-logo')
+    WITH_PLATE.nameplate[0].valor = original
+  })
+
   it('la carpeta del transformador es la misma de los motores', async () => {
     const list = renderAt('/transformadores/tx-demo/documentacion')
     expect(

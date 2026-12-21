@@ -216,6 +216,8 @@ Significado de cada nivel, según el contrato:
 
 Las pruebas eléctricas consideran **únicamente** los parámetros del contrato. Esta lista es cerrada: no se añaden parámetros que el JSON no contenga.
 
+En la aplicación (pestaña de resumen del informe de cada motor), las tablas «Modo OFF-LINE» y «Modo ON-LINE» muestran estos criterios en su propia columna, «Criterio de aceptación · según el informe» (pedido del usuario del 2026-12-21), entre «Resultado» y «Condición». Son los que **declara el informe de la contratista**, no normas aprobadas: la aplicación no los usa para calificar (reglas 40 y 43). Donde el informe no declara criterio, la celda dice «El informe no lo declara».
+
 ### 3.1. Modo OFF-LINE
 
 | Zona | Ensayo (resumen) | Detalle en anexo | Criterio que declara el informe |

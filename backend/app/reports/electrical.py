@@ -4,14 +4,17 @@ Réplica de la estructura del resumen «Pruebas predictivas motores de 6,9 kV»:
 
 1. Portada OFF-LINE, pruebas realizadas OFF-LINE y condiciones globales de la unidad.
 2. Por cada motor del filtro, una hoja «Hallazgos y recomendaciones» OFF-LINE: a la
-   izquierda qué falla y por qué, en pocas líneas; a la derecha la tabla de ensayos y
-   la gráfica de tendencia de lo que falla; abajo la condición global.
+   izquierda «Fuera de rango» y «Observaciones y análisis» de lo señalado; a la derecha
+   la tabla de ensayos con su criterio y la gráfica de tendencia con sus valores; abajo
+   la condición global.
 3. Portada ON-LINE, pruebas realizadas ON-LINE y, por motor, la hoja ON-LINE con la
    imagen del informe original (espectro del rotor o de excentricidad) cuando existe.
 
-No recalcula la condición: es la que declara la contratista (AGENTS 40). «Qué falla»
-compara cada valor con el límite que el propio informe imprime junto al ensayo
-(cálculo determinista, AGENTS 12); el «por qué» es el análisis de la contratista.
+No recalcula la condición: es la que declara la contratista (AGENTS 40). «Fuera de
+rango» lleva dos marcas que nunca se mezclan: la condición de la contratista distinta de
+Normal y el valor fuera del criterio de aceptación que el propio informe declara junto al
+ensayo (cálculo determinista, AGENTS 12). «Observaciones y análisis» transcribe el texto
+de la contratista, solo de los ensayos señalados.
 """
 
 from __future__ import annotations
@@ -47,27 +50,31 @@ class Row:
     # Límite que imprime el informe junto al ensayo: ("max" | "min", valor).
     limit: tuple[str, float] | None = None
     short: str = ""
+    # Criterio de aceptación tal como lo declara el informe (columna de la tabla).
+    criterion: str = ""
 
 
 # Misma relación ensayo → valor → condición que la vista del motor (ReportView.tsx).
 OFFLINE_ROWS = (
     Row(
         "Aislamiento",
-        "Factor de potencia / tan δ @ 2 kV (máx. 1,5 %)",
+        "Factor de potencia / tan δ @ 2 kV",
         ("resultados_offline", "fp_2kv"),
         ("condiciones", "fp_tan_delta"),
         "%",
         limit=("max", 1.5),
         short="Factor de potencia @ 2 kV",
+        criterion="Máx. 1,5 %",
     ),
     Row(
         "Aislamiento",
-        "«Tip-Up» por fases (máx. 1,0 %)",
+        "«Tip-Up» por fases",
         ("resultados_offline", "tip_up"),
         ("condiciones", "fp_tan_delta"),
         "%",
         limit=("max", 1.0),
         short="Tip-Up",
+        criterion="Máx. 1,0 %",
     ),
     Row(
         "Aislamiento",
@@ -77,24 +84,27 @@ OFFLINE_ROWS = (
         "pF",
         1,
         short="Capacitancia por fases",
+        criterion="Diferencia entre escalones ≤ 3,0 %",
     ),
     Row(
         "Aislamiento",
-        "R. aislamiento 1 min (mín. 100 MΩ)",
+        "R. aislamiento 1 min, fases vs. tierra",
         ("resultados_offline", "ir_1min_mohm"),
         ("condiciones", "indice_polarizacion"),
         "MΩ",
         0,
         limit=("min", 100.0),
         short="Resistencia de aislamiento al minuto",
+        criterion="Mín. 100 MΩ",
     ),
     Row(
         "Aislamiento",
-        "Índice de polarización (IP ≥ 2,0)",
+        "Índice de polarización",
         ("resultados_offline", "indice_polarizacion"),
         ("condiciones", "indice_polarizacion"),
         limit=("min", 2.0),
         short="Índice de polarización",
+        criterion="IP ≥ 2,0",
     ),
     Row(
         "Aislamiento",
@@ -102,6 +112,7 @@ OFFLINE_ROWS = (
         None,
         ("condiciones", "step_voltage"),
         short="Step voltage",
+        criterion="Cualitativo: comportamiento de la tendencia",
     ),
     Row(
         "Aislamiento",
@@ -111,62 +122,69 @@ OFFLINE_ROWS = (
         "nF",
         1,
         short="Capacitancia a tierra",
+        criterion="Cualitativo",
     ),
     Row(
         "Devanados",
-        "Desbalance inductivo (máx. 7 %)",
+        "Desbalance inductivo",
         ("resultados_offline", "desbalance_inductivo_pct"),
         ("condiciones", "inductancias"),
         "%",
         limit=("max", 7.0),
         short="Desbalance inductivo",
+        criterion="Máx. 7 %",
     ),
     Row(
         "Devanados",
-        "Desbalance resistivo (máx. 3 %)",
+        "Desbalance resistivo",
         ("resultados_offline", "desbalance_resistivo_pct"),
         ("condiciones", "resistencia_devanados"),
         "%",
         limit=("max", 3.0),
         short="Desbalance resistivo",
+        criterion="Máx. 3 %",
     ),
 )
 ONLINE_ROWS = (
     Row(
         "Circuito de potencia",
-        "% Desbalance de tensión (máx. 5 %)",
+        "% Desbalance de tensión",
         ("resultados_online", "desbalance_tension_pct"),
         ("condiciones", "circuito_potencia"),
         "%",
         limit=("max", 5.0),
         short="Desbalance de tensión",
+        criterion="Máx. 5 %",
     ),
     Row(
         "Circuito de potencia",
-        "% Desbalance de corriente (máx. 7 %)",
+        "% Desbalance de corriente",
         ("resultados_online", "desbalance_corriente_pct"),
         ("condiciones", "circuito_potencia"),
         "%",
         limit=("max", 7.0),
         short="Desbalance de corriente",
+        criterion="Máx. 7 %",
     ),
     Row(
         "Calidad de potencia",
-        "THD de tensión fase-fase (máx. 5 %)",
+        "THD de tensión fase-fase",
         ("resultados_online", "thd_tension_pct"),
         ("condiciones", "calidad_potencia"),
         "%",
         limit=("max", 5.0),
         short="THD de tensión",
+        criterion="Máx. 5 %",
     ),
     Row(
         "Calidad de potencia",
-        "THD de corriente (máx. 7 %)",
+        "THD de corriente",
         ("resultados_online", "thd_corriente_pct"),
         ("condiciones", "calidad_potencia"),
         "%",
         limit=("max", 7.0),
         short="THD de corriente",
+        criterion="Máx. 7 %",
     ),
     Row(
         "Calidad de potencia",
@@ -185,58 +203,64 @@ ONLINE_ROWS = (
     ),
     Row(
         "Estator",
-        "Desbalance de impedancia (máx. 7 %)",
+        "Desbalance de impedancia",
         ("resultados_online", "desbalance_impedancia_pct"),
         ("condiciones", "estator"),
         "%",
         limit=("max", 7.0),
         short="Desbalance de impedancia",
+        criterion="Máx. 7 %",
     ),
     # «≥ 54 dB» es la diferencia entre la fundamental y la Fpp: el valor (negativo) debe quedar en −54 dB o menos.
     Row(
         "Evaluación del rotor",
-        "Amplitud Fpp – Δ(dB) (≥ 54 dB)",
+        "Amplitud Fpp – Δ(dB)",
         ("resultados_online", "fpp_db"),
         ("condiciones", "rotor"),
         "dB",
         limit=("max", -54.0),
         short="Frecuencia de paso de polos Fpp – Δ(dB)",
+        criterion="≥ 54 dB",
     ),
     Row(
         "Air gap",
-        "Pico 1 (ideal < 15 dB, máx. 20 dB)",
+        "Pico 1",
         ("resultados_online", "pico_1_db"),
         ("condiciones", "air_gap"),
         "dB",
         limit=("max", 20.0),
         short="Pico 1 de excentricidad",
+        criterion="Ideal < 15 dB; máx. 20 dB",
     ),
     Row(
         "Air gap",
-        "Pico 2 (ideal < 15 dB, máx. 20 dB)",
+        "Pico 2",
         ("resultados_online", "pico_2_db"),
         ("condiciones", "air_gap"),
         "dB",
         limit=("max", 20.0),
         short="Pico 2 de excentricidad",
+        criterion="Ideal < 15 dB; máx. 20 dB",
     ),
     Row(
         "Air gap",
-        "Pico 3 (ideal < 15 dB, máx. 20 dB)",
+        "Pico 3",
         ("resultados_online", "pico_3_db"),
         ("condiciones", "air_gap"),
         "dB",
         limit=("max", 20.0),
         short="Pico 3 de excentricidad",
+        criterion="Ideal < 15 dB; máx. 20 dB",
     ),
     Row(
         "Air gap",
-        "Pico 4 (ideal < 15 dB, máx. 20 dB)",
+        "Pico 4",
         ("resultados_online", "pico_4_db"),
         ("condiciones", "air_gap"),
         "dB",
         limit=("max", 20.0),
         short="Pico 4 de excentricidad",
+        criterion="Ideal < 15 dB; máx. 20 dB",
     ),
 )
 
@@ -425,82 +449,119 @@ def _group(row: Row) -> str:
     return row.cond[-2] if row.cond[-1] == "condicion" else row.cond[-1]
 
 
-def _failing_groups(data: dict[str, Any], rows: tuple[Row, ...]) -> list[tuple[str, str]]:
-    """Grupos de ensayos que la contratista no declara en Normal: [(grupo, condición)]."""
+FLAGGED = ("OBSERVACION", "PRECAUCION", "SEVERO")
 
-    out: dict[str, str] = {}
-    for row in rows:
-        condition = dig(data, row.cond)
-        if condition in ("OBSERVACION", "PRECAUCION", "SEVERO"):
-            out.setdefault(_group(row), condition)
-    return list(out.items())
+# Dónde guarda el extractor el análisis que la contratista escribe en el anexo de cada grupo.
+ANNEX_ANALYSIS = {
+    "fp_tan_delta": (("factor_potencia", "analisis"), ("factor_potencia", "analisis_tendencia")),
+    "indice_polarizacion": (("resistencia_aislamiento", "analisis"),),
+    "step_voltage": (("step_voltage", "analisis"),),
+    "capacitancia_tierra": (("capacitancia_tierra", "analisis"),),
+    "inductancias": (("inductancias", "analisis"),),
+    "resistencia_devanados": (("resistencia_devanados", "analisis"),),
+    "rotor": (("rotor", "analisis_tendencia"),),
+    "air_gap": (("excentricidad", "analisis_tendencia"),),
+}
+# Remisiones a otras partes del informe: no aportan en la hoja y se quitan.
+REFERENCES = ("ver ", "anexo", "(", "grafica", "gráfica", "página", "del presente", "sección")
+OBSERVATION_CHARS = 360
 
 
-def _limit_text(row: Row) -> str:
-    kind, value = row.limit or ("", 0.0)
-    digits = 0 if float(value).is_integer() else 1
-    shown = f"{fmt_number(value, digits)} {row.unit}".strip()
-    return f"máximo {shown}" if kind == "max" else f"mínimo {shown}"
+def outside_criterion(data: dict[str, Any], row: Row) -> bool:
+    """El valor queda fuera del criterio de aceptación que el informe declara (determinista)."""
+
+    value = _number(dig(data, row.path))
+    if value is None or row.limit is None:
+        return False
+    kind, limit = row.limit
+    return value > limit if kind == "max" else value < limit
 
 
-def findings(data: dict[str, Any], rows: tuple[Row, ...]) -> list[str]:
-    """Qué falla: valores fuera del límite que imprime el informe, por grupo en condición.
+def out_of_range(data: dict[str, Any], rows: tuple[Row, ...]) -> list[tuple[str, list[str]]]:
+    """Fuera de rango, por grupo de ensayos, con dos marcas que nunca se mezclan.
 
-    Si el grupo está en condición pero ningún valor sale del límite, se dice tal cual:
-    la condición es la que declara la contratista (ver su análisis).
+    - «Condición de la contratista»: el grupo que el informe no declara en Normal.
+    - «Fuera del criterio del informe»: el valor comparado con el criterio de aceptación
+      que el propio informe declara junto al ensayo (cálculo determinista, AGENTS 12).
+
+    Un valor fuera del criterio en un grupo que la contratista declara Normal se muestra
+    tal cual, con las dos marcas: la contradicción no se resuelve (AGENTS 46).
+    Devuelve [(grupo, líneas)] en el orden de la tabla.
     """
 
-    lines = []
-    for group, condition in _failing_groups(data, rows):
+    marks = []
+    for group in dict.fromkeys(_group(row) for row in rows):
         members = [row for row in rows if _group(row) == group]
-        outside = []
-        for row in members:
-            value = _number(dig(data, row.path))
-            if value is None or row.limit is None:
-                continue
-            kind, limit = row.limit
-            if (kind == "max" and value > limit) or (kind == "min" and value < limit):
-                verb = "supera el" if kind == "max" else "está por debajo del"
-                outside.append(
-                    f"{row.short}: {_value(data, row)}, {verb} {_limit_text(row)} del informe"
-                )
+        condition = dig(data, members[0].cond)
+        outside = [row for row in members if outside_criterion(data, row)]
+        if condition not in FLAGGED and not outside:
+            continue
         name = GROUP_NAMES.get(group, members[0].zone)
-        if outside:
-            lines.append(f"{name} ({label(condition)}). " + "; ".join(outside) + ".")
-        else:
-            lines.append(
-                f"{name} ({label(condition)}, según la contratista). Los valores están dentro de los "
-                "límites del informe; ver el análisis."
-            )
-    return lines
+        lines = [f"Condición de la contratista · {name}: {label(condition)}."]
+        lines += [
+            f"Fuera del criterio del informe · {row.short}: {_value(data, row)} "
+            f"(criterio: {row.criterion})."
+            for row in outside
+        ]
+        marks.append((group, lines))
+    return marks
 
 
-def analysis(conclusions: list[str], groups: list[str]) -> list[str]:
-    """Del análisis de la contratista, las frases que hablan de lo que falla (breve).
+def _useful(sentences: list[str]) -> list[str]:
+    kept: list[str] = []
+    for sentence in sentences:
+        if sentence.lower().startswith(REFERENCES) or sentence in kept:
+            continue
+        kept.append(sentence)
+    return kept
 
-    Toma el párrafo que menciona lo que falla y, de él, las frases que lo nombran (sin
-    las referencias a anexos), hasta unas 320 letras. El texto es de la contratista; no
-    se reescribe, solo se recorta en frases completas.
+
+def observations(data: dict[str, Any], groups: list[str], online: bool) -> list[tuple[str, str]]:
+    """Observaciones y análisis de la contratista, solo de los grupos señalados.
+
+    Transcribe, sin reescribir, lo que el informe dice de cada grupo: primero las frases de
+    sus conclusiones que lo nombran y después el análisis de su anexo. Quita las remisiones
+    («Ver anexo…», «Ver gráfica…») y corta en frases completas, unas 360 letras por grupo.
+    Si dos grupos comparten las mismas frases, se nombran juntos. Devuelve [(grupos, texto)].
     """
 
-    if not conclusions:
-        return []
-    words = [w for g in groups for w in GROUP_WORDS.get(g, ())]
-    picked = [c for c in conclusions if any(w in c.lower() for w in words)] if words else []
-    paragraph = (picked or conclusions[:1])[0]
-    sentences = split_sentences(paragraph)
-    sentences = [
-        x
-        for x in sentences
-        if not x.lower().startswith(("ver anexo", "ver grafica", "ver gráfica"))
+    conclusions = _texts(data.get("conclusiones_online" if online else "conclusiones_offline"))
+    annexes = data.get("anexos") if isinstance(data.get("anexos"), dict) else {}
+    entries: list[tuple[list[str], list[str]]] = []
+    used: set[str] = set()
+    for group in groups:
+        words = GROUP_WORDS.get(group, ())
+        found = [
+            sentence
+            for paragraph in conclusions
+            for sentence in split_sentences(paragraph)
+            if any(word in sentence.lower() for word in words)
+        ]
+        for path in ANNEX_ANALYSIS.get(group, ()):
+            found += [x for text in _texts(dig(annexes, path)) for x in split_sentences(text)]
+        found = _useful(found)
+        name = GROUP_NAMES.get(group, group)
+        fresh = [x for x in found if x not in used]
+        shared = next((e for e in entries if any(x in e[1] for x in found)), None)
+        if found and not fresh and shared:
+            shared[0].append(name)
+            continue
+        picked: list[str] = []
+        for sentence in fresh:
+            if picked and sum(len(x) + 1 for x in picked) + len(sentence) > OBSERVATION_CHARS:
+                break
+            picked.append(sentence)
+        used.update(picked)
+        entries.append(([name], picked))
+    return [
+        (
+            " y ".join(names),
+            f"«{' '.join(picked)}»"
+            if picked
+            else "El informe no trae análisis escrito de este ensayo.",
+        )
+        for names, picked in entries
     ]
-    relevant = [x for x in sentences if any(w in x.lower() for w in words)] or sentences
-    out = ""
-    for sentence in relevant:
-        if out and len(out) + len(sentence) > 320:
-            break
-        out = f"{out} {sentence}".strip()
-    return [out] if out else []
 
 
 def _history_chart(
@@ -583,13 +644,33 @@ def _online_image(motor: MotorEntry, groups: list[str]) -> dict[str, Any] | None
 
 
 def _table_rows(data: dict[str, Any], rows: tuple[Row, ...]):
-    results = [(row, _value(data, row), dig(data, row.cond)) for row in rows]
-    groups = [_group(row) for row, _, _ in results]
-    return (
-        [[row.zone, row.test, value, label(cond)] for row, value, cond in results],
-        lambda r, c, _t: results[r][2] if c == 3 else None,
-        lambda r, c: groups[r] if c == 3 else (results[r][0].zone if c == 0 else None),
-    )
+    """Filas de la tabla: el resultado fuera del criterio va en rojo con «▲»; la condición,
+    con el color de su nivel. Son dos marcas distintas y cada una tiene su columna."""
+
+    results = [
+        (row, _value(data, row), dig(data, row.cond), outside_criterion(data, row)) for row in rows
+    ]
+    groups = [_group(row) for row, *_ in results]
+    table = [
+        [
+            row.zone,
+            row.test,
+            row.criterion or "El informe no lo declara",
+            f"{value} ▲" if outside else value,
+            label(cond),
+        ]
+        for row, value, cond, outside in results
+    ]
+
+    def fills(r: int, c: int, _text: str) -> str | None:
+        if c == 3 and results[r][3]:
+            return "FUERA_CRITERIO"
+        return results[r][2] if c == 4 else None
+
+    def merge(r: int, c: int) -> str | None:
+        return groups[r] if c == 4 else (results[r][0].zone if c == 0 else None)
+
+    return table, fills, merge, any(outside for *_, outside in results)
 
 
 # --- Hojas ----------------------------------------------------------------------
@@ -615,7 +696,8 @@ def _motor_sheet(
     )
     top = deck.sheet("HALLAZGOS Y RECOMENDACIONES", motor.name.upper(), note)
     executed = data.get("ejecutados") if isinstance(data.get("ejecutados"), dict) else {}
-    groups = [g for g, _ in _failing_groups(data, rows)]
+    marks = out_of_range(data, rows)
+    groups = [group for group, _ in marks]
     date = fmt_date(data.get("fecha_online" if online else "fecha_offline"))
     pages = _as_list(dig(data, ("informe", "paginas")))
     source = f"{motor.report_label}" + (f", págs. {pages[0]}–{pages[-1]}" if pages else "")
@@ -625,36 +707,33 @@ def _motor_sheet(
     if not executed.get(mode, True):
         paragraphs.append((f"No se ejecutaron pruebas {mode_title} en esta campaña.", False))
     else:
-        fails = findings(data, rows)
         headings.add(len(paragraphs))
-        paragraphs.append(("Qué falla", False))
-        if fails:
-            paragraphs += [(line, True) for line in fails]
+        paragraphs.append(("Fuera de rango", False))
+        if marks:
+            paragraphs += [(line, True) for _group, lines in marks for line in lines]
         else:
-            other = "OFF-LINE" if online else "ON-LINE"
             paragraphs.append(
                 (
-                    f"De los valores obtenidos en las pruebas {mode_title} no se observan "
-                    "condiciones negativas en las zonas de falla analizadas.",
+                    f"Ningún ensayo {mode_title} queda fuera del criterio del informe ni tiene "
+                    "una condición distinta de Normal según la contratista.",
                     False,
                 )
             )
-            if level in ("OBSERVACION", "PRECAUCION", "SEVERO"):
+            if level in FLAGGED:
+                other = "OFF-LINE" if online else "ON-LINE"
                 paragraphs.append(
                     (
                         f"El estado de {label(level).lower()} está asociado a las pruebas {other}.",
                         False,
                     )
                 )
-        why = analysis(
-            _texts(data.get("conclusiones_online" if online else "conclusiones_offline")), groups
-        )
-        if fails and why:
+        notes = observations(data, groups, online)
+        if notes:
             headings.add(len(paragraphs))
-            paragraphs.append(("Por qué (análisis de la contratista)", False))
-            paragraphs += [(text, False) for text in why]
+            paragraphs.append(("Observaciones y análisis (texto de la contratista)", False))
+            paragraphs += [(f"{names}: {text}", False) for names, text in notes]
         recommendations = _texts(data.get("recomendaciones"))
-        if online and recommendations and level in ("OBSERVACION", "PRECAUCION", "SEVERO"):
+        if online and recommendations and level in FLAGGED:
             headings.add(len(paragraphs))
             paragraphs.append(("Recomendación", False))
             paragraphs.append((recommendations[0], False))
@@ -702,22 +781,43 @@ def _motor_sheet(
         )
         right_top += 2.8
     else:
-        table_rows, fills, merge = _table_rows(data, rows)
+        table_rows, fills, merge, any_outside = _table_rows(data, rows)
         used = deck.table_at(
             RIGHT_X,
             right_top,
             RIGHT_W,
             2.95,
-            ["Zona de falla", "Ensayo (límite del informe)", "Resultado", "Condición por ensayo"],
+            [
+                "Zona de falla",
+                "Ensayo",
+                "Criterio de aceptación (informe)",
+                "Resultado",
+                "Condición (contratista)",
+            ],
             table_rows,
-            [1.4, 3.2, 1.2, 1.5],
+            [1.25, 2.2, 1.85, 1.05, 1.3],
             fills=fills,
             size=8,
             merge_key=merge,
-            align_right={2},
-            title=f"Modo {mode_title} · criterio de la contratista",
+            align_right={3},
+            title=f"Modo {mode_title} · resultados, criterio del informe y condición de la contratista",
         )
-        right_top += used + 0.1
+        right_top += used + 0.04
+        if any_outside:
+            deck._text(
+                deck.slide,
+                RIGHT_X,
+                right_top,
+                RIGHT_W,
+                0.22,
+                "▲ en rojo: resultado fuera del criterio de aceptación que declara el informe. "
+                "No es una condición: la condición es la que declara la contratista.",
+                7.5,
+                GRAY,
+                italic=True,
+            )
+            right_top += 0.24
+        right_top += 0.06
     chart = _online_chart(data, groups) if online else _offline_chart(data, groups)
     if chart:
         chart_h = min(2.65, 6.85 - right_top - 0.05)

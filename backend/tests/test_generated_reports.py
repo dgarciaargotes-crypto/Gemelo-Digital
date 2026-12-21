@@ -38,7 +38,9 @@ def _motor_data(global_level, conditions, *, conflict=None):
         "resultados_offline": {"fp_2kv": 3.45, "indice_polarizacion": 1.23, "ir_1min_mohm": 318.0},
         "resultados_online": {"fpp_db": -38.74, "desbalance_corriente_pct": 2.1},
         "conclusiones_offline": ["Conclusión OFF-LINE DEMO."],
-        "conclusiones_online": ["Conclusión ON-LINE DEMO."],
+        "conclusiones_online": [
+            "Conclusión ON-LINE DEMO. Posible barra rota DEMO en el rotor. Ver Anexo 2.1."
+        ],
         "recomendaciones": ["Recomendación DEMO."],
         "anexos": {
             "resistencia_aislamiento": {
@@ -174,13 +176,28 @@ def test_electrical_report_filters_by_criticality_and_keeps_contradictions(clien
     assert "Listado 7.1: Precaución" in text  # columna de la tabla de condiciones globales
     # La tabla global lista toda la unidad; el motor normal no tiene hoja propia.
     assert "MOTOR DEMO NORMAL – U1" not in _sheet_titles(deck)
-    # Qué falla: el grupo que declara la contratista, con el valor frente al límite del informe.
+    # Fuera de rango: dos marcas distintas, cada una con su nombre, nunca mezcladas.
+    assert "Condición de la contratista · Evaluación del rotor: Precaución." in text
     assert (
-        "Evaluación del rotor (Precaución). Frecuencia de paso de polos Fpp – Δ(dB): "
-        "-38,74 dB, supera el máximo -54 dB del informe." in text
+        "Fuera del criterio del informe · Frecuencia de paso de polos Fpp – Δ(dB): "
+        "-38,74 dB (criterio: ≥ 54 dB)." in text
     )
-    assert "Factor de potencia @ 2 kV: 3,45 %, supera el máximo 1,5 % del informe." in text
-    assert "Conclusión ON-LINE DEMO." in text and "Recomendación DEMO." in text
+    assert (
+        "Fuera del criterio del informe · Factor de potencia @ 2 kV: 3,45 % (criterio: Máx. 1,5 %)."
+        in text
+    )
+    # Un valor fuera del criterio con la condición Normal se muestra con las dos marcas.
+    assert (
+        "Condición de la contratista · Resistencia de aislamiento e índice de polarización: Normal."
+        in text
+    )
+    # Observaciones y análisis: solo el texto de la contratista de lo señalado, sin remisiones.
+    assert "Observaciones y análisis (texto de la contratista)" in text
+    assert "Evaluación del rotor: «Posible barra rota DEMO en el rotor.»" in text
+    assert "Ver Anexo 2.1." not in text and "Recomendación DEMO." in text
+    assert "Qué falla" not in text and "Por qué" not in text
+    # La tabla lleva el criterio del informe y marca en rojo el resultado fuera de él.
+    assert "Criterio de aceptación (informe)" in text and "3,45 % ▲" in text
     assert "PRUEBAS OFF-LINE · 06/10/2026" in text and "PRUEBAS ON-LINE · 03/09/2026" in text
     # Tipografía de la marca en el texto y gráficas nativas (editables).
     fonts = {
@@ -203,10 +220,13 @@ def test_electrical_report_for_one_motor_and_invalid_scopes(client, electrical):
     assert one.status_code == 200, one.text
     assert "Motor DEMO normal - U1" in unquote(one.headers["content-disposition"])
     _deck, text = _texts(one.content)
+    # El motor normal también tiene el IP de 1,23 por debajo del 2,0 que declara el informe.
     assert (
-        "De los valores obtenidos en las pruebas OFF-LINE no se observan condiciones negativas"
+        "Fuera del criterio del informe · Índice de polarización: 1,23 (criterio: IP ≥ 2,0)."
         in text
     )
+    # Su Fpp también sale del criterio aunque la contratista no declare condición para el rotor.
+    assert "Condición de la contratista · Evaluación del rotor: Sin dato." in text
 
     empty = client.post(f"{API}/units/U1/generated-reports/electrical", json={"levels": ["SEVERO"]})
     assert empty.status_code == 422 and empty.json()["error"]["code"] == "empty_selection"
@@ -238,7 +258,8 @@ def test_vibration_report_has_tables_trends_and_spectra(app, client):
     assert (deck.slide_width, deck.slide_height) == (Inches(13.333), Inches(7.5))
     assert DEMO_ASSET_NAME.upper() in text
     assert "DATOS DE DEMOSTRACIÓN" in text
-    assert "Lecturas (mm/s)" in text and "Qué falla" in text
+    assert "Lecturas (mm/s)" in text and "Fuera de rango" in text
+    assert "El informe de vibraciones no trae análisis escrito" in text
     assert "3H · horizontal lado acople bomba: 7,88 mm/s · alarma roja · +1 %" in text
     # Una hoja por motor: 4 tendencias (puntos 1 a 4) y los espectros de los 2 puntos más críticos.
     assert _charts(deck) == 6
@@ -265,6 +286,47 @@ def test_empty_lists_are_rejected_instead_of_meaning_everything(client, electric
     assert client.post(url, json={"asset_ids": []}).json()["error"]["code"] == "invalid_assets"
 
 
+def test_out_of_range_keeps_both_marks_apart():
+    from app.reports import electrical
+
+    clean = _motor_data("NORMAL", {})
+    clean["resultados_offline"] = {"fp_2kv": 0.8, "indice_polarizacion": 3.1}
+    assert electrical.out_of_range(clean, electrical.OFFLINE_ROWS) == []
+    # Condición declarada sin ningún valor fuera del criterio: solo la marca de la contratista.
+    declared = _motor_data("OBSERVACION", {"fp_tan_delta": "OBSERVACION"})
+    declared["resultados_offline"] = {"fp_2kv": 0.8, "indice_polarizacion": 3.1}
+    assert electrical.out_of_range(declared, electrical.OFFLINE_ROWS) == [
+        (
+            "fp_tan_delta",
+            ["Condición de la contratista · Factor de potencia / tan δ y «Tip-Up»: Observación."],
+        )
+    ]
+
+
+def test_observations_transcribe_only_the_flagged_groups():
+    from app.reports import electrical
+
+    data = _motor_data("OBSERVACION", {"indice_polarizacion": "OBSERVACION"})
+    data["conclusiones_offline"] = [
+        "El factor de potencia es satisfactorio. Ver Anexo 1.1.",
+        "El índice de polarización sugiere humedad superficial. Ver Anexo 1.4.",
+    ]
+    data["anexos"]["resistencia_aislamiento"]["analisis"] = ["Base para futuros análisis."]
+    data["anexos"]["step_voltage"] = {"analisis": ["Sin caída de resistencia en los pasos."]}
+    notes = electrical.observations(data, ["indice_polarizacion", "step_voltage"], online=False)
+    assert notes == [
+        (
+            "Resistencia de aislamiento e índice de polarización",
+            "«El índice de polarización sugiere humedad superficial. Base para futuros análisis.»",
+        ),
+        ("Step voltage", "«Sin caída de resistencia en los pasos.»"),
+    ]
+    # Un grupo sin texto en el informe lo dice, sin inventar.
+    assert electrical.observations(data, ["estator"], online=True) == [
+        ("Estator", "El informe no trae análisis escrito de este ensayo.")
+    ]
+
+
 def test_filename_never_carries_unsafe_characters():
     from app.services.generated_reports import _filename
 
@@ -278,7 +340,7 @@ def test_electrical_builder_tolerates_odd_data():
     from app.reports import electrical
 
     odd = _motor_data("PRECAUCION", {"rotor": "PRECAUCION"})
-    odd["conclusiones_online"] = "Texto suelto en vez de lista."
+    odd["conclusiones_online"] = "Texto suelto sobre el rotor en vez de lista."
     odd["discrepancias"] = ["no es un diccionario"]
     odd["anexos"]["resistencia_aislamiento"]["historico_ip"].append(
         {"fecha": "2026-01-01", "etiqueta": "x", "empresa": "", "valor": float("nan")}
@@ -294,7 +356,7 @@ def test_electrical_builder_tolerates_odd_data():
         "Unidad 1", motors, ["PRECAUCION", "NO TEST"], "prueba", unit_rows, ["DEMO"]
     )
     _deck, text = _texts(content)
-    assert "Texto suelto en vez de lista." in text
+    assert "Texto suelto sobre el rotor en vez de lista." in text
     # El motor sin prueba aparece en la tabla global, pero no ocupa una hoja vacía.
     assert "MOTOR SIN PRUEBA" in text
     assert "MOTOR SIN PRUEBA" not in _sheet_titles(_deck)
