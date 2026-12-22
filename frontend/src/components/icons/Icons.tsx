@@ -382,6 +382,66 @@ export function TransformerIllustration(props: IconProps) {
   )
 }
 
+/**
+ * Motor de media tensión visto de lado, con detalle: carcasa con aletas, caja de bornes con
+ * prensaestopas, cáncamo, tapa del ventilador con rejilla, escudo y rodamiento, eje con
+ * chaveta, placa de datos y patas sobre la base. Decorativo; no es un plano.
+ */
+export function MvMotorIllustration(props: IconProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 160 100"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {/* Caja de bornes con tapa atornillada y prensaestopas del cable */}
+      <rect x="60" y="10" width="30" height="18" rx="2" />
+      <path d="M60 15h30" />
+      <circle cx="64" cy="21.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="86" cy="21.5" r="1" fill="currentColor" stroke="none" />
+      <path d="M90 17h5v7h-5M95 20.5h6" />
+      {/* Cáncamo de izaje */}
+      <circle cx="104" cy="19" r="4" />
+      <path d="M104 23v5" />
+      {/* Carcasa */}
+      <rect x="38" y="28" width="76" height="46" rx="6" />
+      {/* Aletas de enfriamiento (a lo largo del eje), sin pasar por la placa */}
+      {[35, 41, 47, 53, 59, 65].map((y) => (
+        <g key={`a-${y}`}>
+          <path d={`M43 ${y}h20`} />
+          <path d={`M89 ${y}h20`} />
+        </g>
+      ))}
+      <path d="M67 35h18M67 65h18" />
+      {/* Placa de datos */}
+      <rect x="67" y="42" width="18" height="16" rx="1.5" />
+      <path d="M70 47h12M70 51h12M70 55h8" />
+      {/* Tapa del ventilador con rejilla (lado libre) */}
+      <path d="M38 33h-12a8 8 0 0 0-8 8v20a8 8 0 0 0 8 8h12" />
+      {[24, 29, 34].map((x) => (
+        <path key={`g-${x}`} d={`M${x} 40v22`} />
+      ))}
+      {/* Escudo, alojamiento del rodamiento y eje con chaveta (lado acople) */}
+      <rect x="114" y="34" width="7" height="34" rx="2" />
+      <rect x="121" y="44" width="7" height="14" rx="2" />
+      <rect x="128" y="47" width="22" height="8" rx="1.5" />
+      <path d="M136 47v-2.5h8V47" />
+      {/* Patas con pernos y base */}
+      <path d="M46 74v8h16v-8M90 74v8h16v-8" />
+      <circle cx="54" cy="78" r="1.6" />
+      <circle cx="98" cy="78" r="1.6" />
+      <path d="M30 86h100" />
+    </svg>
+  )
+}
+
 // --- Menú lateral --------------------------------------------------------------------
 
 /** Unidad de generación: edificio con chimenea y el número de la unidad, grande para leerse. */

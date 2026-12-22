@@ -47,7 +47,7 @@ test.describe('Navegación', () => {
     await nav.getByRole('link', { name: 'Inicio' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Seleccione la unidad de generación' }),
+      page.getByRole('heading', { level: 1, name: '¿Qué equipos quiere consultar?' }),
     ).toBeVisible()
   })
 

@@ -33,6 +33,7 @@ import {
   TransformerPage,
   TransformersPage,
 } from './pages/transformer/TransformerPages'
+import { MotorsPage } from './pages/MotorsPage'
 import { UnitPage } from './pages/UnitPage'
 
 export function App() {
@@ -49,6 +50,7 @@ export function App() {
         <Route path="inventario/:assetId/reemplazo" element={<ReplacementPage />} />
         <Route path="inventario/:assetId/documentos/:documentId" element={<DocumentViewerPage />} />
         <Route path="inventario/:assetId/pruebas/:executionId" element={<TestExecutionPage />} />
+        <Route path="motores" element={<MotorsPage />} />
         <Route path="motores/:assetId" element={<MotorHubPage />} />
         <Route path="motores/:assetId/documentacion" element={<MotorDocumentationPage />} />
         <Route path="motores/:assetId/modelo-3d" element={<MotorModelPage />} />

@@ -7,7 +7,7 @@
 ## Contexto
 
 El usuario definió el flujo principal de la aplicación:
-1. Inicio con selección de unidad, U1 y U2 en grande.
+1. Inicio con selección de unidad, U1 y U2 en grande. *Cambio del 2026-12-22 (decisión del usuario):* el inicio muestra «Motores de media tensión» y «Transformadores auxiliares»; U1 y U2 en grande pasan a la página `/motores`, que funciona como la lista de transformadores.
 2. Motores de la unidad en una cuadrícula de tres columnas.
 3. Menú por motor con documentación y pruebas.
 4. Documentación con datos de placa, información técnica en tablas y alternancia entre documento y tabla.

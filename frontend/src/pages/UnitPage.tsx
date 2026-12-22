@@ -31,6 +31,7 @@ import { NotFoundPage } from './NotFoundPage'
 import styles from './UnitPage.module.css'
 import { LoadingState } from '../components/ui/LoadingState'
 import { transformersApi } from '../features/transformers/api'
+import { MOTORS_CRUMB } from './motor/motorRoutes'
 import { TransformerTile } from './transformer/TransformerPages'
 
 const VALID_CODES = new Set(['U1', 'U2'])
@@ -238,7 +239,7 @@ export function UnitPage() {
         eyebrow="Unidad de generación"
         title={title}
         description="Seleccione un motor para consultar su documentación o sus pruebas."
-        breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: title }]}
+        breadcrumbs={[{ label: 'Inicio', to: '/' }, MOTORS_CRUMB, { label: title }]}
         actions={
           <>
             <UploadReportButton unitCode={code} onUploaded={reports.reload} />

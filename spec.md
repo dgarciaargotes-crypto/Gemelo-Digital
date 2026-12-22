@@ -236,7 +236,7 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **CA-18:** los grafismos oficiales se usan dentro de sus restricciones y no invaden tablas, gráficas ni textos largos.
 - **CA-19:** layout responsive: sidebar 264px desde 901px; barra móvil y menú off-canvas hasta 900px; no hay overflow horizontal de página.
 - **CA-20:** no se importa contenido ajeno de "Medidas de Generación"; la app conserva el alcance de motores de media tensión.
-- **CA-21:** el inicio muestra U1 y U2 en grande, cada una con la cantidad real de motores, y lleva a su unidad.
+- **CA-21:** el inicio muestra «Motores de media tensión» en grande; lleva a `/motores`, donde U1 y U2 aparecen en grande, cada una con la cantidad real de motores, y llevan a su unidad (cambio pedido por el usuario el 2026-12-22).
 - **CA-22:** la unidad muestra sus motores en una cuadrícula de tres columnas en escritorio, solo con su nombre, con filas según la cantidad y sin desbordamiento en móvil.
 - **CA-23:** el motor ofrece «Consultar documentación» y «Consultar pruebas realizadas».
 - **CA-24:** la documentación muestra los datos de placa y la ficha técnica en tablas con su fuente, y en cada documento se alterna entre el original (PDF o imagen con zoom) y sus datos en tabla.

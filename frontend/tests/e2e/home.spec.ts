@@ -6,9 +6,10 @@ test.describe('Inicio', () => {
 
     await expect(page).toHaveTitle('Inicio · Gemelo Digital · Central Termoguajira')
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Seleccione la unidad de generación' }),
+      page.getByRole('heading', { level: 1, name: '¿Qué equipos quiere consultar?' }),
     ).toBeVisible()
 
+    await page.getByRole('link', { name: /Motores de media tensión/ }).click()
     const units = page.getByRole('navigation', { name: 'Unidades de generación' })
     await expect(units.getByText('U1', { exact: true })).toBeVisible()
     await expect(units.getByText('U2', { exact: true })).toBeVisible()
@@ -23,6 +24,7 @@ test.describe('Inicio', () => {
 
   test('no inventa motores cuando el inventario está vacío', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('link', { name: /Motores de media tensión/ }).click()
     const units = page.getByRole('navigation', { name: 'Unidades de generación' })
     await expect(units.getByText('Sin motores registrados')).toHaveCount(2)
   })
@@ -38,9 +40,10 @@ test.describe('Inicio', () => {
     await expect(page.getByRole('main')).toBeFocused()
   })
 
-  test('navega a la Unidad 1 desde su recuadro grande', async ({ page }) => {
+  test('navega a la Unidad 1 desde «Motores de media tensión»', async ({ page }) => {
     await page.goto('/')
 
+    await page.getByRole('link', { name: /Motores de media tensión/ }).click()
     await page
       .getByRole('navigation', { name: 'Unidades de generación' })
       .getByRole('link', { name: /U1.*Unidad 1/ })

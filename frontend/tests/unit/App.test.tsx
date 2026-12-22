@@ -6,12 +6,25 @@ import { THEME_STORAGE_KEY } from '../../src/features/theme/theme-context'
 import { makeAsset, mockApi, renderApp } from './test-utils'
 
 describe('Aplicación', () => {
-  it('inicia con la selección de unidad: U1 y U2 en grande', async () => {
+  it('inicia con «Motores de media tensión» y «Transformadores auxiliares»', async () => {
     mockApi()
+    const user = userEvent.setup()
     renderApp('/')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /seleccione la unidad de generación/i }),
+      await screen.findByRole('heading', { level: 1, name: '¿Qué equipos quiere consultar?' }),
+    ).toBeInTheDocument()
+    const equipment = screen.getByRole('navigation', { name: 'Equipos de la central' })
+    expect(
+      within(equipment).getByRole('link', { name: /Transformadores auxiliares/ }),
+    ).toHaveAttribute('href', '/transformadores')
+    expect(await screen.findByText('Operativo')).toBeInTheDocument()
+    expect(document.title).toContain('Inicio')
+
+    // Como los transformadores: el recuadro lleva a una página donde se elige la unidad.
+    await user.click(within(equipment).getByRole('link', { name: /Motores de media tensión/ }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Motores de media tensión' }),
     ).toBeInTheDocument()
     const units = screen.getByRole('navigation', { name: 'Unidades de generación' })
     expect(within(units).getByText('U1')).toBeInTheDocument()
@@ -19,8 +32,8 @@ describe('Aplicación', () => {
     expect(
       await within(units).findByRole('link', { name: /U1.*Unidad 1.*Sin motores registrados/ }),
     ).toHaveAttribute('href', '/unidades/u1')
-    expect(await screen.findByText('Operativo')).toBeInTheDocument()
-    expect(document.title).toContain('Inicio')
+    const crumbs = screen.getByRole('navigation', { name: 'Ruta de navegación' })
+    expect(within(crumbs).getByRole('link', { name: 'Inicio' })).toBeInTheDocument()
   })
 
   it('presenta Unidad 1 sin inventar motores', async () => {

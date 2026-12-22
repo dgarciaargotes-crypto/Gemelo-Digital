@@ -24,6 +24,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from '../../features/documents/Documents.module.css'
 import inventory from './InventoryPages.module.css'
+import { MOTORS_CRUMB } from '../motor/motorRoutes'
 import { LoadingState } from '../../components/ui/LoadingState'
 
 // PDF.js solo se descarga cuando realmente se abre un PDF.
@@ -99,6 +100,7 @@ export function DocumentViewerPage() {
             : []),
           ...(asset.data
             ? [
+                MOTORS_CRUMB,
                 {
                   label: asset.data.unit.name,
                   to: `/unidades/${asset.data.unit.code.toLowerCase()}`,

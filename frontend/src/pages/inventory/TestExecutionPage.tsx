@@ -32,6 +32,7 @@ import styles from '../../features/tests/Tests.module.css'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { getErrorMessage } from '../../services/api'
 import { NotFoundPage } from '../NotFoundPage'
+import { MOTORS_CRUMB } from '../motor/motorRoutes'
 import { LoadingState } from '../../components/ui/LoadingState'
 
 const CATEGORY_PAGE: Record<string, { slug: string; label: string }> = {
@@ -466,6 +467,7 @@ export function TestExecutionPage() {
           { label: 'Inicio', to: '/' },
           ...(execution
             ? [
+                MOTORS_CRUMB,
                 {
                   label: `Unidad ${execution.asset.unit_code.replace(/^U/i, '')}`,
                   to: `/unidades/${execution.asset.unit_code.toLowerCase()}`,

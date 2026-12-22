@@ -51,7 +51,8 @@ flowchart TD
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Selección de unidad (U1 y U2 en grande) |
+| `/` | Inicio: «Motores de media tensión» y «Transformadores auxiliares» en grande |
+| `/motores` | Selección de unidad (U1 y U2 en grande), como la lista de transformadores |
 | `/unidades/{u1\|u2}` | Motores de la unidad en cuadrícula de tres columnas |
 | `/motores/{id}` | Menú del motor: documentación o pruebas |
 | `/motores/{id}/documentacion[/{documento}]` | Datos de placa, ficha técnica, biblioteca con arrastrar y soltar, visor y datos en tabla |
