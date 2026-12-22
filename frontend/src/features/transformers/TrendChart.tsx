@@ -10,6 +10,7 @@ import {
 
 import { smoothPath } from '../../utils/smoothPath'
 import { useFullscreen } from '../documents/useFullscreen'
+import type { BookLevel } from './bookLevel'
 import { fmtDay, fmtNumber } from './format'
 import styles from './Transformers.module.css'
 
@@ -208,9 +209,12 @@ export function TrendChart({
   height = H_DEFAULT,
   yLabel,
   fullscreenAside,
+  levelOf,
 }: {
   /** Ventana que acompaña a la gráfica en pantalla completa (criterios de aceptación). */
   fullscreenAside?: ReactNode
+  /** Nivel del criterio del libro de cada dato, para colorear los últimos datos. */
+  levelOf?: (seriesKey: string, point: ChartPoint) => BookLevel | null
   title: string
   unit: string | null
   /** Leyenda completa del eje Y (nombre del dato y unidad). Por omisión, la unidad. */
@@ -679,6 +683,7 @@ export function TrendChart({
                 label={multi ? s.label : null}
                 points={s.points}
                 unit={unit}
+                level={levelOf ? (p) => levelOf(s.key, p) : undefined}
               />
             ))}
           </>
@@ -701,10 +706,13 @@ function LastValues({
   label,
   points,
   unit,
+  level,
 }: {
   label: string | null
   points: ChartPoint[]
   unit: string | null
+  /** Nivel del libro de cada dato (pedido del usuario del 2026-12-22). */
+  level?: (point: ChartPoint) => BookLevel | null
 }) {
   const last = [...points].sort((a, b) => t(a.date) - t(b.date)).slice(-5)
   if (!last.length) return null
@@ -725,10 +733,30 @@ function LastValues({
               {unit ? <small> {unit}</small> : null}
             </strong>
             <span>{fmtDay(p.date)}</span>
+            {level ? <LevelPill level={level(p)} /> : null}
             {i === last.length - 1 ? <em>Más reciente</em> : null}
           </li>
         ))}
       </ol>
     </section>
+  )
+}
+
+const TONE_CLASS = {
+  verde: styles.levelGreen,
+  naranja: styles.levelOrange,
+  rojo: styles.levelRed,
+} as const
+
+/** Nivel del libro con su color; el nombre del nivel siempre va escrito. */
+function LevelPill({ level }: { level: BookLevel | null }) {
+  if (!level) return null
+  return (
+    <span
+      className={`${styles.levelPill} ${level.tone ? TONE_CLASS[level.tone] : styles.levelNone}`}
+      title={`${level.text}. Criterio del libro (hoja «Inicio»); no es un diagnóstico.`}
+    >
+      {level.name ?? level.text}
+    </span>
   )
 }

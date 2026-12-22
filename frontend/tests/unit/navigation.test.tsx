@@ -39,6 +39,64 @@ describe('Icono del equipo que acciona el motor', () => {
   })
 })
 
+describe('Orden de los recuadros de la unidad', () => {
+  const condition = (assetId: string, code: string, name: string) => ({
+    asset_id: assetId,
+    category: 'vibration' as const,
+    classification: {
+      id: `c-${assetId}`,
+      code,
+      name,
+      description: null,
+      severity_order: 30,
+      is_condition: true,
+      status: 'active' as const,
+      row_version: 1,
+    },
+    executed_at: '2026-11-20T15:00:00Z',
+    source_kind: 'engineer' as const,
+    evaluation_id: `e-${assetId}`,
+    execution_id: `x-${assetId}`,
+  })
+
+  it('pone primero los más críticos, conserva el orden a igual gravedad y lo recuerda', async () => {
+    mockApi({
+      assets: [
+        makeAsset({ id: 'm-1', name: 'Motor DEMO 1' }),
+        makeAsset({ id: 'm-2', name: 'Motor DEMO 2' }),
+        makeAsset({ id: 'm-3', name: 'Motor DEMO 3' }),
+        makeAsset({ id: 'm-4', name: 'Motor DEMO 4' }),
+      ],
+      conditions: [
+        condition('m-2', 'NORMAL', 'Normal'),
+        condition('m-3', 'SEVERO', 'Severo'),
+        condition('m-4', 'NORMAL', 'Normal'),
+      ],
+    })
+    const user = userEvent.setup()
+    renderApp('/unidades/u1')
+
+    const grid = await screen.findByRole('list', { name: 'Motores de la Unidad 1' })
+    const names = () =>
+      within(grid)
+        .getAllByRole('link')
+        .map((tile) => tile.textContent?.slice(0, 12))
+    await screen.findByRole('button', { name: /Orden habitual/ })
+    expect(names()).toEqual(['Motor DEMO 1', 'Motor DEMO 2', 'Motor DEMO 3', 'Motor DEMO 4'])
+
+    await user.click(screen.getByRole('button', { name: /Más críticos primero/ }))
+    expect(names()).toEqual(['Motor DEMO 3', 'Motor DEMO 2', 'Motor DEMO 4', 'Motor DEMO 1'])
+    expect(screen.getByRole('button', { name: /Más críticos primero/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(window.localStorage.getItem('gemelo.unidad.orden')).toBe('criticidad')
+
+    await user.click(screen.getByRole('button', { name: /Orden habitual/ }))
+    expect(names()).toEqual(['Motor DEMO 1', 'Motor DEMO 2', 'Motor DEMO 3', 'Motor DEMO 4'])
+  })
+})
+
 describe('Menú lateral reducido', () => {
   it('se oculta a iconos, conserva los nombres para lectores y recuerda la preferencia', async () => {
     mockApi()

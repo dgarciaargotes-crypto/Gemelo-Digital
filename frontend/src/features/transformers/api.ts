@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../../services/api'
 import { ApiRequestError, request } from '../assets/api'
+import { filenameFrom } from '../generatedReports/api'
 import type {
   CommentInput,
   Sample,
@@ -58,7 +59,45 @@ async function importWorkbook(transformerId: string, file: File): Promise<Transf
   return (await response.json()) as TransformerImport
 }
 
+/** Alcance del informe del aceite: variables (vacío = informe completo) y años. */
+export interface TransformerReportBody {
+  parameters?: string[]
+  year_from?: number
+  year_to?: number
+}
+
+// Un informe completo con veinte gráficas tarda unos segundos en armarse.
+const REPORT_TIMEOUT_MS = 180_000
+
 export const transformersApi = {
+  /** Genera el informe en PowerPoint y devuelve el archivo con el nombre del servidor. */
+  async report(id: string, body: TransformerReportBody) {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/transformers/${encodeURIComponent(id)}/report`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(REPORT_TIMEOUT_MS),
+      },
+    )
+    if (!response.ok) {
+      let code = 'http_error'
+      let message = `No se pudo generar el informe (HTTP ${response.status}).`
+      try {
+        const envelope = (await response.json()) as { error?: { code?: string; message?: string } }
+        code = envelope.error?.code ?? code
+        message = envelope.error?.message ?? message
+      } catch {
+        // Respuesta sin sobre de error.
+      }
+      throw new ApiRequestError(response.status, code, message)
+    }
+    return {
+      blob: await response.blob(),
+      filename: filenameFrom(response.headers.get('Content-Disposition'), 'informe.pptx'),
+    }
+  },
   list: (signal?: AbortSignal) =>
     request<{ items: TransformerSummary[]; total: number }>('/api/v1/transformers', {}, signal),
   get: (id: string, signal?: AbortSignal) =>

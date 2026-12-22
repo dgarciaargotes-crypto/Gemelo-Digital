@@ -18,6 +18,7 @@ import { AddSampleButton } from '../../features/transformers/AddSampleWizard'
 import { transformersApi } from '../../features/transformers/api'
 import { fmtDay, fmtNumber } from '../../features/transformers/format'
 import { ImportWorkbookButton } from '../../features/transformers/ImportWorkbookButton'
+import { TransformerReportButton } from '../../features/transformers/ReportDialog'
 import { TransformerHistory } from '../../features/transformers/TransformerHistory'
 import styles from '../../features/transformers/Transformers.module.css'
 import type { TransformerDetail, TransformerSummary } from '../../features/transformers/types'
@@ -144,6 +145,7 @@ export function TransformerPage() {
             <>
               <AddSampleButton detail={detail.data} onSaved={reload} />
               <ImportWorkbookButton transformerId={transformerId} name={name} onImported={reload} />
+              <TransformerReportButton detail={detail.data} samples={samples.data?.items ?? []} />
             </>
           ) : null
         }

@@ -175,3 +175,23 @@ Quedan como riesgos conocidos:
   - botón deshabilitado, cuerpo del pedido y descarga;
   - error del servidor y campaña elegida;
   - cambio a vibraciones y apertura desde un motor.
+
+## 10. Informe del aceite de los transformadores auxiliares (2026-12-22)
+
+Pedido del usuario: «generar informes automáticos de los transformadores auxiliares: un informe completo, o elegir las variables y generar un informe sencillo; mantener la estética y la simplicidad; un resumen de todo». El usuario eligió **PowerPoint** y que el informe **señale el nivel del libro** (ADR-027 §9, cambio de la regla 48).
+
+- **Dónde:** botón «Generar informe» en la cabecera de la página del transformador. La ventana tiene tres pasos numerados: «¿Qué informe quiere?» (completo o elegir variables, por grupos, con «Marcar todo el grupo»), «¿Qué años?» (desde–hasta) y «Descargue el informe».
+- **Contenido** (`backend/app/reports/transformer.py`, servicio `backend/app/services/transformer_report.py`), en el mismo formato 16:9 de los otros informes. Orden y forma pedidos por el usuario el 2026-12-22 («parte la tabla en varias hojas, más cómodo de leer, fechas con ene, jul, feb y el año resaltado, espacio para comentarios en cada gráfica; primero las tablas y luego el resumen de lo aceptable y lo que no»):
+  1. **Portada:** «Informe del aceite» (o «… (variables elegidas)»), transformador, unidad, periodo, alcance y fuente («hoja de vida» importada y muestras digitadas).
+  2. **Placa de datos** (solo en el informe completo).
+  3. **Por grupo, en este orden: análisis del aceite, gases disueltos, relaciones de Rogers y relaciones de Dornenburg** (pedido del usuario: «las gráficas y luego la tabla de resumen, para análisis de aceite y luego de gases»). Cada grupo tiene:
+     - **gráficas**, dos por hoja, con el eje en «ago 2025», la curva por cada muestra, el último valor, el mínimo y el máximo escritos y el criterio del libro debajo; al lado de cada gráfica, un recuadro **«Comentarios»** en blanco para escribir en PowerPoint;
+     - **su tabla de resumen**, con letra grande. Columnas: variable, último valor, fecha, valor anterior, fecha, cambio y **nivel según el libro** (celda en verde, naranja o rojo con el nombre escrito; sin esa columna si el grupo no tiene criterio en el libro). Las fechas van como «11 ago **2025**», con el año en negrita. Forma (pedido del usuario): valores centrados, nombre de la variable en negrita azul oscuro, último valor y su fecha resaltados en azul claro (#91D9EA) con el valor en negrita, una línea horizontal entre filas y sin notas al pie. La placa de datos usa la misma forma.
+  4. **Resumen según el criterio del libro**, limpio y sin notas (pedido del usuario): a la izquierda, «Fuera del primer nivel del libro» (con «Veces fuera»: muestras del periodo fuera del primer nivel); a la derecha, «En el primer nivel del libro». Las dos tablas se clasifican en «Análisis del aceite» y «Gases disueltos». Las variables sin criterio o sin rango en el libro no aparecen aquí (sí en su tabla). Solo si un valor cae en un hueco o en dos rangos del libro se escribe una línea con eso, porque no queda en ninguna de las dos tablas (regla 46).
+  5. **Cierre.**
+- **Sin diagnósticos del libro** (pedido del usuario el 2026-12-22): las hojas «Diagnósticos de las relaciones de gases» se quitaron.
+- **Nombres completos de los niveles** (pedido del usuario): el libro abrevia «Alta desc.» y «Desc. excesiva»; el informe y la aplicación escriben «Alta descomposición» y «Descomposición excesiva». Los datos guardan el texto del libro.
+- **Sin comentarios copiados** (pedido del usuario el 2026-12-22): el informe ya no trae el extracto de los comentarios de la aplicación ni los del libro; se escriben en los recuadros de cada gráfica.
+- **Reglas:** el nivel se calcula con la regla de ADR-027 §9; un valor en un hueco entre rangos dice «No cae en ningún rango del libro» y queda sin color; sin criterio, «Sin criterio en el libro». Ningún número se redondea más allá de la cifra que trae el libro.
+- **API:** `POST /api/v1/transformers/{id}/report` con `{parameters?, year_from?, year_to?}`; sin `parameters`, el informe completo. Errores `422 unknown_parameter`, `invalid_period` y `empty_period`; `404` si el transformador no existe. Queda en la auditoría (`transformer`, `report_generated`). Archivo: «Informe aceite {transformador} {fecha}.pptx».
+- **Pruebas:** backend `tests/test_transformer_report.py` (9); frontend `tests/unit/transformerReport.test.tsx` (5). Revisión visual del informe completo de U1 (21 diapositivas) y de uno sencillo (9) exportados a imagen con PowerPoint.

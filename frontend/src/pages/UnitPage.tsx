@@ -7,7 +7,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { LinkButton } from '../components/ui/LinkButton'
 import { PageHeader } from '../components/ui/PageHeader'
 import { assetsApi } from '../features/assets/api'
-import { MotorKindIcon } from '../features/assets/MotorKindIcon'
+import { CoupledEquipmentIllustration } from '../features/assets/CoupledEquipmentIllustration'
 import { electricalReportsApi } from '../features/electricalReports/api'
 import { CondPill } from '../features/electricalReports/editing'
 import {
@@ -66,6 +66,26 @@ const ALARM_NAMES: Record<string, string> = {
 }
 const PAGE_SIZE = 100
 
+/** Orden de los recuadros (pedido del usuario del 2026-12-22); se recuerda en el navegador. */
+type TileOrder = 'habitual' | 'criticidad'
+const ORDER_KEY = 'gemelo.unidad.orden'
+
+function readOrder(): TileOrder {
+  try {
+    return window.localStorage.getItem(ORDER_KEY) === 'criticidad' ? 'criticidad' : 'habitual'
+  } catch {
+    return 'habitual'
+  }
+}
+
+function saveOrder(order: TileOrder) {
+  try {
+    window.localStorage.setItem(ORDER_KEY, order)
+  } catch {
+    // Sin almacenamiento local: al recargar vuelve el orden habitual.
+  }
+}
+
 /** Todos los motores de la unidad: la API pagina de 100 en 100. */
 async function loadAllMotors(unit: string, signal: AbortSignal): Promise<Asset[]> {
   const motors: Asset[] = []
@@ -89,6 +109,7 @@ export function UnitPage() {
   const isValid = VALID_CODES.has(code)
   const title = isValid ? formatUnitTitle(code) : 'Unidad no encontrada'
   const [showRetired, setShowRetired] = useState(false)
+  const [tileOrder, setTileOrder] = useState<TileOrder>(readOrder)
   useDocumentTitle(title)
 
   const reports = useResource(
@@ -197,7 +218,19 @@ export function UnitPage() {
   const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER
   const all = [...(motors.data ?? [])].sort((a, b) => rank(a.id) - rank(b.id))
   const retiredCount = all.filter((motor) => motor.status === 'retired').length
-  const visible = showRetired ? all : all.filter((motor) => motor.status !== 'retired')
+  const active = showRetired ? all : all.filter((motor) => motor.status !== 'retired')
+  // «Más críticos primero»: por la señal más grave del recuadro (la que le da el color).
+  // A igual gravedad se conserva el orden habitual; sin ninguna prueba, al final.
+  const severity = (id: string) => worstSignal(signalsFor(id))?.rank ?? 0
+  const byCriticality = showSignals && tileOrder === 'criticidad'
+  const visible = byCriticality
+    ? [...active].sort((a, b) => severity(b.id) - severity(a.id))
+    : active
+
+  function changeOrder(order: TileOrder) {
+    setTileOrder(order)
+    saveOrder(order)
+  }
 
   return (
     <div className={styles.page}>
@@ -264,12 +297,40 @@ export function UnitPage() {
 
       {visible.length ? (
         <>
-          <p className={styles.muted}>
-            {visible.length} {visible.length === 1 ? 'motor' : 'motores'}
-            {code === 'U1'
-              ? ' · Listado preliminar: tags y datos de placa pendientes de verificación.'
-              : ''}
-          </p>
+          <div className={styles.listBar}>
+            <p className={styles.muted}>
+              {visible.length} {visible.length === 1 ? 'motor' : 'motores'}
+              {code === 'U1'
+                ? ' · Listado preliminar: tags y datos de placa pendientes de verificación.'
+                : ''}
+              {byCriticality
+                ? ' · Primero los de condición más grave (roja, naranja, amarilla, observación, normal); los que no tienen pruebas van al final.'
+                : ''}
+            </p>
+            {showSignals ? (
+              <div className={styles.orderBar}>
+                <span className={styles.orderLabel} id="unit-order-label">
+                  Ordenar los motores:
+                </span>
+                <div className={styles.segmented} role="group" aria-labelledby="unit-order-label">
+                  <button
+                    type="button"
+                    aria-pressed={tileOrder === 'habitual'}
+                    onClick={() => changeOrder('habitual')}
+                  >
+                    Orden habitual
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={tileOrder === 'criticidad'}
+                    onClick={() => changeOrder('criticidad')}
+                  >
+                    Más críticos primero
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
           <ul className={styles.grid} aria-label={`Motores de la ${title}`}>
             {visible.map((motor) => {
               const signals = showSignals ? signalsFor(motor.id) : null
@@ -291,7 +352,10 @@ export function UnitPage() {
                   >
                     <span className={styles.tileName}>
                       <span className={styles.tileIcon} aria-hidden="true">
-                        <MotorKindIcon name={motor.name} family={motor.equipment_family} />
+                        <CoupledEquipmentIllustration
+                          name={motor.name}
+                          family={motor.equipment_family}
+                        />
                       </span>
                       <span>{motor.name}</span>
                     </span>

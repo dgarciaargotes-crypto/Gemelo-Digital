@@ -78,6 +78,19 @@ BAND_H = 0.55
 BOTTOM = SLIDE_H - 0.6
 
 
+class Runs(tuple):
+    """Texto de celda en partes (texto, negrita), p. ej. una fecha con el año resaltado.
+
+    `str()` devuelve el texto seguido, para estimar el alto de la celda.
+    """
+
+    def __new__(cls, *parts: tuple[str, bool]) -> Runs:
+        return super().__new__(cls, parts)
+
+    def __str__(self) -> str:
+        return "".join(text for text, _ in self)
+
+
 def tone(code: str | None) -> tuple[RGBColor, RGBColor]:
     return TONES.get(code or "", NEUTRAL)
 
@@ -188,6 +201,21 @@ def _merge_down(table, first: int, last: int, column: int) -> None:
             body.remove(paragraph)
 
 
+def _tick_skip(axis, every: int) -> None:
+    """Rótulo cada `every` categorías (c:tickLblSkip, en su lugar del esquema)."""
+
+    element = axis._element
+    for old in element.findall(qn("c:tickLblSkip")):
+        element.remove(old)
+    skip = etree.SubElement(element, qn("c:tickLblSkip"))
+    skip.set("val", str(every))
+    following = element.find(qn("c:tickMarkSkip"))
+    if following is None:
+        following = element.find(qn("c:noMultiLvlLbl"))
+    if following is not None:
+        following.addprevious(skip)
+
+
 @dataclass
 class ChartSpec:
     """Gráfica de líneas por categorías (tendencias) o de dispersión (espectros)."""
@@ -211,6 +239,11 @@ class ChartSpec:
     # datos; si no, una máscara por serie con los puntos que se rotulan (None = ninguno).
     label_masks: list[list[bool] | None] | None = None
     data_labels: bool = True
+    # Rótulo del eje de categorías cada n categorías (muchas fechas); None: automático.
+    tick_skip: int | None = None
+    # Paso del eje de valores y su formato; None: automático y `number_format`.
+    y_major: float | None = None
+    axis_format: str | None = None
 
 
 class Deck:
@@ -581,7 +614,7 @@ class Deck:
     def _cell(
         self,
         cell,
-        text: str,
+        text: str | Runs,
         size: float,
         fill: RGBColor,
         ink: RGBColor,
@@ -599,9 +632,11 @@ class Deck:
         paragraph.alignment = align
         for run in list(paragraph.runs):
             run._r.getparent().remove(run._r)
-        run = paragraph.add_run()
-        run.text = text
-        _set_run(run, size, ink, bold=bold)
+        parts = text if isinstance(text, Runs) else ((text, False),)
+        for part, strong in parts:
+            run = paragraph.add_run()
+            run.text = part
+            _set_run(run, size, ink, bold=bold or strong)
         # Una celda vacía toma la altura de la marca de fin de párrafo (18 pt por defecto).
         paragraph._p.get_or_add_endParaRPr().set("sz", str(int(size * 100)))
 
@@ -657,7 +692,9 @@ class Deck:
         value_axis.has_major_gridlines = True
         value_axis.major_gridlines.format.line.color.rgb = LIGHT_GRAY
         value_axis.tick_labels.font.size = Pt(7)
-        value_axis.tick_labels.number_format = spec.number_format
+        value_axis.tick_labels.number_format = spec.axis_format or spec.number_format
+        if spec.y_major:
+            value_axis.major_unit = spec.y_major
         value_axis.tick_labels.number_format_is_linked = False
         if spec.y_title:
             value_axis.has_title = True
@@ -669,6 +706,8 @@ class Deck:
         category_axis.tick_labels.font.size = Pt(7)
         # Con valores negativos (dB) las etiquetas quedarían arriba: siempre al pie.
         category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+        if spec.kind == "line" and spec.tick_skip and spec.tick_skip > 1:
+            _tick_skip(category_axis, spec.tick_skip)
         if spec.kind == "xy" and spec.x_max:
             category_axis.minimum_scale = 0
             category_axis.maximum_scale = spec.x_max

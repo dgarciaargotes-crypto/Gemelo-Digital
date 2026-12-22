@@ -1,38 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
+import { CRITERIA_MATCH, levelName, normalize, readableRange } from './bookLevel'
 import styles from './Transformers.module.css'
 import type { CriteriaItem, TransformerDetail } from './types'
 
 export type CriteriaKind = 'aceite' | 'gases'
-
-const normalize = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-
-/**
- * Fila de criterios de cada dato, por el nombre que usa la hoja «Inicio» del libro
- * («Contenído de hidrógeno», «Factor de potencia a 100ºC»…). Con límite de palabra
- * para no confundir «metano» con «etano».
- */
-const MATCH: Record<string, RegExp> = {
-  rigidez: /rigidez/,
-  agua: /contenido de agua/,
-  neutralizacion: /neutralizacion/,
-  gravedad: /gravedad/,
-  tension_interfacial: /tension/,
-  agua_papel: /papel/,
-  indice_calidad: /calidad/,
-  fp100: /100/,
-  fp25: /\b25/,
-  h2: /hidrogeno/,
-  co: /monoxido/,
-  ch4: /\bmetano/,
-  c2h4: /etileno/,
-  c2h6: /\betano/,
-  c2h2: /acetileno/,
-}
 
 const kindOf = (item: CriteriaItem): CriteriaKind =>
   normalize(item.grupo).includes('cromatograf') ? 'gases' : 'aceite'
@@ -47,37 +19,37 @@ function shortName(parametro: string): string {
   return rest.charAt(0).toUpperCase() + rest.slice(1)
 }
 
-const OPS: Record<string, string> = { '>=': '≥', '<=': '≤', '<': '<', '>': '>' }
+const matches = (item: CriteriaItem, key?: string) =>
+  Boolean(key && CRITERIA_MATCH[key]?.test(normalize(item.parametro)))
 
 /**
- * Lectura sencilla del rango transcrito, sin cambiar sus cifras: «>=30» → «≥ 30»,
- * «[ 25 , 30 )» → «≥ 25» «y < 30», «101 - 700» → «101–700». La coma es el
- * separador decimal en todos los casos (el libro mezcla «0.05» y «0,10»).
- * Devuelve trozos que no se parten; la tabla puede saltar de renglón entre ellos.
+ * Tabla de criterios de un grupo, tal como los transcribe la hoja «Inicio».
+ * Con `only`, solo la fila del dato elegido (`highlight`).
  */
-function readableRange(rango: string): string[] {
-  const text = rango.trim().replace(/(\d)\.(\d)/g, '$1,$2')
-  // Intervalo: «[ 25 , 30 )». Los extremos se separan con « , » (con espacios),
-  // para no confundirlos con la coma decimal de «0,05».
-  const interval = /^([[(])\s*(.+?)\s+,\s+(.+?)\s*([\])])$/.exec(text)
-  if (interval) {
-    const [, open, low, high, close] = interval
-    return [`${open === '[' ? '≥' : '>'} ${low}`, `y ${close === ']' ? '≤' : '<'} ${high}`]
-  }
-  const op = /^(>=|<=|<|>)\s*(.+)$/.exec(text)
-  if (op) return [`${OPS[op[1]]} ${op[2]}`]
-  const span = /^(.+?)\s*-\s*(.+)$/.exec(text)
-  if (span) return [`${span[1]}–${span[2]}`]
-  return [text]
-}
-
-/** Tabla de criterios de un grupo, tal como los transcribe la hoja «Inicio». */
-function CriteriaTable({ items, highlight }: { items: CriteriaItem[]; highlight?: string }) {
-  const levels = items[0]?.niveles.map((n) => n.nombre) ?? []
-  const pattern = highlight ? MATCH[highlight] : undefined
+function CriteriaTable({
+  items,
+  highlight,
+  only = false,
+}: {
+  items: CriteriaItem[]
+  highlight?: string
+  only?: boolean
+}) {
+  const levels = items[0]?.niveles.map((n) => levelName(n.nombre)) ?? []
+  const pattern = highlight ? CRITERIA_MATCH[highlight] : undefined
+  const shown = only ? items.filter((item) => matches(item, highlight)) : items
   // Las filas sin ningún rango no ocupan la tabla: se nombran debajo.
-  const rows = items.filter((item) => item.niveles.some((n) => n.rango))
-  const empty = items.filter((item) => !item.niveles.some((n) => n.rango))
+  const rows = shown.filter((item) => item.niveles.some((n) => n.rango))
+  const empty = shown.filter((item) => !item.niveles.some((n) => n.rango))
+  if (only && !rows.length) {
+    return (
+      <p className={styles.criteriaNote}>
+        {empty.length
+          ? `El libro no declara rangos para ${shortName(empty[0].parametro).toLowerCase()}.`
+          : 'El libro no trae criterio para este dato.'}
+      </p>
+    )
+  }
   return (
     <div className={styles.criteriaGroup}>
       <div className={styles.tableWrap}>
@@ -148,14 +120,18 @@ export function CriteriaPanel({
 }: {
   detail: TransformerDetail
   kinds: CriteriaKind[]
-  /** Dato elegido: su fila se resalta. */
+  /** Dato elegido: por omisión solo se muestra su fila (pedido del usuario del 2026-12-22). */
   highlight?: string
   /** Botón «Ocultar» en la cabecera de la ventana. */
   onHide?: () => void
 }) {
+  const [complete, setComplete] = useState(false)
+  const only = Boolean(highlight) && !complete
   const tables = kinds
     .map((kind) => detail.criteria.filter((c) => kindOf(c) === kind))
     .filter((items) => items.length)
+    // Solo el dato elegido: la tabla de su grupo (la otra no aporta nada).
+    .filter((items) => !only || items.some((item) => matches(item, highlight)))
   return (
     <section className={styles.criteriaPanel} aria-label="Criterios de aceptación">
       <header className={styles.criteriaHead}>
@@ -168,16 +144,28 @@ export function CriteriaPanel({
       </header>
       {tables.length ? (
         tables.map((items) => (
-          <CriteriaTable key={items[0].grupo} items={items} highlight={highlight} />
+          <CriteriaTable key={items[0].grupo} items={items} highlight={highlight} only={only} />
         ))
+      ) : detail.criteria.length && only ? (
+        <p className={styles.criteriaNote}>El libro no trae criterio para este dato.</p>
       ) : (
         <p className={styles.muted}>
           Sin criterios: importe la hoja de vida en Excel (hoja «Inicio»).
         </p>
       )}
+      {highlight ? (
+        <button
+          type="button"
+          className={styles.criteriaMore}
+          aria-pressed={complete}
+          onClick={() => setComplete((value) => !value)}
+        >
+          {complete ? 'Ver solo el dato elegido' : 'Ver la tabla completa'}
+        </button>
+      ) : null}
       <p className={styles.muted}>
-        Transcritos de la hoja «Inicio» del libro. No citan norma ni edición: son una referencia y
-        la aplicación no los usa para calificar las muestras.
+        Transcritos de la hoja «Inicio» del libro, sin norma ni edición citadas. Con ellos se
+        colorea el nivel de los últimos datos; no son un diagnóstico.
       </p>
     </section>
   )

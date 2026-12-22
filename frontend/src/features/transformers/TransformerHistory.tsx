@@ -4,12 +4,19 @@ import { Alert } from '../../components/ui/Alert'
 import { getErrorMessage } from '../../services/api'
 import { ThemeContext } from '../theme/theme-context'
 import { transformersApi } from './api'
+import { bookLevel, boundLevel, criterionFor } from './bookLevel'
 import { CommentsSection } from './Comments'
 import { CriteriaLayout, CriteriaPanel, CriteriaTable, type CriteriaKind } from './Criteria'
 import { boundNumber, fmtDay, fmtValue, paramColor, unitLabel, valueOf, yearOf } from './format'
 import styles from './Transformers.module.css'
-import { TrendChart, type ChartSeries } from './TrendChart'
-import type { ParameterGroup, Sample, TransformerDetail, TransformerParameter } from './types'
+import { TrendChart, type ChartPoint, type ChartSeries } from './TrendChart'
+import type {
+  CriteriaItem,
+  ParameterGroup,
+  Sample,
+  TransformerDetail,
+  TransformerParameter,
+} from './types'
 
 type SectionId = ParameterGroup | 'tabla' | 'info'
 
@@ -223,6 +230,7 @@ export function TransformerHistory({
           transformerId={detail.id}
           onDelete={remove}
           criteria={criteriaPanel}
+          criteriaItems={detail.criteria}
         />
       ) : section === 'rogers' || section === 'dornenburg' ? (
         <CriteriaLayout panel={criteriaPanel(['gases'], undefined, true)}>
@@ -258,6 +266,7 @@ function ParameterPicker({
   transformerId,
   onDelete,
   criteria,
+  criteriaItems,
 }: {
   params: TransformerParameter[]
   samples: Sample[]
@@ -265,6 +274,8 @@ function ParameterPicker({
   onDelete: (sample: Sample) => void
   /** Ventana de criterios para el dato elegido (`null` si están ocultos). */
   criteria: CriteriaFactory
+  /** Criterios del libro: colorean el nivel de los últimos datos. */
+  criteriaItems: CriteriaItem[]
 }) {
   const theme = useResolvedTheme()
   const [picked, setPicked] = useState(params[0]?.key ?? '')
@@ -328,6 +339,7 @@ function ParameterPicker({
             transformerId={transformerId}
             onDelete={onDelete}
             chartAside={criteria(kinds, param.key)}
+            criteriaItems={criteriaItems}
           />
         </div>
       </CriteriaLayout>
@@ -359,9 +371,12 @@ function ParameterView({
   onDelete,
   ratios = false,
   chartAside,
+  criteriaItems,
 }: {
   /** Criterios que acompañan a la gráfica en pantalla completa. */
   chartAside?: ReactNode
+  /** Criterios del libro: con ellos se colorea el nivel de los últimos datos. */
+  criteriaItems?: CriteriaItem[]
   name: string
   params: TransformerParameter[]
   samples: Sample[]
@@ -394,6 +409,12 @@ function ParameterView({
     }),
   }))
   const unit = numeric.length === 1 ? numeric[0].unit : null
+  const levelOf = criteriaItems
+    ? (key: string, point: ChartPoint) => {
+        const criterion = criterionFor(key, criteriaItems)
+        return point.bound ? boundLevel(criterion, point.bound) : bookLevel(criterion, point.y)
+      }
+    : undefined
 
   return (
     <div className={styles.tabBody}>
@@ -421,6 +442,7 @@ function ParameterView({
             series={series}
             yLabel={numeric.length === 1 ? unitLabel(numeric[0]) : (unit ?? undefined)}
             fullscreenAside={chartAside}
+            levelOf={levelOf}
           />
         </div>
       )}

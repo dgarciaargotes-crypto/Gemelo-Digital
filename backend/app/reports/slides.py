@@ -14,11 +14,14 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 from app.reports.pptx_kit import (
     BAND_H,
+    BLACK,
     BLUE,
     DARK_BLUE,
     GRAY,
@@ -271,36 +274,32 @@ class Slides(Deck):
         group_rows: set[int] | None = None,
         align_right: set[int] | None = None,
         title: str | None = None,
+        padding: float = 0.06,
+        center: set[int] | None = None,
+        highlight: set[int] | None = None,
+        rules: bool = False,
+        strong: set[int] | None = None,
     ) -> float:
-        """Tabla en una sola pieza; baja la letra hasta que cabe en `max_height`. Devuelve su alto."""
+        """Tabla en una sola pieza; baja la letra hasta que cabe en `max_height`. Devuelve su alto.
+
+        `padding`: aire de cada fila (pulgadas) sobre el alto de sus líneas. `center`:
+        columnas centradas. `highlight`: columnas resaltadas en azul claro (los datos más
+        importantes). `rules`: línea horizontal bajo cada fila. `strong`: columnas en
+        negrita azul oscuro (p. ej. el nombre de la variable).
+        """
+
+        center = center or set()
+        strong = strong or set()
+        highlight = highlight or set()
 
         scale = width / sum(widths)
         widths = [w * scale for w in widths]
         group_rows = group_rows or set()
         align_right = align_right or set()
         title_h = 0.28 if title else 0.0
-
-        def lines(text: str, cell_w: float, font: float) -> int:
-            per_line = max(6, int((cell_w - 0.1) * 72 / (font * 0.56)))
-            return sum(max(1, -(-len(part) // per_line)) for part in str(text).split("\n"))
-
-        def row_h(cells: Sequence[str], font: float, group: bool = False) -> float:
-            # Alto real de una fila: líneas × interlineado + márgenes de la celda (0,04 in).
-            count = (
-                lines(cells[0], width, font)
-                if group
-                else max(lines(c, w, font) for c, w in zip(cells, widths, strict=False))
-            )
-            return count * font * 1.2 / 72 + 0.06
-
-        font = size
-        while True:
-            heights = [row_h(headers, font)] + [
-                row_h(r, font, i in group_rows) for i, r in enumerate(rows)
-            ]
-            if sum(heights) + title_h <= max_height or font <= 6:
-                break
-            font -= 0.5
+        font, heights = _table_layout(
+            width, max_height - title_h, headers, rows, widths, size, group_rows, padding
+        )
         if title:
             self._rect(self.slide, left, top, width, title_h, LIGHT_GRAY)
             self._text(
@@ -352,10 +351,19 @@ class Slides(Deck):
                         table.cell(r, c),
                         text,
                         font,
-                        WHITE,
-                        TEXT,
-                        align=PP_ALIGN.RIGHT if c in align_right else PP_ALIGN.LEFT,
+                        LIGHT_BLUE if c in highlight else WHITE,
+                        BLACK if c in highlight else DARK_BLUE if c in strong else TEXT,
+                        bold=c in strong,
+                        align=PP_ALIGN.CENTER
+                        if c in center
+                        else PP_ALIGN.RIGHT
+                        if c in align_right
+                        else PP_ALIGN.LEFT,
                     )
+        if rules:
+            for r in range(1, len(rows) + 1):
+                for c in range(len(headers)):
+                    _bottom_rule(table.cell(r, c))
         if merge_key:
             for c in range(len(headers)):
                 start = 0
@@ -374,10 +382,65 @@ class Slides(Deck):
                     start = end + 1
         return sum(heights) + title_h
 
+    @staticmethod
+    def table_font(
+        width: float,
+        max_height: float,
+        headers: Sequence[str],
+        rows: Sequence[Sequence[str]],
+        widths: Sequence[float],
+        size: float = 8.5,
+        title: str | None = None,
+        padding: float = 0.06,
+        group_rows: set[int] | None = None,
+    ) -> float:
+        """Letra con que `table_at` dibujaría la tabla; para igualar dos tablas de una hoja."""
+
+        scale = width / sum(widths)
+        return _table_layout(
+            width,
+            max_height - (0.28 if title else 0.0),
+            headers,
+            rows,
+            [w * scale for w in widths],
+            size,
+            group_rows or set(),
+            padding,
+        )[0]
+
     def chart_at(
         self, spec: ChartSpec, left: float, top: float, width: float, height: float
     ) -> None:
         self._chart(spec, left, top, width, height)
+
+    def comment_box(
+        self, left: float, top: float, width: float, height: float, title: str = "Comentarios"
+    ) -> None:
+        """Recuadro en blanco con su título, para escribir en PowerPoint al revisar el informe."""
+
+        shape = self.slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height)
+        )
+        shape.adjustments[0] = 0.04
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = WHITE
+        shape.line.color.rgb = GRAY
+        shape.line.width = Pt(0.75)
+        shape.shadow.inherit = False
+        frame = shape.text_frame
+        frame.word_wrap = True
+        frame.vertical_anchor = MSO_ANCHOR.TOP
+        frame.margin_left = frame.margin_right = Inches(0.12)
+        frame.margin_top = Inches(0.08)
+        heading = frame.paragraphs[0]
+        heading.alignment = PP_ALIGN.LEFT
+        run = heading.add_run()
+        run.text = title
+        _set_run(run, 12, DARK_BLUE, bold=True)
+        # Párrafo vacío donde se escribe (con la letra del texto, no la del título).
+        line = frame.add_paragraph()
+        line.alignment = PP_ALIGN.LEFT
+        line._p.get_or_add_endParaRPr().set("sz", "1200")
 
     def image_at(
         self,
@@ -458,6 +521,56 @@ class Slides(Deck):
         buffer = io.BytesIO()
         self.prs.save(buffer)
         return buffer.getvalue()
+
+
+def _bottom_rule(cell, color: str = "7F7F7F", width_pt: float = 0.75) -> None:
+    """Línea horizontal bajo la celda (separa las filas de la tabla)."""
+
+    props = cell._tc.get_or_add_tcPr()
+    for old in props.findall(qn("a:lnB")):
+        props.remove(old)
+    line = props.makeelement(qn("a:lnB"), {"w": str(int(width_pt * 12700)), "cmpd": "sng"})
+    fill = line.makeelement(qn("a:solidFill"), {})
+    fill.append(fill.makeelement(qn("a:srgbClr"), {"val": color}))
+    line.append(fill)
+    # Las líneas van antes del relleno de la celda (orden del esquema de DrawingML).
+    position = sum(1 for child in props if child.tag in {qn("a:lnL"), qn("a:lnR"), qn("a:lnT")})
+    props.insert(position, line)
+
+
+def _table_layout(
+    width: float,
+    max_height: float,
+    headers: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    widths: Sequence[float],
+    size: float,
+    group_rows: set[int],
+    padding: float,
+) -> tuple[float, list[float]]:
+    """Letra y alto de cada fila (encabezado primero) para que la tabla quepa en `max_height`."""
+
+    def lines(text: str, cell_w: float, font: float) -> int:
+        per_line = max(6, int((cell_w - 0.1) * 72 / (font * 0.56)))
+        return sum(max(1, -(-len(part) // per_line)) for part in str(text).split("\n"))
+
+    def row_h(cells: Sequence[str], font: float, group: bool = False) -> float:
+        # Alto real de una fila: líneas × interlineado + márgenes de la celda.
+        count = (
+            lines(cells[0], width, font)
+            if group
+            else max(lines(c, w, font) for c, w in zip(cells, widths, strict=False))
+        )
+        return count * font * 1.2 / 72 + padding
+
+    font = size
+    while True:
+        heights = [row_h(headers, font)] + [
+            row_h(r, font, i in group_rows) for i, r in enumerate(rows)
+        ]
+        if sum(heights) <= max_height or font <= 6:
+            return font, heights
+        font -= 0.5
 
 
 def _is_full_blue(slide) -> bool:

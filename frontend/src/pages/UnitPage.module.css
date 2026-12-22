@@ -59,6 +59,74 @@
   font-weight: var(--weight-semibold);
 }
 
+/* Cantidad de motores a la izquierda y el selector de orden a la derecha. */
+.listBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.listBar > .muted {
+  flex: 1 1 320px;
+}
+
+.orderBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.orderLabel {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+}
+
+/* Dos botones grandes: el elegido en azul GECELCA con letra blanca y una marca. */
+.segmented {
+  display: inline-flex;
+  border: 2px solid var(--brand-blue);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-height: var(--touch-target-min, 44px);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: var(--color-surface);
+  color: var(--brand-blue);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 2px solid var(--brand-blue);
+}
+
+.segmented button:hover {
+  background: var(--color-info-bg);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.segmented button[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.segmented button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -174,14 +242,19 @@
 
 .tileIcon {
   display: grid;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
   background: #ffffff;
   color: var(--brand-blue);
-  font-size: 44px;
+}
+
+/* Dibujo del equipo acoplado al motor (2026-12-22). */
+.tileIcon svg {
+  width: 58px;
+  height: 58px;
 }
 
 .retired .tileIcon {

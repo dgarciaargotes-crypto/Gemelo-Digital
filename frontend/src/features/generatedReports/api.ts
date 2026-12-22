@@ -36,7 +36,7 @@ export interface GenerateBody {
 // Un informe con decenas de espectros tarda unos segundos en armarse.
 const GENERATE_TIMEOUT_MS = 180_000
 
-function filenameFrom(header: string | null, fallback: string): string {
+export function filenameFrom(header: string | null, fallback: string): string {
   if (!header) return fallback
   const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(header)
   if (utf8) return decodeURIComponent(utf8[1])

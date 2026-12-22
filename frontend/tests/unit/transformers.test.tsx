@@ -342,9 +342,17 @@ describe('transformadores: periodo «desde–hasta»', () => {
     expect(row).toHaveTextContent('≥ 30')
     expect(row).toHaveTextContent('≥ 25 y < 30')
     expect(screen.getByTitle('En el libro: [ 25 , 30 )')).toBeInTheDocument()
-    // La fila sin rangos no ocupa la tabla: se nombra debajo.
+    // Por omisión solo la fila del dato elegido (pedido del usuario del 2026-12-22).
+    expect(panel.querySelectorAll('tbody tr')).toHaveLength(1)
+    expect(panel).not.toHaveTextContent('Índice de calidad')
+    fireEvent.click(within(panel).getByRole('button', { name: 'Ver la tabla completa' }))
+    // Tabla completa: la fila sin rangos no ocupa la tabla, se nombra debajo.
     expect(panel.querySelectorAll('tbody tr')).toHaveLength(1)
     expect(panel).toHaveTextContent('Sin rangos en el libro: Índice de calidad.')
+    expect(within(panel).getByRole('button', { name: 'Ver solo el dato elegido' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     unmount()
     render(
       <TransformerHistory detail={withCriteria} samples={samples} onChanged={() => undefined} />,

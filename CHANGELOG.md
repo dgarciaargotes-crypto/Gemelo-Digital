@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Sin versión — 2026-12-22 — Informe del aceite de los transformadores y nivel del libro en los últimos datos
+- **Informe del aceite en PowerPoint** (pedido del usuario): botón «Generar informe» en la página del transformador; informe completo o de las variables elegidas, en los años elegidos. Placa; por grupo (aceite, gases, Rogers, Dornenburg), primero las gráficas de dos en dos con un recuadro «Comentarios» en blanco para escribir y luego su tabla de resumen (valores centrados, último valor resaltado, fechas como «11 ago **2025**», líneas entre filas); al final, lo que está dentro y fuera del primer nivel del libro, clasificado en aceite y gases. Sin extracto de comentarios ni hojas de diagnósticos (pedido del usuario). Los niveles abreviados del libro se escriben completos: «Alta descomposición», «Descomposición excesiva». `POST /api/v1/transformers/{id}/report` (`docs/modules/GENERATED_REPORTS.md` §10).
+- **Nivel del libro con color en «Últimos 5 datos»** (pedido del usuario; cambia la regla 48, ADR-027 §9): verde el primer nivel, naranja los intermedios y rojo el último, con el nombre escrito y «según el libro». No es diagnóstico; un valor en un hueco entre rangos no recibe nivel.
+- **Tabla de criterios reducida:** por omisión muestra solo el criterio de la variable elegida, con el botón «Ver la tabla completa» (pedido del usuario).
+
+## Sin versión — 2026-12-22 — Recuadros de la unidad: dibujo del equipo acoplado y orden por criticidad
+- **Dibujo del equipo acoplado a cada motor** (pedido del usuario: «solo el acople», sin el motor y sin tanto detalle): bomba centrífuga, ventilador centrífugo y pulverizador como molino de bolas, en trazo sencillo y centrados en el círculo blanco, ahora de 72 px (`features/assets/CoupledEquipmentIllustration.tsx`). Solo en los recuadros de la unidad; las páginas del motor conservan el icono sencillo. Es decorativo, no un plano.
+- **«Ordenar los motores»** en la página de la unidad: «Orden habitual» (el listado del informe eléctrico) o «Más críticos primero» (por la señal más grave del recuadro: roja, naranja, amarilla, observación, normal; a igual gravedad, el orden habitual; sin pruebas, al final). La elección se recuerda en el navegador (pedido del usuario).
+
 ## Sin versión — 2026-12-21 — Informes con «Fuera de rango» y «Observaciones y análisis»; gráficas suaves
 - **Informes en PowerPoint rediseñados** (pedido del usuario, `docs/modules/GENERATED_REPORTS.md`): la hoja de cada motor reemplaza «Qué falla» y «Por qué» por:
   - **«Fuera de rango»**, con dos marcas que nunca se mezclan: «Condición de la contratista» (grupo distinto de Normal) y «Fuera del criterio del informe» (valor comparado con el criterio de aceptación que declara el propio informe). En vibraciones, los puntos en alarma amarilla o peor.

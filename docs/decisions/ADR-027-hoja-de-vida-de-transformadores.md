@@ -37,7 +37,7 @@
    - Las relaciones de Rogers y Dornenburg de una muestra digitada se calculan con sus gases, citando «calculado: CH₄/H₂».
    - Si el denominador es 0, el resultado queda como «No calculable».
    - **No se emite diagnóstico** de Rogers ni de Dornenburg, ni condición alguna: no hay regla aprobada (regla 43). El diagnóstico que trae el libro se muestra transcrito.
-6. **Criterios de aceptabilidad:** se transcriben de la hoja «Inicio» y se muestran con su fuente. **No se usan para calificar** ni para dibujar umbrales en las gráficas (regla 11).
+6. **Criterios de aceptabilidad:** se transcriben de la hoja «Inicio» y se muestran con su fuente. No se dibujan como umbrales en las gráficas (regla 11). Desde el 2026-12-22 sí se usan para **señalar el nivel** de cada dato (§9); siguen sin producir diagnóstico ni condición.
 
 7. **Un color propio por variable (decisión del usuario del 2026-12-20; excepción a la regla 45).**
    - El usuario pidió que cada gráfica se distinga con un color representativo de su variable. La paleta GECELCA solo deja cuatro colores de línea legibles, y hay 22 variables; el usuario eligió la paleta ampliada en lugar de repetir colores.
@@ -58,6 +58,17 @@
    - **Los comentarios del Excel se copian como comentarios normales** (decisión del usuario del 2026-12-20, que reemplaza mostrarlos aparte con la marca «Del Excel»): al importar el libro, cada nota de celda pasa al tema de su hoja con la fecha de su muestra (en las hojas con varias relaciones, con el nombre de la relación delante), y cada texto del área de comentarios de una hoja, con la fecha de la importación. Quedan a nombre de quien importa y se pueden eliminar. Un comentario igual (tema, fecha y texto) no se repite al volver a importar; uno eliminado sí vuelve si se importa otra vez el libro. El libro original y las notas de cada valor (`transformer_values.note`, visibles en la gráfica y la tabla) no cambian.
    - Los 23 comentarios de los libros ya cargados (U1: 11, U2: 12) se copiaron una vez en la base local (auditoría `workbook_comments_copied`; respaldo `gemelo.backup-pre-comentarios-excel.db`).
    - Las notas digitadas con una prueba manual también se muestran; se eliminan con su prueba.
+
+9. **Nivel del criterio del libro (decisión del usuario del 2026-12-22, que reemplaza «no se usan para calificar» de §6).**
+   - El usuario pidió que la franja «Últimos 5 datos» señale el nivel de cada valor según la tabla de criterios, con colores por gravedad, y que el informe en PowerPoint lo señale también.
+   - Regla (`frontend/src/features/transformers/bookLevel.ts` y `backend/app/reports/transformer.py`, idénticas): el valor se ubica en el rango que escribe el libro, sin cambiar sus cifras. **Verde** el primer nivel («Aceptable», «Satisfactorio»), **rojo** el último («Inaceptable», «Desc. excesiva») y **naranja** los intermedios («Cuestionable», «Sobre lo normal», «Alta desc.»). Son los colores de estado de la aplicación: letra negra sobre naranja (regla 45).
+   - El nombre del nivel va siempre escrito, con «según el libro»: **no es una condición del transformador ni un diagnóstico**.
+   - El libro deja huecos entre niveles («<100» y «101 - 700»; «<27,9» y «[ 28 , 32 )»): un valor en un hueco queda «No cae en ningún rango del libro», sin color. Si cayera en dos rangos, se dice así. Nadie elige el nivel en esos casos (regla 46).
+   - Un resultado informado como cota («<11,3») solo recibe nivel si toda la cota cae en el mismo nivel.
+   - Las relaciones de Rogers y Dornenburg no tienen criterio en el libro: no llevan nivel.
+   - El libro abrevia dos niveles de los gases («Alta desc.», «Desc. excesiva»); a pedido del usuario se muestran completos («Alta descomposición», «Descomposición excesiva»). Los datos guardan el texto del libro.
+
+10. **Informe del aceite en PowerPoint (pedido del usuario del 2026-12-22).** Botón «Generar informe» en la página del transformador: informe completo (todas las variables) o solo las variables elegidas, en los años elegidos. Es un resumen de todo: placa; por grupo, las gráficas con un recuadro para comentarios y su tabla de último valor con su nivel (§9); y un resumen final de lo que está dentro y fuera del primer nivel del libro. Detalle en `docs/modules/GENERATED_REPORTS.md`.
 
 ## Consecuencias
 

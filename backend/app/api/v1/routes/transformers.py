@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
@@ -27,6 +28,7 @@ from app.schemas.transformer import (
     TransformerParameterRead,
     TransformerSummary,
 )
+from app.services import transformer_report as report_service
 from app.services import transformers as service
 from app.services.documents import iter_content
 from app.services.transformer_catalog import INPUT_KEYS, PARAMETERS
@@ -247,4 +249,42 @@ def download_import(import_id: str, request: Request, db: DbSession) -> Streamin
         iter_content(request.app.state.storage, record.storage_key),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"},
+    )
+
+
+class ReportRequest(BaseModel):
+    """Variables del informe (vacío = informe completo) y periodo en años (vacío = todo)."""
+
+    parameters: list[Annotated[str, Field(max_length=40)]] | None = Field(
+        default=None, max_length=40
+    )
+    year_from: int | None = Field(default=None, ge=1900, le=2200)
+    year_to: int | None = Field(default=None, ge=1900, le=2200)
+
+
+@router.post(
+    "/transformers/{transformer_id}/report",
+    summary="Generar el informe del aceite en PowerPoint (16:9, horizontal)",
+    response_class=Response,
+    responses={200: {"content": {report_service.PPTX_MIME: {}}}},
+)
+def generate_report(
+    transformer_id: str, payload: ReportRequest, db: DbSession, actor: ActorInfo
+) -> Response:
+    content, filename = report_service.build_report(
+        db,
+        transformer_id,
+        parameters=payload.parameters,
+        year_from=payload.year_from,
+        year_to=payload.year_to,
+        actor=actor.identifier,
+    )
+    fallback = filename.encode("ascii", "replace").decode().replace("?", "_")
+    return Response(
+        content=content,
+        media_type=report_service.PPTX_MIME,
+        headers={
+            "Content-Disposition": f'attachment; filename="{fallback}"; '
+            f"filename*=UTF-8''{quote(filename)}",
+        },
     )

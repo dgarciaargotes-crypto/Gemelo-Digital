@@ -17,7 +17,7 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
 - **Página de la unidad:** sección «Transformador auxiliar».
 - **`/transformadores`:** un recuadro por transformador.
 - **`/transformadores/{id}`** (rediseño del 2026-12-20: lo usarán personas mayores, así que todo se hace en tres pasos numerados, con botones grandes y textos explícitos):
-  - **Cabecera:** nombre, unidad, «Añadir prueba» e «Importar hoja de vida (Excel)».
+  - **Cabecera:** nombre, unidad, «Añadir prueba», «Importar hoja de vida (Excel)» y «Generar informe» (informe del aceite en PowerPoint, 2026-12-22; `docs/modules/GENERATED_REPORTS.md`).
   - **Placa de datos** (pedido del usuario del 2026-12-21): recuadro con marco azul oscuro como una placa metálica; la marca arriba a la derecha (con el logo del fabricante si el usuario lo entregó: Mitsubishi, en `frontend/public/assets/branding/`, sin modificar y sobre placa blanca en el tema oscuro; otra marca va escrita) y cada dato con su rótulo pequeño y la cifra grande. Todo se transcribe de la hoja «Inicio»: la unidad del rótulo entre paréntesis pasa al lado de la cifra («Potencia (MVA)» → «17 MVA», «KV» se escribe «kV»), las cifras con unidad llevan coma decimal y el número de serie va tal cual. «Nº serie» se muestra como «Número de serie» porque la letra de la aplicación confunde «º» con «o».
   - **Documentación** (pedido del usuario del 2026-12-21): tarjeta al lado de la placa con el número de archivos y «Abrir la carpeta», que lleva a `/transformadores/{id}/documentacion`. Es la **misma carpeta de los motores** (FR-13, regla 33): se arrastran archivos o carpetas completas y se guardan tal cual, doble clic abre el visor con pestañas, se renombran y «Eliminar» los lleva a la Papelera. «Detalles y versiones» abre `/transformadores/{id}/documentacion/{documento}`, sin la vista «Datos en tabla», que solo aplica a la ficha de un motor.
   - **Paso 1, «¿Qué años quiere ver?»:**
@@ -36,7 +36,7 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
       - Un clic en el título de una columna la ordena y otro invierte el orden; las celdas vacías van siempre al final.
       - Filtros: grupos de datos que se muestran, origen (Excel o digitada) y búsqueda por fecha, laboratorio, informe o comentario.
     - Placa, criterios y notas.
-  - **Criterios de aceptación a la vista (opcional, pedido del usuario):** casilla «Mostrar la tabla de criterios de aceptación» bajo el paso 2, desmarcada por omisión y recordada en el navegador. Marcada, muestra la tabla del libro (hoja «Inicio») en una ventana flotante al lado derecho de la gráfica, que se queda fija al bajar por la página y tiene «Ocultar» (desmarca la casilla); en pantallas de menos de 1200 px va encima de la consulta. En pantalla completa la ventana acompaña a la gráfica, con «Ocultar los criterios» y «Ver los criterios». Las tablas se leen completas sin deslizar: rangos en lectura sencilla («≥ 25 y < 30» en vez de «[ 25 , 30 )», «101–700»; el texto del libro queda en el título de cada celda), nombres sin el «Contenido de» repetido, y las filas sin ningún rango se nombran debajo («Sin rangos en el libro: …»). Con las dos tablas, la ventana deja de flotar para leerse entera bajando por la página. Tablas según la consulta: la del análisis dieléctrico y fisicoquímico en «Análisis del aceite», la de cromatografía de gases en gases, Rogers y Dornenburg, y las dos en la tabla por año. La fila del dato elegido se resalta. Es solo referencia: no califica muestras (regla 48).
+  - **Criterios de aceptación a la vista (opcional, pedido del usuario):** casilla «Mostrar la tabla de criterios de aceptación» bajo el paso 2, desmarcada por omisión y recordada en el navegador. Marcada, muestra la tabla del libro (hoja «Inicio») en una ventana flotante al lado derecho de la gráfica, que se queda fija al bajar por la página y tiene «Ocultar» (desmarca la casilla); en pantallas de menos de 1200 px va encima de la consulta. En pantalla completa la ventana acompaña a la gráfica, con «Ocultar los criterios» y «Ver los criterios». Las tablas se leen completas sin deslizar: rangos en lectura sencilla («≥ 25 y < 30» en vez de «[ 25 , 30 )», «101–700»; el texto del libro queda en el título de cada celda), nombres sin el «Contenido de» repetido, y las filas sin ningún rango se nombran debajo («Sin rangos en el libro: …»). Con las dos tablas, la ventana deja de flotar para leerse entera bajando por la página. Tablas según la consulta: la del análisis dieléctrico y fisicoquímico en «Análisis del aceite», la de cromatografía de gases en gases, Rogers y Dornenburg, y las dos en la tabla por año. La fila del dato elegido se resalta. **Desde el 2026-12-22 (pedido del usuario)**, cuando hay un dato elegido (aceite y gases) la ventana muestra por omisión solo la fila de ese dato, con el botón «Ver la tabla completa» (y «Ver solo el dato elegido» para volver); en Rogers, Dornenburg y la tabla por año, que no tienen un dato elegido, se ve completa. Si el libro no declara rangos para el dato, la ventana lo dice.
   - **Paso 3 (aceite y gases), «Elija el dato»:** una tarjeta por parámetro; el nombre va en grande, debajo el último valor y «Última muestra: fecha». Al elegirla, la página baja sola hasta la gráfica.
   - **Gráfica:**
     - letra grande y una línea vertical que sigue al cursor, o a las flechas ← → después de hacer clic;
@@ -46,7 +46,7 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
     - el eje Y lleva la leyenda completa: nombre del dato y unidad («Contenido de agua (ppm)»), o «Relación CH₄/H₂» en Rogers y Dornenburg; si no cabe, se parte en dos renglones;
     - opciones «Mostrar los números» (marcada al abrir), «Escala logarítmica» y «Ver en pantalla completa»;
     - el dibujo toma el ancho real de su espacio (un punto del dibujo es un píxel), así la letra conserva su tamaño; en pantalla completa usa además el alto disponible de la pantalla;
-    - bajo cada gráfica, una franja larga «Últimos 5 datos» con valor, unidad y fecha de las cinco muestras más recientes de los años elegidos, de la más antigua a la más reciente («Más reciente» resaltada);
+    - bajo cada gráfica, una franja larga «Últimos 5 datos» con valor, unidad y fecha de las cinco muestras más recientes de los años elegidos, de la más antigua a la más reciente («Más reciente» resaltada). Desde el 2026-12-22 (pedido del usuario, ADR-027 §9) cada valor lleva el **nivel del criterio del libro** en una píldora de color: verde el primer nivel, naranja los intermedios y rojo el último, con el nombre escrito; sin criterio o en un hueco entre rangos, el texto lo dice sin color;
     - las cotas («<11,3») se dibujan con punto hueco.
   - **Rogers y Dornenburg** (pedido del usuario): una gráfica por relación, una debajo de otra, cada una con su propia escala.
   - **Debajo de la gráfica:** «Ver la tabla de datos» (origen Excel o Digitada, notas y «Eliminar» solo en las digitadas).
@@ -75,19 +75,21 @@ Este módulo cubre el historial del análisis del aceite de los transformadores 
 | POST | `/api/v1/transformers/{id}/imports` | libro `.xlsx` (máximo 60 MB; 409 si se repite; 415 si es `.xls`; 422 si es de otra unidad o no tiene muestras) |
 | GET | `/api/v1/transformer-imports/{id}/file` | descarga del original |
 | GET | `/api/v1/transformers/{id}/documents` | carpeta de documentación (mismos filtros que la de un motor) |
+| POST | `/api/v1/transformers/{id}/report` | informe del aceite en PowerPoint: `parameters` (vacío = completo), `year_from`, `year_to`; 422 si una variable no existe, el periodo está al revés o no tiene muestras |
 | POST | `/api/v1/transformers/{id}/documents` | cargar un original a la carpeta; versiones, nombre, Papelera y descarga usan las rutas `/api/v1/documents/{id}` de siempre |
 
 ## 5. Reglas
 
 - Los valores importados se transcriben con su celda, sin convertir ni corregir.
-- No hay diagnóstico ni condición calculados; los criterios no se aplican (ADR-027 §5 y §6).
+- No hay diagnóstico ni condición calculados (ADR-027 §5). Los criterios del libro señalan el nivel de cada dato con color, siempre «según el libro» (ADR-027 §9).
 - Toda importación, captura y eliminación queda en la auditoría.
 - Los libros reales están fuera del repositorio; las pruebas usan un libro sintético.
 
 ## 6. Pruebas
 
 - **Backend:** `tests/test_transformers.py` (6), más la prueba de deriva de migraciones.
-- **Frontend:** `tests/unit/transformers.test.tsx` (6): formato, asistente paso a paso, omitir datos, gráfica con escala logarítmica y leyenda.
+- **Frontend:** `tests/unit/transformers.test.tsx` (6): formato, asistente paso a paso, omitir datos, gráfica con escala logarítmica y leyenda. `tests/unit/transformerReport.test.tsx` (5, 2026-12-22): lectura de rangos, colores por nivel, huecos y cotas, píldoras de los últimos datos y ventana del informe.
+- **Backend del informe:** `tests/test_transformer_report.py` (9, 2026-12-22).
 - **Verificación en navegador (Chromium):**
   - importación de los dos libros reales: U1, 40 muestras de 1996 a 2025; U2, 33 muestras;
   - pestañas, filtros por año, gráficas y una prueba digitada de punta a punta, eliminada después.
