@@ -2,6 +2,7 @@
 
 ## Sin versión — 2026-12-22 — Inicio con «Motores de media tensión» y logo en la pestaña
 - **Inicio** (pedido del usuario): los recuadros de U1 y U2 se unifican en uno, **«Motores de media tensión»**, con un dibujo detallado del motor (carcasa con aletas, caja de bornes, cáncamo, ventilador, eje con chaveta y patas), al lado de «Transformadores auxiliares». Funciona como el de transformadores: lleva a la página nueva `/motores`, con U1 y U2 en recuadros grandes y su número de motores. Las migas de pan de la unidad y del motor incluyen «Motores de media tensión». Se actualizaron la regla 32 de AGENTS, CA-21 y ADR-020.
+- **Menú lateral con un solo acceso «Motores»** (pedido del usuario): reemplaza «Unidad 1» y «Unidad 2»; lleva a `/motores` y queda marcado también en las unidades y en las páginas de cada motor.
 - **Logo en la pestaña del navegador:** el isotipo «G» blanco del usuario sobre un cuadrado azul GECELCA (`frontend/public/favicon.png` y `apple-touch-icon.png`); el logo no se modifica.
 
 ## Sin versión — 2026-12-22 — Informe del aceite de los transformadores y nivel del libro en los últimos datos

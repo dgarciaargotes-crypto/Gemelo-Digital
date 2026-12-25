@@ -54,10 +54,12 @@ test.describe('Diseño adaptable', () => {
 
     await menuButton.click()
     await expect(drawer).toBeVisible()
-    await drawer.getByRole('link', { name: 'Unidad 2' }).click()
-    await expect(page).toHaveURL(/\/unidades\/u2$/)
+    await drawer.getByRole('link', { name: 'Motores', exact: true }).click()
+    await expect(page).toHaveURL(/\/motores$/)
     await expect(drawer).toBeHidden()
-    await expect(page.getByRole('heading', { level: 1, name: 'Unidad 2' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Motores de media tensión' }),
+    ).toBeVisible()
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

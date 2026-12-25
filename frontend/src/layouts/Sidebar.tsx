@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { BrandPlaceholder } from '../components/brand/BrandPlaceholder'
 import {
@@ -11,7 +11,7 @@ import {
 import { useSystemStatus } from '../features/system/system-context'
 import { APP_PHASE, APP_VERSION } from '../config/app'
 import { cx } from '../utils/cx'
-import { NAV_GROUPS } from './navigation'
+import { NAV_GROUPS, type NavItem } from './navigation'
 import styles from './Sidebar.module.css'
 
 const STATUS_LABEL = {
@@ -27,36 +27,49 @@ interface SidebarContentProps {
   compact?: boolean
 }
 
+/** La opción está activa en su ruta, en sus subrutas y en las rutas de `also`. */
+function isActiveItem(item: NavItem, pathname: string): boolean {
+  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`)
+  if (item.end) return pathname === item.to
+  return under(item.to) || (item.also ?? []).some(under)
+}
+
 function SidebarNav({ onNavigate, compact = false }: SidebarContentProps) {
+  const { pathname } = useLocation()
   return (
     <nav className={styles.nav} aria-label="Navegación principal">
       {NAV_GROUPS.map((group) => (
         <div key={group.label} className={styles.group}>
           <p className={cx(styles.groupLabel, compact && 'visually-hidden')}>{group.label}</p>
           <ul>
-            {group.items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  onClick={onNavigate}
-                  title={compact ? item.label + (item.badge ? ` (${item.badge})` : '') : undefined}
-                  className={({ isActive }) => cx(styles.link, isActive && styles.active)}
-                >
-                  <span className={styles.linkIcon} aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <span className={compact ? 'visually-hidden' : styles.linkLabel}>
-                    {item.label}
-                  </span>
-                  {item.badge ? (
-                    <span className={compact ? 'visually-hidden' : styles.badge}>
-                      {compact ? ` (${item.badge})` : item.badge}
+            {group.items.map((item) => {
+              const active = isActiveItem(item, pathname)
+              return (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    title={
+                      compact ? item.label + (item.badge ? ` (${item.badge})` : '') : undefined
+                    }
+                    className={cx(styles.link, active && styles.active)}
+                  >
+                    <span className={styles.linkIcon} aria-hidden="true">
+                      {item.icon}
                     </span>
-                  ) : null}
-                </NavLink>
-              </li>
-            ))}
+                    <span className={compact ? 'visually-hidden' : styles.linkLabel}>
+                      {item.label}
+                    </span>
+                    {item.badge ? (
+                      <span className={compact ? 'visually-hidden' : styles.badge}>
+                        {compact ? ` (${item.badge})` : item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}

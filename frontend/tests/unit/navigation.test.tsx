@@ -112,17 +112,15 @@ describe('Menú lateral reducido', () => {
     expect(show).toHaveAttribute('aria-expanded', 'false')
     expect(window.localStorage.getItem(MENU_KEY)).toBe('1')
     // Cada opción sigue con su nombre (oculto a la vista) y un globo con el nombre.
-    const unit2 = within(menu).getByRole('link', { name: 'Unidad 2' })
-    expect(unit2).toHaveAttribute('title', 'Unidad 2')
-    expect(within(menu).getByRole('link', { name: 'Unidad 1' })).toHaveAttribute(
-      'href',
-      '/unidades/u1',
-    )
+    const motors = within(menu).getByRole('link', { name: 'Motores' })
+    expect(motors).toHaveAttribute('title', 'Motores')
+    expect(motors).toHaveAttribute('href', '/motores')
+    expect(within(menu).queryByRole('link', { name: 'Unidad 1' })).not.toBeInTheDocument()
 
     await user.click(show)
     expect(within(menu).getByRole('button', { name: 'Ocultar el menú' })).toBeInTheDocument()
     expect(window.localStorage.getItem(MENU_KEY)).toBe('0')
-    expect(within(menu).getByRole('link', { name: 'Unidad 2' })).not.toHaveAttribute('title')
+    expect(within(menu).getByRole('link', { name: 'Motores' })).not.toHaveAttribute('title')
   })
 
   it('arranca reducido si así se dejó', async () => {

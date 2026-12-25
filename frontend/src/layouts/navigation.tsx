@@ -5,8 +5,8 @@ import {
   GearIcon,
   HomeIcon,
   InventoryIcon,
+  MotorIcon,
   NormativeIcon,
-  PlantIcon,
   TransformerIcon,
 } from '../components/icons/Icons'
 
@@ -16,6 +16,8 @@ export interface NavItem {
   icon: ReactNode
   end?: boolean
   badge?: string
+  /** Otras rutas que también marcan esta opción como activa. */
+  also?: string[]
 }
 
 export interface NavGroup {
@@ -31,8 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Operación',
     items: [
-      { to: '/unidades/u1', label: 'Unidad 1', icon: <PlantIcon number="1" /> },
-      { to: '/unidades/u2', label: 'Unidad 2', icon: <PlantIcon number="2" /> },
+      { to: '/motores', label: 'Motores', icon: <MotorIcon />, also: ['/unidades'] },
       { to: '/transformadores', label: 'Transformadores', icon: <TransformerIcon /> },
       {
         to: '/inventario',

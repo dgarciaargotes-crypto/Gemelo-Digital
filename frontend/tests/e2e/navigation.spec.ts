@@ -10,15 +10,23 @@ test.describe('Navegación', () => {
   }) => {
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
 
-    await nav.getByRole('link', { name: 'Unidad 1' }).click()
+    const motors = nav.getByRole('link', { name: 'Motores', exact: true })
+    await motors.click()
+    await expect(page).toHaveURL(/\/motores$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Motores de media tensión' }),
+    ).toBeVisible()
+    await expect(motors).toHaveAttribute('aria-current', 'page')
+
+    await page
+      .getByRole('link', { name: /Unidad 1/ })
+      .first()
+      .click()
     await expect(page).toHaveURL(/\/unidades\/u1$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Unidad 1' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: 'Unidad 1' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await expect(motors).toHaveAttribute('aria-current', 'page')
 
-    await nav.getByRole('link', { name: 'Unidad 2' }).click()
+    await page.goto('/unidades/u2')
     await expect(page).toHaveURL(/\/unidades\/u2$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Unidad 2' })).toBeVisible()
     await expect(page.getByText(/No se muestran registros inventados/)).toBeVisible()

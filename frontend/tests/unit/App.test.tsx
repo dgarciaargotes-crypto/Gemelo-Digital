@@ -34,7 +34,9 @@ describe('Aplicación', () => {
     ).toHaveAttribute('href', '/unidades/u1')
     const crumbs = screen.getByRole('navigation', { name: 'Ruta de navegación' })
     expect(within(crumbs).getByRole('link', { name: 'Inicio' })).toBeInTheDocument()
-  })
+    expect(screen.getByRole('link', { name: 'Motores' })).toHaveAttribute('aria-current', 'page')
+    // Primer render en frío: con toda la suite en paralelo puede pasar de 5 s en este equipo.
+  }, 15_000)
 
   it('presenta Unidad 1 sin inventar motores', async () => {
     mockApi()
@@ -44,7 +46,8 @@ describe('Aplicación', () => {
     expect(
       await screen.findByRole('heading', { name: 'Sin motores registrados' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Unidad 1' })).toHaveAttribute('aria-current', 'page')
+    // El menú lateral tiene un solo acceso «Motores», activo también en las unidades.
+    expect(screen.getByRole('link', { name: 'Motores' })).toHaveAttribute('aria-current', 'page')
     expect(document.title).toContain('Unidad 1')
   })
 
