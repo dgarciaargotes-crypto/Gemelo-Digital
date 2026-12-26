@@ -1075,6 +1075,14 @@
   scroll-margin-top: 84px;
 }
 
+/* Lo que aparece al elegir qué consultar: mismo espaciado que los pasos. */
+.stepFlow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+}
+
 /* Relaciones de gases: una gráfica por cociente, apiladas. */
 .chartStack {
   display: grid;

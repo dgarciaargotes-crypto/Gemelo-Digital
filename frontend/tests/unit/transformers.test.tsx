@@ -332,6 +332,10 @@ describe('transformadores: periodo «desde–hasta»', () => {
     expect(toggle).not.toBeChecked()
     expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
     fireEvent.click(toggle)
+    // La ventana acompaña a la gráfica: aparece al elegir el grupo y el dato.
+    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Análisis del aceite/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Rigidez dieléctrica/ }))
     const panel = screen.getByRole('region', { name: 'Criterios de aceptación' })
     // En «Análisis del aceite» va solo la tabla del aceite, con la fila del dato elegido.
     expect(panel).toHaveTextContent('Rigidez dieléctrica')
@@ -393,11 +397,20 @@ describe('transformadores: periodo «desde–hasta»', () => {
     expect(screen.getByText('Ninguna muestra coincide con los filtros.')).toBeInTheDocument()
   })
 
-  it('la tarjeta del dato muestra su último valor', () => {
+  it('muestra el paso 3 al elegir qué consultar y la gráfica al elegir el dato', () => {
     render(<TransformerHistory detail={DETAIL} samples={samples} onChanged={() => undefined} />)
+    // Al abrir solo están los pasos 1 y 2 (pedido del usuario del 2026-12-25).
+    expect(screen.queryByRole('heading', { name: /Elija el dato/ })).toBeNull()
+    expect(screen.queryByRole('img')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Análisis del aceite/ }))
+    expect(screen.getByRole('heading', { name: /Elija el dato/ })).toBeInTheDocument()
     const card = screen.getByRole('button', { name: /Rigidez dieléctrica/ })
-    expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(card).toHaveAttribute('aria-pressed', 'false')
     expect(card).toHaveTextContent('40 kV')
+    expect(screen.queryByRole('img')).toBeNull()
+    fireEvent.click(card)
+    expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('img', { name: /Rigidez dieléctrica/ })).toBeInTheDocument()
   })
 })
 

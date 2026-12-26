@@ -66,6 +66,8 @@ const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
  * usuarios que no manejan computadores a diario: 1) periodo «desde–hasta»
  * (abre con todo el historial),
  * 2) qué consultar, 3) qué dato. Botones grandes y textos explícitos.
+ * Debajo del paso 2 no se muestra nada hasta elegir qué consultar, y la gráfica
+ * no aparece hasta elegir el dato (pedido del usuario del 2026-12-25).
  */
 export function TransformerHistory({
   detail,
@@ -81,7 +83,8 @@ export function TransformerHistory({
     return { first: Math.min(...ys), last: Math.max(...ys) }
   }, [samples])
   const [range, setRange] = useState<[number, number]>([bounds.first, bounds.last])
-  const [section, setSection] = useState<SectionId>('fisicoquimico')
+  const [section, setSection] = useState<SectionId | null>(null)
+  const next = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [showCriteria, setShowCriteria] = useCriteriaVisible()
 
@@ -110,6 +113,14 @@ export function TransformerHistory({
     } catch (err) {
       setError(getErrorMessage(err))
     }
+  }
+
+  function chooseSection(id: SectionId) {
+    setSection(id)
+    // Lleva a la vista lo que sigue: el usuario no tiene que buscarlo.
+    window.requestAnimationFrame(() =>
+      next.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }),
+    )
   }
 
   const groupParams = (group: ParameterGroup) => detail.parameters.filter((p) => p.group === group)
@@ -203,7 +214,7 @@ export function TransformerHistory({
               type="button"
               className={styles.bigChoice}
               aria-pressed={section === s.id}
-              onClick={() => setSection(s.id)}
+              onClick={() => chooseSection(s.id)}
             >
               {s.label}
               <span className={styles.bigChoiceHint}>{s.hint}</span>
@@ -222,38 +233,42 @@ export function TransformerHistory({
         ) : null}
       </section>
 
-      {section === 'fisicoquimico' || section === 'gases' ? (
-        <ParameterPicker
-          key={section}
-          params={groupParams(section).filter((p) => p.input)}
-          samples={filtered}
-          transformerId={detail.id}
-          onDelete={remove}
-          criteria={criteriaPanel}
-          criteriaItems={detail.criteria}
-        />
-      ) : section === 'rogers' || section === 'dornenburg' ? (
-        <CriteriaLayout panel={criteriaPanel(['gases'], undefined, true)}>
-          <ParameterView
-            key={section}
-            name={section === 'rogers' ? 'Relaciones de Rogers' : 'Relaciones de Dornenburg'}
-            params={groupParams(section)}
-            samples={filtered}
-            transformerId={detail.id}
-            onDelete={remove}
-            ratios
-            chartAside={criteriaPanel(['gases'])}
-          />
-        </CriteriaLayout>
-      ) : section === 'tabla' ? (
-        <CriteriaLayout panel={criteriaPanel(['aceite', 'gases'], undefined, true)}>
-          <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
-        </CriteriaLayout>
-      ) : (
-        <>
-          <CriteriaTab detail={detail} />
-          <NotesTab detail={detail} />
-        </>
+      {section === null ? null : (
+        <div ref={next} className={`${styles.scrollTarget} ${styles.stepFlow}`}>
+          {section === 'fisicoquimico' || section === 'gases' ? (
+            <ParameterPicker
+              key={section}
+              params={groupParams(section).filter((p) => p.input)}
+              samples={filtered}
+              transformerId={detail.id}
+              onDelete={remove}
+              criteria={criteriaPanel}
+              criteriaItems={detail.criteria}
+            />
+          ) : section === 'rogers' || section === 'dornenburg' ? (
+            <CriteriaLayout panel={criteriaPanel(['gases'], undefined, true)}>
+              <ParameterView
+                key={section}
+                name={section === 'rogers' ? 'Relaciones de Rogers' : 'Relaciones de Dornenburg'}
+                params={groupParams(section)}
+                samples={filtered}
+                transformerId={detail.id}
+                onDelete={remove}
+                ratios
+                chartAside={criteriaPanel(['gases'])}
+              />
+            </CriteriaLayout>
+          ) : section === 'tabla' ? (
+            <CriteriaLayout panel={criteriaPanel(['aceite', 'gases'], undefined, true)}>
+              <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
+            </CriteriaLayout>
+          ) : (
+            <>
+              <CriteriaTab detail={detail} />
+              <NotesTab detail={detail} />
+            </>
+          )}
+        </div>
       )}
     </div>
   )
@@ -278,7 +293,8 @@ function ParameterPicker({
   criteriaItems: CriteriaItem[]
 }) {
   const theme = useResolvedTheme()
-  const [picked, setPicked] = useState(params[0]?.key ?? '')
+  // Ningún dato elegido al abrir: la gráfica aparece al tocar una tarjeta.
+  const [picked, setPicked] = useState('')
   const view = useRef<HTMLDivElement>(null)
 
   function pick(key: string) {
@@ -288,9 +304,9 @@ function ParameterPicker({
       view.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }),
     )
   }
-  const param = params.find((p) => p.key === picked) ?? params[0]
-  if (!param) return null
-  const kinds: CriteriaKind[] = [param.group === 'gases' ? 'gases' : 'aceite']
+  const param = params.find((p) => p.key === picked)
+  if (!params.length) return null
+  const kinds: CriteriaKind[] = [params[0].group === 'gases' ? 'gases' : 'aceite']
   return (
     <>
       <section className={styles.step} aria-labelledby="tx-step-3">
@@ -310,7 +326,7 @@ function ParameterPicker({
                 type="button"
                 className={styles.paramCard}
                 style={accent(paramColor(p.key, theme))}
-                aria-pressed={p.key === param.key}
+                aria-pressed={p.key === param?.key}
                 onClick={() => pick(p.key)}
                 title={`${withValue.length} ${withValue.length === 1 ? 'muestra' : 'muestras'} en los años elegidos`}
               >
@@ -329,20 +345,22 @@ function ParameterPicker({
           })}
         </div>
       </section>
-      <CriteriaLayout panel={criteria(kinds, param.key, true)}>
-        <div ref={view} className={styles.scrollTarget}>
-          <ParameterView
-            key={param.key}
-            name={param.label}
-            params={[param]}
-            samples={samples}
-            transformerId={transformerId}
-            onDelete={onDelete}
-            chartAside={criteria(kinds, param.key)}
-            criteriaItems={criteriaItems}
-          />
-        </div>
-      </CriteriaLayout>
+      <div ref={view} className={styles.scrollTarget}>
+        {param ? (
+          <CriteriaLayout panel={criteria(kinds, param.key, true)}>
+            <ParameterView
+              key={param.key}
+              name={param.label}
+              params={[param]}
+              samples={samples}
+              transformerId={transformerId}
+              onDelete={onDelete}
+              chartAside={criteria(kinds, param.key)}
+              criteriaItems={criteriaItems}
+            />
+          </CriteriaLayout>
+        ) : null}
+      </div>
     </>
   )
 }
