@@ -152,6 +152,7 @@ Reglas:
 - En fondos azules: usar logo horizontal blanco.
 - Rutas: `frontend/public/assets/branding/`. Configurar nombres reales cuando lleguen los PNG; no asumirlos.
 - Si todavía no existen los archivos, usar un placeholder neutro con el nombre del producto, no redibujar el logo.
+- **Logo de la aplicación** (decisión del usuario del 2026-12-26): dibujo propio del Gemelo Digital, distinto del logo de GECELCA, en `frontend/public/assets/app/`. Se usa en la cabecera del inicio, en la pestaña del navegador (favicon) y en el acceso directo de Windows (`gemelo-digital.ico`). El menú lateral y la cabecera móvil siguen con el isotipo «G» blanco de GECELCA.
 - El PPTX citado en la referencia no está incluido por ahora; no extraer ni recrear los grafismos hasta disponer del archivo/PNG autorizado.
 
 ## 7. Grafismos corporativos

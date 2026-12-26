@@ -49,3 +49,6 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Accesos directos de Windows: llevan rutas de este equipo.
+*.lnk

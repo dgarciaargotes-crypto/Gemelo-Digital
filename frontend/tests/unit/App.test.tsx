@@ -20,6 +20,11 @@ describe('Aplicación', () => {
     ).toHaveAttribute('href', '/transformadores')
     expect(await screen.findByText('Operativo')).toBeInTheDocument()
     expect(document.title).toContain('Inicio')
+    // Logo de la app en la cabecera, con el nombre completo como texto alternativo.
+    expect(screen.getByRole('img', { name: /Gemelo Digital/ })).toHaveAttribute(
+      'src',
+      expect.stringContaining('gemelo-digital-logo-claro.png'),
+    )
 
     // Como los transformadores: el recuadro lleva a una página donde se elige la unidad.
     await user.click(within(equipment).getByRole('link', { name: /Motores de media tensión/ }))

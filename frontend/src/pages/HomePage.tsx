@@ -6,6 +6,8 @@ import { SystemStatusCard } from '../components/ui/SystemStatusCard'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import styles from './HomePage.module.css'
 
+const LOGO_DIR = `${import.meta.env.BASE_URL}assets/app/`
+
 /**
  * Pantalla de inicio (spec §5.0, FR-12): dos recuadros grandes, «Motores de media tensión»
  * y «Transformadores auxiliares». Decisión del usuario del 2026-12-22: los recuadros de U1
@@ -18,7 +20,24 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>{APP_NAME}</p>
+        {/* Logo de la app (dibujo propio, no es el logo de GECELCA): versión clara u oscura según el tema. */}
+        <p className={styles.logo}>
+          <img
+            className={styles.logoLight}
+            src={`${LOGO_DIR}gemelo-digital-logo-claro.png`}
+            alt={APP_NAME}
+            width={1559}
+            height={420}
+          />
+          <img
+            className={styles.logoDark}
+            src={`${LOGO_DIR}gemelo-digital-logo-oscuro.png`}
+            alt=""
+            aria-hidden="true"
+            width={1559}
+            height={420}
+          />
+        </p>
         <h1 className={styles.title}>¿Qué equipos quiere consultar?</h1>
       </header>
 
