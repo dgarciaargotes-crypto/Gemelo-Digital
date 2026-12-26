@@ -2,7 +2,7 @@
 
 ## Sin versión — 2026-12-26 — Logo de la app y encendido sin ventanas
 - **Logo propio de la app** (pedido del usuario): un motor en blanco con su «gemelo» en línea punteada celeste y una línea verde de monitoreo, sobre el azul GECELCA. Es un dibujo nuevo; no usa ni modifica el logo de GECELCA. Archivos en `frontend/public/assets/app/` (icono 256/512/1024, versión con texto clara y oscura, y el SVG fuente).
-- **Dónde aparece:** cabecera de la pantalla de inicio (versión clara u oscura según el tema), pestaña del navegador (`favicon.png`) e icono de acceso directo (`apple-touch-icon.png`). El menú lateral conserva el isotipo «G» de GECELCA.
+- **Dónde aparece:** cabecera de la pantalla de inicio (versión clara u oscura según el tema), pestaña del navegador (`favicon.png`) e icono de acceso directo (`apple-touch-icon.png`). El menú lateral conserva el isotipo «G» de GECELCA (decisión del usuario). El logo del inicio se agrandó a 150 px de alto (100 px en móvil).
 - **`gemelo-digital.ico`** (16 a 256 px) para el acceso directo de Windows: un `.bat` no puede llevar icono propio, así que el icono va en un acceso directo «Gemelo Digital» que abre `iniciar-app.bat` minimizado. Los accesos directos (`*.lnk`) no se suben al repositorio porque llevan rutas del equipo.
 - **`iniciar-app.bat` sin ventanas en la barra de tareas** (pedido del usuario): el servidor y la interfaz quedan ocultos y sus mensajes van a `data/runtime/logs/servidor.log` e `interfaz.log`. Para apagar la app, el nuevo **`apagar-app.bat`** cierra lo que use los puertos 8000 y 5173.
 
