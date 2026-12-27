@@ -475,7 +475,6 @@ export function TestExecutionPage() {
               ]
             : []),
           { label: execution?.asset.name ?? 'Motor', to: `/motores/${assetId}` },
-          { label: 'Pruebas realizadas', to: `/motores/${assetId}/pruebas` },
           ...(execution
             ? [
                 {

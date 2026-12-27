@@ -98,6 +98,14 @@ export const PARAM_COLORS: Record<string, keyof typeof TONES> = {
   dorn_c2h2_c2h4: 'azul',
   dorn_c2h6_c2h2: 'verde',
   dorn_c2h2_ch4: 'violeta',
+  // Furanos (2026-12-27): mismas vecinas que en gases y en el aceite, ya validadas.
+  furan_2fal: 'azul',
+  furan_5hmf: 'naranja',
+  furan_2fol: 'aqua',
+  furan_2acf: 'violeta',
+  furan_5mef: 'magenta',
+  furan_total: 'cafe',
+  dp_chendong: 'marino',
 }
 
 export function paramColor(key: string, theme: 'light' | 'dark', fallback = 0): string {
@@ -105,6 +113,16 @@ export function paramColor(key: string, theme: 'light' | 'dark', fallback = 0): 
   return tone
     ? TONES[tone][theme === 'dark' ? 1 : 0]
     : SERIES_COLORS[fallback % SERIES_COLORS.length]
+}
+
+/**
+ * DP estimado del papel con la ecuación de Chendong, a partir del 2-FAL en ppb
+ * (µg/kg): DP = (1,51 − log10 2-FAL[mg/kg]) / 0,0035. Igual que el servidor
+ * (transformers.chendong_dp, ADR-027 §11). `null` si el 2-FAL no es positivo.
+ */
+export function chendongDp(furfuralPpb: number): number | null {
+  if (!(furfuralPpb > 0)) return null
+  return Math.round((1.51 - Math.log10(furfuralPpb / 1000)) / 0.0035)
 }
 
 export function unitLabel(param: TransformerParameter): string {

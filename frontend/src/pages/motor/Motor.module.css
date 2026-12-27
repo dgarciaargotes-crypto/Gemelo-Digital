@@ -22,6 +22,19 @@
   gap: var(--space-5);
 }
 
+/* Documentación (y modelo 3D) centrada bajo las tres pruebas, del mismo ancho que ellas. */
+.optionsCentered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.optionsCentered > * {
+  flex: 0 1 calc((100% - 2 * var(--space-5)) / 3);
+  min-width: 260px;
+}
+
 .option {
   display: grid;
   justify-items: center;
@@ -67,6 +80,28 @@
   height: 28px;
 }
 
+/* Dibujo grande de las categorías de pruebas: sin círculo, engranaje en azul de marca. */
+.optionArt {
+  display: grid;
+  place-items: center;
+  color: var(--brand-blue);
+}
+
+.optionArt svg {
+  width: 104px;
+  height: 104px;
+}
+
+:global([data-theme='dark']) .optionArt {
+  color: var(--brand-light-blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .optionArt {
+    color: var(--brand-light-blue);
+  }
+}
+
 .optionTitle {
   font-size: var(--text-lg);
   font-weight: var(--weight-extrabold);
@@ -84,60 +119,6 @@
   background: var(--color-neutral-bg);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-}
-
-.consults {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.consultsTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-extrabold);
-}
-
-.consultList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.consult {
-  display: grid;
-  gap: 4px;
-  height: 100%;
-  min-height: 44px;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--brand-green);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.consult:hover {
-  border-color: var(--brand-blue);
-  border-left-color: var(--brand-green);
-  box-shadow: var(--shadow-soft);
-}
-
-.consult:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.consultName {
-  font-weight: var(--weight-bold);
-}
-
-.consultText {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .secondaryLinks {
@@ -186,8 +167,7 @@
 }
 
 @media (max-width: 900px) {
-  .options3,
-  .consultList {
+  .options3 {
     grid-template-columns: 1fr;
   }
 }

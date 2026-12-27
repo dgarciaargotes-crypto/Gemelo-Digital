@@ -4,10 +4,11 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { getErrorMessage } from '../../services/api'
+import { AiExtractionDialog } from './AiExtractionButton'
 import { transformersApi } from './api'
-import { fmtDay, fmtNumber, parseInputNumber, unitLabel } from './format'
+import { chendongDp, fmtDay, fmtNumber, parseInputNumber, unitLabel } from './format'
 import styles from './Transformers.module.css'
-import type { TransformerDetail, TransformerParameter } from './types'
+import type { Sample, TransformerDetail, TransformerParameter } from './types'
 
 interface Answer {
   raw: string
@@ -19,6 +20,7 @@ const EMPTY: Answer = { raw: '', text: '', note: '' }
 const GROUP_TITLE: Record<string, string> = {
   fisicoquimico: 'Análisis dieléctrico y fisicoquímico',
   gases: 'Gases disueltos (cromatografía)',
+  furanos: 'Análisis de furanos (opcional: solo si el laboratorio los midió)',
 }
 
 function today() {
@@ -33,24 +35,57 @@ function today() {
  */
 export function AddSampleButton({
   detail,
+  samples,
   onSaved,
 }: {
   detail: TransformerDetail
+  samples: Sample[]
   onSaved: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  // Primero se pregunta cómo llenar la prueba (pedido del usuario del 2026-12-27).
+  const [mode, setMode] = useState<'closed' | 'choose' | 'manual' | 'ia'>('closed')
+  const close = () => setMode('closed')
+  const saved = () => {
+    setMode('closed')
+    onSaved()
+  }
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Añadir prueba</Button>
-      {open ? (
-        <AddSampleWizard
-          detail={detail}
-          onClose={() => setOpen(false)}
-          onSaved={() => {
-            setOpen(false)
-            onSaved()
-          }}
-        />
+      <Button onClick={() => setMode('choose')}>Añadir prueba</Button>
+      {mode === 'choose' ? (
+        <Dialog
+          open
+          title="Añadir prueba"
+          description={`${detail.name}: ¿cómo quiere llenar los datos del informe del laboratorio?`}
+          onClose={close}
+          footer={
+            <Button variant="secondary" onClick={close}>
+              Cancelar
+            </Button>
+          }
+        >
+          <div className={styles.modeChoices}>
+            <button type="button" className={styles.modeChoice} onClick={() => setMode('manual')}>
+              <span className={styles.modeChoiceTitle}>Manual</span>
+              <span className={styles.bigChoiceHint}>
+                La aplicación le pide cada dato, uno por uno, y usted lo digita desde el informe.
+              </span>
+            </button>
+            <button type="button" className={styles.modeChoice} onClick={() => setMode('ia')}>
+              <span className={styles.modeChoiceTitle}>Automático con IA</span>
+              <span className={styles.bigChoiceHint}>
+                Lleve los informes a ChatGPT, Claude o Gemini con unas instrucciones; suba lo que le
+                devuelva y revíselo antes de guardar. Sirve para varias muestras a la vez.
+              </span>
+            </button>
+          </div>
+        </Dialog>
+      ) : null}
+      {mode === 'manual' ? (
+        <AddSampleWizard detail={detail} onClose={close} onSaved={saved} />
+      ) : null}
+      {mode === 'ia' ? (
+        <AiExtractionDialog detail={detail} samples={samples} onClose={close} onSaved={saved} />
       ) : null}
     </>
   )
@@ -319,6 +354,21 @@ function AddSampleWizard({
               <p className={styles.muted}>
                 La aplicación no emite diagnóstico de Rogers ni de Dornenburg: no hay una regla
                 aprobada.
+              </p>
+            </>
+          ) : null}
+          {numberOf('furan_2fal') !== null ? (
+            <>
+              <p className={styles.groupTitle}>Furanos: lo que se calculará</p>
+              <ul className={styles.comments}>
+                <li>
+                  DP estimado del papel (ecuación de Chendong):{' '}
+                  {chendongDp(numberOf('furan_2fal') ?? 0) ?? 'no calculable (2-FAL igual a 0)'}
+                </li>
+              </ul>
+              <p className={styles.muted}>
+                Es una estimación, no un diagnóstico. Vale para papel kraft común y deja de valer si
+                el aceite se cambió o se regeneró.
               </p>
             </>
           ) : null}

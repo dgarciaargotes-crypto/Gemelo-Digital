@@ -45,10 +45,6 @@
   vertical-align: top;
 }
 
-.table tbody tr:hover {
-  background: color-mix(in srgb, var(--semantic-info) 5%, transparent);
-}
-
 .numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -11,7 +11,12 @@ import {
 import { AddSampleButton } from '../../src/features/transformers/AddSampleWizard'
 import { CommentsSection } from '../../src/features/transformers/Comments'
 import { transformersApi } from '../../src/features/transformers/api'
-import { boundNumber, fmtValue, parseInputNumber } from '../../src/features/transformers/format'
+import {
+  boundNumber,
+  chendongDp,
+  fmtValue,
+  parseInputNumber,
+} from '../../src/features/transformers/format'
 import { TransformerHistory } from '../../src/features/transformers/TransformerHistory'
 import { TrendChart } from '../../src/features/transformers/TrendChart'
 import type {
@@ -106,9 +111,12 @@ describe('transformadores: asistente «Añadir prueba»', () => {
       .spyOn(transformersApi, 'createSample')
       .mockResolvedValue({ id: 's1' } as unknown as Sample)
     const onSaved = vi.fn()
-    render(<AddSampleButton detail={DETAIL} onSaved={onSaved} />)
+    render(<AddSampleButton detail={DETAIL} samples={[]} onSaved={onSaved} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Añadir prueba' }))
+    // Primero pregunta cómo llenarla: manual o automático con IA.
+    expect(screen.getByRole('button', { name: /Automático con IA/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Manual/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     // Sin fecha no avanza (el campo es obligatorio).
     expect(screen.queryByText(/Dato 1 de/)).toBeNull()
@@ -155,8 +163,9 @@ describe('transformadores: asistente «Añadir prueba»', () => {
     const created = vi
       .spyOn(transformersApi, 'createSample')
       .mockResolvedValue({ id: 's1' } as unknown as Sample)
-    render(<AddSampleButton detail={DETAIL} onSaved={() => undefined} />)
+    render(<AddSampleButton detail={DETAIL} samples={[]} onSaved={() => undefined} />)
     fireEvent.click(screen.getByRole('button', { name: 'Añadir prueba' }))
+    fireEvent.click(screen.getByRole('button', { name: /Manual/ }))
     fireEvent.change(screen.getByLabelText(/Fecha de toma/), { target: { value: '2024-05-02' } })
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     fireEvent.change(screen.getByPlaceholderText('Escriba el número'), {
@@ -328,15 +337,15 @@ describe('transformadores: periodo «desde–hasta»', () => {
     const { unmount } = render(
       <TransformerHistory detail={withCriteria} samples={samples} onChanged={() => undefined} />,
     )
-    const toggle = screen.getByLabelText('Mostrar la tabla de criterios de aceptación')
-    expect(toggle).not.toBeChecked()
-    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
-    fireEvent.click(toggle)
-    // La ventana acompaña a la gráfica: aparece al elegir el grupo y el dato.
+    // Ya no hay casilla aparte: la ventana acompaña a la gráfica y se abre con su botón.
+    expect(screen.queryByLabelText(/criterios de aceptación/)).toBeNull()
     expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Análisis del aceite/ }))
     fireEvent.click(screen.getByRole('button', { name: /Rigidez dieléctrica/ }))
     const panel = screen.getByRole('region', { name: 'Criterios de aceptación' })
+    // Recogida por omisión: solo el título y «Mostrar».
+    expect(panel).not.toHaveTextContent('Rigidez dieléctrica')
+    fireEvent.click(within(panel).getByRole('button', { name: 'Mostrar' }))
     // En «Análisis del aceite» va solo la tabla del aceite, con la fila del dato elegido.
     expect(panel).toHaveTextContent('Rigidez dieléctrica')
     expect(panel).not.toHaveTextContent('Metano')
@@ -361,17 +370,22 @@ describe('transformadores: periodo «desde–hasta»', () => {
     render(
       <TransformerHistory detail={withCriteria} samples={samples} onChanged={() => undefined} />,
     )
-    expect(screen.getByLabelText('Mostrar la tabla de criterios de aceptación')).toBeChecked()
+    // La preferencia se recuerda: al volver, la ventana sigue abierta.
     fireEvent.click(screen.getByRole('button', { name: /Relaciones de Rogers/ }))
     const gases = screen.getByRole('region', { name: 'Criterios de aceptación' })
     // Sin el «Contenido de» que repite el libro en cada gas.
     expect(gases).toHaveTextContent('Metano')
     expect(gases).not.toHaveTextContent('Contenido de')
     expect(gases).toHaveTextContent('121–400')
-    // «Ocultar» en la ventana desmarca la casilla.
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
-    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
-    expect(screen.getByLabelText('Mostrar la tabla de criterios de aceptación')).not.toBeChecked()
+    // «Ocultar» recoge la ventana: queda el título y el mismo botón dice «Mostrar».
+    fireEvent.click(within(gases).getByRole('button', { name: 'Ocultar' }))
+    const recogida = screen.getByRole('region', { name: 'Criterios de aceptación' })
+    expect(recogida).toHaveTextContent('Criterios de aceptación')
+    expect(recogida).not.toHaveTextContent('Metano')
+    expect(within(recogida).getByRole('button', { name: 'Mostrar' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
     window.localStorage.removeItem('gemelo.transformadores.criterios')
   })
 
@@ -411,6 +425,71 @@ describe('transformadores: periodo «desde–hasta»', () => {
     fireEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('img', { name: /Rigidez dieléctrica/ })).toBeInTheDocument()
+  })
+})
+
+describe('transformadores: análisis de furanos', () => {
+  it('estima el DP con la ecuación de Chendong y no lo calcula sin 2-FAL positivo', () => {
+    // Dato de validación publicado (Energies 2025, 18(22), 5990): 5,315 mg/kg -> DP 224.
+    expect(chendongDp(5315)).toBe(224)
+    expect(chendongDp(310)).toBe(577)
+    expect(chendongDp(0)).toBeNull()
+  })
+
+  it('la sección explica el DP y grafica los furanos y el DP estimado', () => {
+    const furanParam = (key: string, label: string, unit: string | null, input: boolean) => ({
+      key,
+      label,
+      unit,
+      group: 'furanos' as const,
+      tab: 'Furanos',
+      kind: 'number' as const,
+      input,
+      ratio: null,
+    })
+    const detail: TransformerDetail = {
+      ...DETAIL,
+      parameters: [
+        ...DETAIL.parameters,
+        furanParam('furan_2fal', '2-Furfural (2-FAL)', 'ppb', true),
+        furanParam('dp_chendong', 'DP estimado del papel', null, false),
+      ],
+    }
+    const samples: Sample[] = [
+      {
+        id: 'f1',
+        sample_date: '2025-09-01',
+        sequence: 0,
+        source: 'manual',
+        laboratory: null,
+        report_ref: null,
+        comment: null,
+        created_by: 'demo',
+        created_at: '2025-09-01',
+        values: [
+          { parameter: 'furan_2fal', value: 310, text: null, note: null, source_ref: null },
+          {
+            parameter: 'dp_chendong',
+            value: 577,
+            text: null,
+            note: null,
+            source_ref: 'calculado: ecuación de Chendong',
+          },
+        ],
+      },
+    ]
+    render(<TransformerHistory detail={detail} samples={samples} onChanged={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: /Análisis de furanos/ }))
+    const note = screen.getByRole('region', { name: 'Sobre el análisis de furanos' })
+    expect(note).toHaveTextContent('ecuación de Chendong')
+    expect(note).toHaveTextContent('no un diagnóstico')
+    // Los furanos no tienen criterio del libro: no hay ventana de criterios.
+    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
+    const dp = screen.getByRole('button', { name: /DP estimado del papel/ })
+    expect(dp).toHaveTextContent('577')
+    fireEvent.click(dp)
+    expect(screen.getByRole('img', { name: /DP estimado del papel/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Criterios de aceptación' })).toBeNull()
   })
 })
 

@@ -57,6 +57,7 @@ const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
   { id: 'gases', label: 'Gases disueltos', hint: 'Hidrógeno, metano, acetileno…' },
   { id: 'rogers', label: 'Relaciones de Rogers', hint: 'Cocientes entre gases' },
   { id: 'dornenburg', label: 'Relaciones de Dornenburg', hint: 'Cocientes entre gases' },
+  { id: 'furanos', label: 'Análisis de furanos', hint: 'Furfural y vida del papel (DP)' },
   { id: 'tabla', label: 'Tabla por año', hint: 'Todos los datos, año por año' },
   { id: 'info', label: 'Placa, criterios y notas', hint: 'Datos del equipo y del libro' },
 ]
@@ -126,18 +127,23 @@ export function TransformerHistory({
   const groupParams = (group: ParameterGroup) => detail.parameters.filter((p) => p.group === group)
 
   /**
-   * Ventana de criterios (o `null` si están ocultos). `closable` agrega «Ocultar»,
-   * que desmarca la casilla; dentro de la pantalla completa se oculta aparte.
+   * Ventana de criterios. `closable` le pone el botón «Ocultar»/«Mostrar»: oculta, se queda
+   * solo el título con «Mostrar», en el mismo lugar (pedido del usuario del 2026-12-26; antes
+   * había además una casilla bajo el paso 2). Dentro de la pantalla completa (sin `closable`)
+   * se muestra solo si la ventana está abierta, y allí se oculta aparte.
    */
-  const criteriaPanel: CriteriaFactory = (kinds, highlight, closable = false) =>
-    showCriteria && detail.criteria.length ? (
+  const criteriaPanel: CriteriaFactory = (kinds, highlight, closable = false) => {
+    if (!detail.criteria.length || (!closable && !showCriteria)) return null
+    return (
       <CriteriaPanel
         detail={detail}
         kinds={kinds}
         highlight={highlight}
-        onHide={closable ? () => setShowCriteria(false) : undefined}
+        collapsed={closable && !showCriteria}
+        onToggle={closable ? () => setShowCriteria(!showCriteria) : undefined}
       />
-    ) : null
+    )
+  }
 
   return (
     <div className={styles.history}>
@@ -221,16 +227,6 @@ export function TransformerHistory({
             </button>
           ))}
         </div>
-        {detail.criteria.length ? (
-          <label className={`${styles.check} ${styles.criteriaToggle}`}>
-            <input
-              type="checkbox"
-              checked={showCriteria}
-              onChange={(e) => setShowCriteria(e.target.checked)}
-            />
-            Mostrar la tabla de criterios de aceptación
-          </label>
-        ) : null}
       </section>
 
       {section === null ? null : (
@@ -258,6 +254,19 @@ export function TransformerHistory({
                 chartAside={criteriaPanel(['gases'])}
               />
             </CriteriaLayout>
+          ) : section === 'furanos' ? (
+            <>
+              <FuranNote />
+              <ParameterPicker
+                key={section}
+                params={groupParams(section)}
+                samples={filtered}
+                transformerId={detail.id}
+                onDelete={remove}
+                criteria={() => null}
+                criteriaItems={[]}
+              />
+            </>
           ) : section === 'tabla' ? (
             <CriteriaLayout panel={criteriaPanel(['aceite', 'gases'], undefined, true)}>
               <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
@@ -274,7 +283,36 @@ export function TransformerHistory({
   )
 }
 
-/** Paso 3 para el aceite y los gases: una tarjeta por dato con su último valor. */
+/**
+ * Explicación del análisis de furanos (decisión del usuario del 2026-12-27, ADR-027 §11):
+ * qué se mide, cómo se estima el DP y cuándo no vale. Sin colores de condición: no hay
+ * criterio aprobado (regla 43).
+ */
+function FuranNote() {
+  return (
+    <section className={styles.furanNote} aria-label="Sobre el análisis de furanos">
+      <h2 className={styles.furanNoteTitle}>¿Qué muestra el análisis de furanos?</h2>
+      <p>
+        Los furanos se forman cuando envejece el <strong>papel aislante</strong> del transformador y
+        pasan al aceite. El laboratorio los mide por cromatografía líquida (IEC 61198:1993 o ASTM
+        D5837-15). Se digitan con «Añadir prueba», en ppb (µg/kg).
+      </p>
+      <p>
+        Con el 2-furfural (2-FAL) la aplicación <strong>estima</strong> el grado de polimerización
+        (DP) del papel con la ecuación de Chendong: DP = (1,51 − log₁₀ 2-FAL en mg/kg) / 0,0035. Un
+        DP más bajo indica un papel más envejecido.
+      </p>
+      <p className={styles.muted}>
+        Es una estimación, no un diagnóstico: no hay criterio aprobado y no se colorea. Vale para
+        papel kraft común (no para papel mejorado térmicamente) y deja de valer si el aceite se
+        cambió o se regeneró, porque eso retira los furanos. Fuente de la ecuación: Energies 2025,
+        18(22), 5990.
+      </p>
+    </section>
+  )
+}
+
+/** Paso 3 para el aceite, los gases y los furanos: una tarjeta por dato con su último valor. */
 function ParameterPicker({
   params,
   samples,
@@ -551,8 +589,9 @@ const GROUP_LABEL: Record<ParameterGroup, string> = {
   gases: 'Gases disueltos',
   rogers: 'Rogers',
   dornenburg: 'Dornenburg',
+  furanos: 'Furanos',
 }
-const GROUPS: ParameterGroup[] = ['fisicoquimico', 'gases', 'rogers', 'dornenburg']
+const GROUPS: ParameterGroup[] = ['fisicoquimico', 'gases', 'rogers', 'dornenburg', 'furanos']
 type Origin = 'todas' | 'excel' | 'manual'
 
 /** Minúsculas y sin tildes, para buscar sin importar cómo se escriba. */

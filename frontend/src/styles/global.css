@@ -151,6 +151,20 @@ a:hover {
   opacity: 1;
 }
 
+/*
+ * Todas las tablas de la app: la fila bajo el mouse se tiñe y lleva una línea arriba y abajo
+ * (pedido del usuario del 2026-12-27). Es una capa encima del fondo (sombra interior), así no pisa
+ * franjas, filas alternas ni colores de estado. Las celdas de varias filas (rowspan) no se tiñen.
+ * Un contenedor puede cambiar el color con --row-hover-color (el informe eléctrico usa el del modo).
+ */
+tbody tr:hover > :not([rowspan]),
+tfoot tr:hover > * {
+  box-shadow:
+    inset 0 2px 0 var(--row-hover-color),
+    inset 0 -2px 0 var(--row-hover-color),
+    inset 0 0 0 100vmax color-mix(in srgb, var(--row-hover-color) 18%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

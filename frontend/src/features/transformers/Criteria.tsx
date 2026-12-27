@@ -116,14 +116,20 @@ export function CriteriaPanel({
   detail,
   kinds,
   highlight,
-  onHide,
+  collapsed = false,
+  onToggle,
 }: {
   detail: TransformerDetail
   kinds: CriteriaKind[]
   /** Dato elegido: por omisión solo se muestra su fila (pedido del usuario del 2026-12-22). */
   highlight?: string
-  /** Botón «Ocultar» en la cabecera de la ventana. */
-  onHide?: () => void
+  /** Ventana recogida: solo el título y «Mostrar». */
+  collapsed?: boolean
+  /**
+   * Botón «Ocultar»/«Mostrar» en la cabecera. Pedido del usuario del 2026-12-26: es el mismo
+   * botón en el mismo lugar; al ocultar se queda el título de la ventana.
+   */
+  onToggle?: () => void
 }) {
   const [complete, setComplete] = useState(false)
   const only = Boolean(highlight) && !complete
@@ -136,12 +142,48 @@ export function CriteriaPanel({
     <section className={styles.criteriaPanel} aria-label="Criterios de aceptación">
       <header className={styles.criteriaHead}>
         <h3 className={styles.criteriaTitle}>Criterios de aceptación</h3>
-        {onHide ? (
-          <button type="button" className={styles.smallButton} onClick={onHide}>
-            Ocultar
+        {onToggle ? (
+          <button
+            type="button"
+            className={styles.smallButton}
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+          >
+            {collapsed ? 'Mostrar' : 'Ocultar'}
           </button>
         ) : null}
       </header>
+      {collapsed ? null : (
+        <CriteriaBody
+          detail={detail}
+          tables={tables}
+          highlight={highlight}
+          only={only}
+          complete={complete}
+          onComplete={() => setComplete((value) => !value)}
+        />
+      )}
+    </section>
+  )
+}
+
+function CriteriaBody({
+  detail,
+  tables,
+  highlight,
+  only,
+  complete,
+  onComplete,
+}: {
+  detail: TransformerDetail
+  tables: TransformerDetail['criteria'][]
+  highlight?: string
+  only: boolean
+  complete: boolean
+  onComplete: () => void
+}) {
+  return (
+    <>
       {tables.length ? (
         tables.map((items) => (
           <CriteriaTable key={items[0].grupo} items={items} highlight={highlight} only={only} />
@@ -158,7 +200,7 @@ export function CriteriaPanel({
           type="button"
           className={styles.criteriaMore}
           aria-pressed={complete}
-          onClick={() => setComplete((value) => !value)}
+          onClick={onComplete}
         >
           {complete ? 'Ver solo el dato elegido' : 'Ver la tabla completa'}
         </button>
@@ -167,7 +209,7 @@ export function CriteriaPanel({
         Transcritos de la hoja «Inicio» del libro, sin norma ni edición citadas. Con ellos se
         colorea el nivel de los últimos datos; no son un diagnóstico.
       </p>
-    </section>
+    </>
   )
 }
 

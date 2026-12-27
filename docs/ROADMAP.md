@@ -24,7 +24,7 @@ La fecha exacta de entrega sigue pendiente, pero el plazo declarado es inferior 
 - [ ] **Fase 4 — Tendencias y reglas (FR-06, FR-07).**
 - [~] **Fase 5 — IA acotada (FR-08, FR-09, FR-14).**
   - [x] Hito 5A-bis — FR-14 determinista (2026-11-16), que sustituye al 5A original (lote, adaptador simulado, previsualización con aprobación).
-  - [x] Hito 5B — **Asistente técnico con IA** (2026-12-08, ADR-025): `AIProvider` (OpenRouter gratuito por defecto; Mistral, Claude y Ollama como alternativas), base de conocimiento con todas las pruebas y normas (contexto enfocado en planes gratuitos), ventana emergente que se habilita desde la sección de pruebas. Falta la clave gratuita de OpenRouter y registrar D-7. La lectura con IA de informes fuera de plantilla queda como extensión futura del mismo adaptador.
+  - [x] Hito 5B — **Asistente técnico con IA** (2026-12-08, ADR-025): `AIProvider` (OpenRouter gratuito por defecto; Mistral, Claude y Ollama como alternativas), base de conocimiento con todas las pruebas y normas (contexto enfocado en planes gratuitos), ventana emergente que se habilita desde Configuración (desde el 2026-12-27; antes, desde la sección de pruebas). Falta la clave gratuita de OpenRouter y registrar D-7. La lectura con IA de informes fuera de plantilla queda como extensión futura del mismo adaptador.
   - [ ] Hito 5C — Consulta ONLINE y OFFLINE con la composición de la guía visual; catálogo ajustado a los parámetros del contrato; reglas de condición y condición global calculada (ADR-022). **El cálculo está bloqueado hasta recibir la tabla de criterios (D-11).**
   - [ ] Resto de FR-08 y FR-09 (otros documentos y análisis con evidencia).
 - [ ] **Fase 6 — Validación, manuales y sustentación.**

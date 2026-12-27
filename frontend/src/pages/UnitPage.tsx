@@ -20,7 +20,6 @@ import { evaluationsApi } from '../features/evaluations/api'
 import { generatedReportsApi, type ReportCandidate } from '../features/generatedReports/api'
 import { GenerateReportButton } from '../features/generatedReports/GenerateReportDialog'
 import type { UnitTestCondition } from '../features/evaluations/types'
-import { AssistantCard } from '../features/assistant/AssistantCard'
 import { UnitReportsPanel } from '../features/electricalReports/UnitReportsPanel'
 import { UploadReportButton } from '../features/electricalReports/UploadReportButton'
 import type { Asset } from '../features/assets/types'
@@ -404,8 +403,6 @@ export function UnitPage() {
       {reportItems.length ? (
         <UnitReportsPanel reports={reportItems} onChanged={reports.reload} />
       ) : null}
-
-      {reportItems.length ? <AssistantCard /> : null}
     </div>
   )
 }

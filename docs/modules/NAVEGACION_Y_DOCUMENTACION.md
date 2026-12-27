@@ -7,20 +7,20 @@
 ## 1. Flujo de pantallas
 
 ```text
-Inicio ─► Unidad (U1 | U2) ─► Motor ─┬─► Consultar documentación ─► Documento ⇄ Datos en tabla
-                                       └─► Consultar pruebas realizadas ─► Eléctricas | Vibraciones | Termográficas ─► Prueba
+Inicio ─► Unidad (U1 | U2) ─► Motor ─┬─► Eléctricas | Vibraciones | Termográficas ─► Prueba
+                                       └─► Consultar documentación ─► Documento ⇄ Datos en tabla
 ```
 
 | # | Pantalla | Ruta | Contenido |
 |---|---|---|---|
 | 1 | Inicio | `/` | Dos recuadros grandes, **U1** y **U2**, con nombre de la unidad y cantidad real de motores. Debajo, el estado del sistema |
 | 2 | Unidad | `/unidades/u1`, `/unidades/u2` | **Cuadrícula de tres columnas** y filas dinámicas. Cada recuadro muestra **solo el nombre** del motor. Los motores retirados se muestran con una casilla aparte. Incluye un acceso a «Administrar inventario» |
-| 3 | Menú del motor | `/motores/{id}` | Dos opciones: **Consultar documentación** y **Consultar pruebas realizadas**. Enlace secundario al registro de inventario (alias, ciclo de vida y auditoría) |
+| 3 | Menú del motor | `/motores/{id}` | **Desde el 2026-12-27 (pedido del usuario):** arriba las tres pruebas (**Pruebas eléctricas**, **Pruebas de vibraciones** y **Pruebas termográficas**) con su cantidad; debajo y centrada, **Consultar documentación** (y «Ver modelo 3D» si el motor tiene plano). «Otras pruebas» aparece solo si existen. Se quitó la sección «Historial técnico» (sus páginas siguen en `/motores/{id}/pruebas/todas`, `evaluaciones` e `historial`). Enlace secundario al registro de inventario |
 | 4 | Documentación técnica | `/motores/{id}/documentacion` | **Carpeta del motor** (desde el 2026-11-16): explorador tipo Windows con arrastrar y soltar, iconos o detalles, visor con pestañas, cambiar nombre y Papelera. Se retiraron de esta página la tabla de datos de placa y la ficha DATA_MOTOR (los datos se conservan; los de placa vienen de los informes de pruebas) |
 | 4a | Documento | `/motores/{id}/documentacion/{documento}` | Pestañas **Documento original** (PDF.js o imagen con zoom) y **Datos en tabla**, más metadatos y versiones |
-| 5 | Pruebas realizadas | `/motores/{id}/pruebas` | Tres categorías con su cantidad de pruebas: **Pruebas eléctricas**, **Pruebas de vibraciones** y **Pruebas termográficas**. «Otras pruebas» aparece solo si existen |
+| 5 | (Eliminada el 2026-12-27) | `/motores/{id}/pruebas` | La página intermedia «Pruebas realizadas» se quitó: sus tres categorías están en el menú del motor y la dirección lleva allí |
 | 5a | Categoría | `/motores/{id}/pruebas/{electricas\|vibraciones\|termograficas}` | Historial cronológico de la categoría con filtros. «Registrar prueba» ofrece solo tipos de esa categoría |
-| 5b | Prueba | `/inventario/{id}/pruebas/{prueba}` | Detalle de la prueba (Fase 3). Sus migas de pan recorren unidad, motor, pruebas y categoría |
+| 5b | Prueba | `/inventario/{id}/pruebas/{prueba}` | Detalle de la prueba (Fase 3). Sus migas de pan recorren unidad, motor y categoría |
 
 Responsive (CA-19): la cuadrícula de motores pasa a dos columnas hasta 900 px y a una hasta 560 px, sin desbordamiento horizontal. Los recuadros de unidad pasan a una columna en móvil.
 

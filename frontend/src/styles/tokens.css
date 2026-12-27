@@ -108,6 +108,8 @@
   --z-overlay: 40;
   --z-drawer: 50;
   --z-skip-link: 60;
+  /* Fila resaltada al pasar el mouse por cualquier tabla. */
+  --row-hover-color: var(--brand-blue);
 }
 
 [data-theme='dark'] {
@@ -131,6 +133,7 @@
   --topbar-bg: #002f6d;
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
   --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --row-hover-color: var(--brand-light-blue);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -155,5 +158,6 @@
     --topbar-bg: #002f6d;
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
     --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+    --row-hover-color: var(--brand-light-blue);
   }
 }

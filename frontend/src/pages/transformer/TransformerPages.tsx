@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 
 import {
-  DocumentIcon,
+  DocumentationArt,
   TransformerIcon,
   TransformerIllustration,
 } from '../../components/icons/Icons'
@@ -17,7 +17,6 @@ import type { DocumentOwner } from '../../features/documents/folder/owner'
 import { AddSampleButton } from '../../features/transformers/AddSampleWizard'
 import { transformersApi } from '../../features/transformers/api'
 import { fmtDay, fmtNumber } from '../../features/transformers/format'
-import { ImportWorkbookButton } from '../../features/transformers/ImportWorkbookButton'
 import { TransformerReportButton } from '../../features/transformers/ReportDialog'
 import { TransformerHistory } from '../../features/transformers/TransformerHistory'
 import styles from '../../features/transformers/Transformers.module.css'
@@ -143,8 +142,11 @@ export function TransformerPage() {
         actions={
           detail.data ? (
             <>
-              <AddSampleButton detail={detail.data} onSaved={reload} />
-              <ImportWorkbookButton transformerId={transformerId} name={name} onImported={reload} />
+              <AddSampleButton
+                detail={detail.data}
+                samples={samples.data?.items ?? []}
+                onSaved={reload}
+              />
               <TransformerReportButton detail={detail.data} samples={samples.data?.items ?? []} />
             </>
           ) : null
@@ -270,7 +272,7 @@ function DocumentsCard({ transformerId }: { transformerId: string }) {
   const total = docs.data?.total
   return (
     <Link className={styles.docsCard} to={`/transformadores/${transformerId}/documentacion`}>
-      <DocumentIcon className={styles.docsIcon} aria-hidden="true" />
+      <DocumentationArt className={styles.docsIcon} />
       <span className={styles.docsTitle}>Documentación</span>
       <span className={styles.docsText}>
         Planos, manuales, informes y fotos del transformador, guardados tal cual.

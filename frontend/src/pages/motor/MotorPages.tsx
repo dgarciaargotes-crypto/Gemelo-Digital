@@ -3,16 +3,15 @@ import { MotorKindIcon } from '../../features/assets/MotorKindIcon'
 import { Link, Navigate, useParams } from 'react-router-dom'
 
 import {
-  CheckIcon,
-  CubeIcon,
-  DocumentIcon,
-  SettingsIcon,
-  UnitIcon,
+  DocumentationArt,
+  ElectricalTestArt,
+  Model3dArt,
+  ThermalTestArt,
+  VibrationTestArt,
 } from '../../components/icons/Icons'
 import { Alert } from '../../components/ui/Alert'
 import { PageHeader } from '../../components/ui/PageHeader'
 import type { AssetDetail } from '../../features/assets/types'
-import { AssistantCard } from '../../features/assistant/AssistantCard'
 import { useResource } from '../../features/assets/useResource'
 import { DocumentFolder } from '../../features/documents/folder/DocumentFolder'
 import { electricalReportsApi } from '../../features/electricalReports/api'
@@ -29,59 +28,6 @@ import { NotFoundPage } from '../NotFoundPage'
 import styles from './Motor.module.css'
 import { TEST_CATEGORY_ROUTES, motorCrumbs } from './motorRoutes'
 import { MotorLoader, OptionCard } from './motorShared'
-
-// --- Menú del motor ---------------------------------------------------------------
-
-function MotorHub({ asset }: { asset: AssetDetail }) {
-  useDocumentTitle(asset.name)
-  return (
-    <div className={styles.page}>
-      <PageHeader
-        eyebrow={`Motor · ${asset.unit.name}`}
-        title={asset.name}
-        icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
-        description="Elija qué desea consultar."
-        breadcrumbs={motorCrumbs(asset)}
-      />
-      {asset.status === 'retired' ? (
-        <Alert tone="info" title="Motor retirado">
-          Su documentación y sus pruebas se conservan para consulta.
-        </Alert>
-      ) : null}
-      <nav className={styles.options} aria-label={`Opciones del motor ${asset.name}`}>
-        <OptionCard
-          to={`/motores/${asset.id}/documentacion`}
-          title="Consultar documentación"
-          description="Carpeta con los archivos del motor: arrastre y suelte, y ábralos en el visor."
-          icon={<DocumentIcon />}
-        />
-        <OptionCard
-          to={`/motores/${asset.id}/pruebas`}
-          title="Consultar pruebas realizadas"
-          description="Historial de pruebas eléctricas, de vibraciones y termográficas, con informes y mediciones."
-          icon={<CheckIcon />}
-        />
-        {drawingForAsset(asset) ? (
-          <OptionCard
-            to={`/motores/${asset.id}/modelo-3d`}
-            title="Ver modelo 3D"
-            description="Motor en 3D según su plano, en funcionamiento, con parámetros simulados y sus gráficas."
-            icon={<CubeIcon />}
-          />
-        ) : null}
-      </nav>
-      <div className={styles.secondaryLinks}>
-        <Link to={`/inventario/${asset.id}`}>
-          Registro de inventario (alias, ciclo de vida y auditoría)
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-export function MotorHubPage() {
-  return <MotorLoader>{(asset) => <MotorHub asset={asset} />}</MotorLoader>
-}
 
 // --- Documentación técnica --------------------------------------------------------
 
@@ -109,7 +55,7 @@ export function MotorDocumentationPage() {
   )
 }
 
-// --- Pruebas realizadas -----------------------------------------------------------
+// --- Pruebas del motor ------------------------------------------------------------
 
 function useCategoryCounts(assetId: string) {
   return useResource(async (signal) => {
@@ -133,24 +79,6 @@ function useCategoryCounts(assetId: string) {
   }, assetId)
 }
 
-const HISTORY_LINKS = [
-  {
-    slug: 'todas',
-    title: 'Todas las pruebas',
-    description: 'Las tres categorías juntas, con filtros por tipo, fecha, estado y responsable.',
-  },
-  {
-    slug: 'evaluaciones',
-    title: 'Evaluaciones técnicas',
-    description: 'Resultado, hallazgos, clasificación y referencias normativas de cada prueba.',
-  },
-  {
-    slug: 'historial',
-    title: 'Historial cronológico',
-    description: 'Pruebas, aprobaciones y evaluaciones del motor, ordenadas por fecha.',
-  },
-]
-
 function vibrationLabel(readings: number, manual: number | undefined): string {
   const text = `${readings} ${readings === 1 ? 'informe de vibraciones' : 'informes de vibraciones'}`
   return manual ? `${text} · ${countLabel(manual)}` : text
@@ -161,18 +89,38 @@ function countLabel(count: number | undefined): string | undefined {
   return count === 0 ? 'Sin pruebas registradas' : `${count} ${count === 1 ? 'prueba' : 'pruebas'}`
 }
 
-function MotorTests({ asset }: { asset: AssetDetail }) {
-  useDocumentTitle(`Pruebas · ${asset.name}`)
+/**
+ * La página intermedia «Pruebas realizadas» se eliminó (pedido del usuario del
+ * 2026-12-27): sus pruebas están ahora en el menú del motor. La dirección vieja lleva allí.
+ */
+export function MotorTestsPage() {
+  const { assetId = '' } = useParams()
+  return <Navigate replace to={`/motores/${assetId}`} />
+}
+
+// --- Menú del motor ---------------------------------------------------------------
+
+/**
+ * Menú del motor (pedido del usuario del 2026-12-27): arriba las tres categorías de
+ * pruebas y, debajo y centrada, la documentación (y el modelo 3D si el motor tiene plano).
+ */
+function MotorHub({ asset }: { asset: AssetDetail }) {
+  useDocumentTitle(asset.name)
   const counts = useCategoryCounts(asset.id)
   return (
     <div className={styles.page}>
       <PageHeader
-        eyebrow="Pruebas realizadas"
+        eyebrow={`Motor · ${asset.unit.name}`}
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
-        description="Elija la categoría de evaluación de condición."
-        breadcrumbs={motorCrumbs(asset, [{ label: 'Pruebas realizadas' }])}
+        description="Elija una prueba o la documentación del motor."
+        breadcrumbs={motorCrumbs(asset)}
       />
+      {asset.status === 'retired' ? (
+        <Alert tone="info" title="Motor retirado">
+          Su documentación y sus pruebas se conservan para consulta.
+        </Alert>
+      ) : null}
       <nav className={styles.options3} aria-label="Categorías de pruebas">
         {TEST_CATEGORY_ROUTES.map((item) => (
           <OptionCard
@@ -191,43 +139,53 @@ function MotorTests({ asset }: { asset: AssetDetail }) {
                   ? vibrationLabel(counts.data.vibrationReadings, counts.data.vibration)
                   : countLabel(counts.data?.[item.category])
             }
+            art
             icon={
               item.category === 'electrical' ? (
-                <SettingsIcon />
+                <ElectricalTestArt />
               ) : item.category === 'vibration' ? (
-                <UnitIcon />
+                <VibrationTestArt />
               ) : (
-                <DocumentIcon />
+                <ThermalTestArt />
               )
             }
           />
         ))}
       </nav>
-      <AssistantCard />
+      <nav className={styles.optionsCentered} aria-label={`Opciones del motor ${asset.name}`}>
+        <OptionCard
+          to={`/motores/${asset.id}/documentacion`}
+          title="Consultar documentación"
+          description="Carpeta con los archivos del motor: arrastre y suelte, y ábralos en el visor."
+          art
+          icon={<DocumentationArt />}
+        />
+        {drawingForAsset(asset) ? (
+          <OptionCard
+            to={`/motores/${asset.id}/modelo-3d`}
+            title="Ver modelo 3D"
+            description="Motor en 3D según su plano, en funcionamiento, con parámetros simulados y sus gráficas."
+            art
+            icon={<Model3dArt />}
+          />
+        ) : null}
+      </nav>
       {counts.data?.other ? (
         <div className={styles.secondaryLinks}>
           <Link to={`/motores/${asset.id}/pruebas/otras`}>Otras pruebas ({counts.data.other})</Link>
         </div>
       ) : null}
-      <nav className={styles.consults} aria-label="Historial técnico del motor">
-        <h2 className={styles.consultsTitle}>Historial técnico</h2>
-        <ul className={styles.consultList}>
-          {HISTORY_LINKS.map((item) => (
-            <li key={item.slug}>
-              <Link className={styles.consult} to={`/motores/${asset.id}/pruebas/${item.slug}`}>
-                <span className={styles.consultName}>{item.title}</span>
-                <span className={styles.consultText}>{item.description}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className={styles.secondaryLinks}>
+        <Link to={`/inventario/${asset.id}`}>
+          Registro de inventario (alias, ciclo de vida y auditoría)
+        </Link>
+      </div>
     </div>
   )
 }
 
-export function MotorTestsPage() {
-  return <MotorLoader>{(asset) => <MotorTests asset={asset} />}</MotorLoader>
+export function MotorHubPage() {
+  return <MotorLoader>{(asset) => <MotorHub asset={asset} />}</MotorLoader>
 }
 
 function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }) {
@@ -247,10 +205,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
           title={asset.name}
           icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
           description="Resultados tomados del informe consolidado de la unidad: datos de placa, ensayos OFF-LINE y ON-LINE, tablas, tendencias y espectros. Use el candado para corregir o comparar datos."
-          breadcrumbs={motorCrumbs(asset, [
-            { label: 'Pruebas realizadas', to: `/motores/${asset.id}/pruebas` },
-            { label: route.title },
-          ])}
+          breadcrumbs={motorCrumbs(asset, [{ label: route.title }])}
           actions={
             <GenerateReportButton
               label="Generar informe de este motor"
@@ -272,10 +227,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Registros históricos de esta categoría, del más reciente al más antiguo. Abra uno para ver sus informes, mediciones y estado de revisión."
-        breadcrumbs={motorCrumbs(asset, [
-          { label: 'Pruebas realizadas', to: `/motores/${asset.id}/pruebas` },
-          { label: route.title },
-        ])}
+        breadcrumbs={motorCrumbs(asset, [{ label: route.title }])}
         actions={
           route.category === 'vibration' ? (
             <GenerateReportButton
@@ -306,7 +258,7 @@ export function LegacyTabRedirect({ assetId, tab }: { assetId: string; tab: stri
   return (
     <Navigate
       replace
-      to={tab === 'pruebas' ? `/motores/${assetId}/pruebas` : `/motores/${assetId}/documentacion`}
+      to={tab === 'pruebas' ? `/motores/${assetId}` : `/motores/${assetId}/documentacion`}
     />
   )
 }

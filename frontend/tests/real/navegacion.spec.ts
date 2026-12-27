@@ -61,7 +61,9 @@ test.describe('Stack real: navegación por unidad y motor', () => {
     await expect(page).toHaveURL(new RegExp(`/motores/${id}$`))
 
     const menu = page.getByRole('navigation', { name: /^Opciones del motor/ })
-    await expect(menu.getByRole('link', { name: /Consultar pruebas realizadas/ })).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: 'Categorías de pruebas' }).getByRole('link'),
+    ).toHaveCount(3)
     await menu.getByRole('link', { name: /Consultar documentación/ }).click()
 
     await expect(page.getByText('Esta carpeta está vacía')).toBeVisible()
@@ -82,7 +84,7 @@ test.describe('Stack real: navegación por unidad y motor', () => {
 
   test('las pruebas se consultan por categoría', async ({ page, request }) => {
     const id = await createMotor(request, 'Motor DEMO categorías')
-    await page.goto(`/motores/${id}/pruebas`)
+    await page.goto(`/motores/${id}`)
     const categories = page.getByRole('navigation', { name: 'Categorías de pruebas' })
     await expect(categories.getByRole('link')).toHaveCount(3)
     await expect(categories.getByText('Sin pruebas registradas')).toHaveCount(2)
@@ -100,5 +102,4 @@ test.describe('Stack real: navegación por unidad y motor', () => {
     expect(options).toEqual(['Seleccione…', 'Inspección termográfica · ONLINE'])
     await checkAxe(page)
   })
-
 })

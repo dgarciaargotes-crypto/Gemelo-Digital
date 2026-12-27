@@ -400,8 +400,8 @@ export function AssetDetailPage() {
             <LinkButton to={`/motores/${data.id}/documentacion`} variant="secondary">
               Consultar documentación
             </LinkButton>
-            <LinkButton to={`/motores/${data.id}/pruebas`} variant="secondary">
-              Consultar pruebas realizadas
+            <LinkButton to={`/motores/${data.id}`} variant="secondary">
+              Ver las pruebas del motor
             </LinkButton>
           </div>
           {

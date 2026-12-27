@@ -7,7 +7,7 @@ import { useAssistant } from './context'
 import { focusFromPath } from './focus'
 import { focusPrompt } from './prompts'
 
-/** Cuadro para habilitar el asistente y lanzar análisis desde la sección de pruebas. */
+/** Cuadro para habilitar el asistente y lanzar análisis; está en Configuración (2026-12-27). */
 export function AssistantCard() {
   const assistant = useAssistant()
   const { pathname } = useLocation()

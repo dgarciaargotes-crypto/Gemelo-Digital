@@ -4,6 +4,9 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { Panel } from '../components/ui/Panel'
 import { SystemStatusCard } from '../components/ui/SystemStatusCard'
 import { ThemeSelector } from '../components/ui/ThemeSelector'
+import { AssistantCard } from '../features/assistant/AssistantCard'
+import { AnnexLabelsSetting } from '../features/electricalReports/AnnexLabelsSetting'
+import { WorkbookImportSettings } from '../features/transformers/WorkbookImportSettings'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { API_BASE_LABEL, API_DOCS_URL } from '../services/api'
 import styles from './SettingsPage.module.css'
@@ -55,6 +58,13 @@ export function SettingsPage() {
       >
         <ThemeSelector />
       </Panel>
+
+      {/* Único acceso al asistente (pedido del usuario del 2026-12-27). */}
+      <AssistantCard />
+
+      <AnnexLabelsSetting />
+
+      <WorkbookImportSettings />
 
       <Panel
         title="Conexión con la API"

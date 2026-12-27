@@ -88,7 +88,7 @@ En modo local de demostración se permite autenticación de desarrollo clarament
 **FR-12. Navegación por unidad y motor** (definido por el usuario el 2026-11-09)
 1. **Pantalla de inicio: selección de unidad.** Al iniciar, la aplicación presenta la elección entre **Unidad 1** y **Unidad 2** de la Central Termoguajira, con los rótulos **«U1»** y **«U2»** en tamaño grande. Elegir una abre su inventario de motores eléctricos de media tensión.
 2. **Inventario de la unidad:** cuadrícula de **tres columnas** y un número dinámico de filas, según la cantidad de motores registrados. Cada recuadro contiene **únicamente** el nombre o código del motor, en una interfaz sencilla, ordenada y fácil de navegar.
-3. **Menú del motor:** al seleccionar un motor se despliegan dos opciones, **Consultar documentación** y **Consultar pruebas realizadas**.
+3. **Menú del motor:** al seleccionar un motor se muestran arriba las tres pruebas (**eléctricas**, **vibraciones** y **termográficas**) y, debajo y centrada, **Consultar documentación** (decisión del usuario del 2026-12-27, que quitó la página intermedia «Consultar pruebas realizadas»).
 4. **Documentación técnica:**
    - visualización de documentos originales PDF y de imágenes, con zoom;
    - consulta de los **datos de placa**;
@@ -238,7 +238,7 @@ Se incorpora `docs/NORMAS_TECNICAS.md` con ediciones verificadas en fuentes ofic
 - **CA-20:** no se importa contenido ajeno de "Medidas de Generación"; la app conserva el alcance de motores de media tensión.
 - **CA-21:** el inicio muestra «Motores de media tensión» en grande; lleva a `/motores`, donde U1 y U2 aparecen en grande, cada una con la cantidad real de motores, y llevan a su unidad (cambio pedido por el usuario el 2026-12-22).
 - **CA-22:** la unidad muestra sus motores en una cuadrícula de tres columnas en escritorio, solo con su nombre, con filas según la cantidad y sin desbordamiento en móvil.
-- **CA-23:** el motor ofrece «Consultar documentación» y «Consultar pruebas realizadas».
+- **CA-23:** el motor ofrece directamente las tres categorías de pruebas y «Consultar documentación» (desde el 2026-12-27; antes, «Consultar pruebas realizadas» como paso intermedio).
 - **CA-24:** la documentación muestra los datos de placa y la ficha técnica en tablas con su fuente, y en cada documento se alterna entre el original (PDF o imagen con zoom) y sus datos en tabla.
 - **CA-25:** las pruebas se consultan por categoría (eléctricas, vibraciones, termográficas), con su historial.
 - **CA-26:** un archivo soltado sobre la biblioteca de un motor o sobre las evidencias de una prueba queda guardado sin modificarse, con su categoría, en la biblioteca de ese motor, y visible en la aplicación.

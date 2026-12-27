@@ -1,4 +1,4 @@
-import type { ReactNode, SVGProps } from 'react'
+import { useId, type ReactNode, type SVGProps } from 'react'
 
 type IconProps = SVGProps<SVGSVGElement>
 
@@ -323,122 +323,302 @@ export function TransformerIcon(props: IconProps) {
 }
 
 /**
- * Transformador de potencia en detalle, para recuadros grandes: cuba con
- * radiadores a los lados, tanque conservador arriba, tres aisladores de alta y
- * tres de baja tensión, y la base. Trazo en el color del texto (currentColor).
+ * Base de los dibujos grandes de los recuadros: líneas gruesas y redondeadas en el color del
+ * texto (currentColor), con pocas piezas para que se reconozcan de un vistazo. Decorativos.
  */
-export function TransformerIllustration(props: IconProps) {
+function LineIllustration({
+  viewBox,
+  children,
+  ...props
+}: IconProps & { viewBox: string; children: ReactNode }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 120 96"
+      viewBox={viewBox}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.4"
+      strokeWidth="3.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
       {...props}
     >
-      {/* Tanque conservador y su tubería a la cuba */}
-      <rect x="70" y="6" width="38" height="12" rx="6" />
-      <path d="M78 18v10" />
-      {/* Aisladores de alta tensión (con faldones) */}
-      {[34, 48, 62].map((x) => (
-        <g key={`at-${x}`}>
-          <path d={`M${x} 30V12`} />
-          <path d={`M${x - 5} 26h10M${x - 4} 21h8M${x - 3} 16h6`} />
-          <circle cx={x} cy={10} r="2" />
-        </g>
-      ))}
-      {/* Aisladores de baja tensión */}
-      {[86, 94, 102].map((x) => (
-        <g key={`bt-${x}`}>
-          <path d={`M${x} 30v-6`} />
-          <path d={`M${x - 3} 27h6`} />
-        </g>
-      ))}
-      {/* Cuba */}
-      <rect x="26" y="30" width="84" height="46" rx="3" />
-      <path d="M26 38h84" />
-      {/* Placa de datos */}
-      <rect x="58" y="50" width="20" height="13" rx="1.5" />
-      <path d="M61 55h14M61 59h10" />
-      {/* Radiadores (aletas de enfriamiento) a la izquierda */}
-      <path d="M26 42h-6M26 70h-6" />
-      {[6, 10, 14, 18].map((x) => (
-        <rect key={`r-${x}`} x={x - 1.5} y="40" width="3" height="32" rx="1.5" />
-      ))}
-      {/* Aletas en la cara frontal */}
-      {[34, 40, 46, 88, 94, 100].map((x) => (
-        <path key={`f-${x}`} d={`M${x} 44v26`} />
-      ))}
-      {/* Base y ruedas */}
-      <path d="M22 80h92" />
-      <circle cx="36" cy="86" r="4" />
-      <circle cx="100" cy="86" r="4" />
+      {children}
     </svg>
   )
 }
 
 /**
- * Motor de media tensión visto de lado, con detalle: carcasa con aletas, caja de bornes con
- * prensaestopas, cáncamo, tapa del ventilador con rejilla, escudo y rodamiento, eje con
- * chaveta, placa de datos y patas sobre la base. Decorativo; no es un plano.
+ * Transformador de potencia (pedido del usuario del 2026-12-26: estilo de líneas, con algo
+ * de detalle): tres aisladores con faldones y borne, tanque conservador con su tubería,
+ * cuba con radiadores corrugados a los lados, señal de riesgo eléctrico, base y ruedas.
+ */
+export function TransformerIllustration(props: IconProps) {
+  return (
+    <LineIllustration viewBox="0 0 104 104" {...props}>
+      {/* Tanque conservador con mirilla de nivel y tubería a la tapa */}
+      <rect x="66" y="8" width="30" height="12" rx="6" />
+      <path d="M72 14h6" strokeWidth="2.2" />
+      <path d="M88 20v18" />
+      {/* Aisladores: borne, tres faldones y el cuello sobre la tapa */}
+      {[24, 42, 60].map((x) => (
+        <g key={`ais-${x}`}>
+          <circle cx={x} cy="7" r="2.2" strokeWidth="2.2" />
+          <path d={`M${x} 9.5v3.5`} />
+          {[13, 19, 25].map((y) => (
+            <path key={y} d={`M${x - 3.5} ${y}h7l2.5 6h-12z`} />
+          ))}
+          <path d={`M${x - 3} 31v7M${x + 3} 31v7`} />
+        </g>
+      ))}
+      {/* Tapa y base */}
+      <rect x="10" y="38" width="84" height="9" rx="4.5" />
+      <rect x="10" y="82" width="84" height="9" rx="4.5" />
+      {/* Cuba: bordes y radiadores corrugados a cada lado */}
+      <path d="M17 47v35M87 47v35M33 47v35M71 47v35" />
+      <path d="M22 51v27M27.5 51v27M76.5 51v27M82 51v27" strokeWidth="2.2" />
+      {/* Señal de riesgo eléctrico y placa de datos */}
+      <path d="M52 50.5 62 67.5h-20z" />
+      <path d="m53.3 55.5-3 5.2h3.9l-3 5.2" strokeWidth="2.4" />
+      <rect x="44" y="71" width="16" height="7" rx="1.5" strokeWidth="2.2" />
+      {/* Ruedas */}
+      <circle cx="24" cy="96" r="4" />
+      <circle cx="80" cy="96" r="4" />
+    </LineIllustration>
+  )
+}
+
+/**
+ * Motor de media tensión visto de lado, en el mismo estilo de líneas y con la forma del motor
+ * del logo de la app: caja de bornes con prensaestopas, cáncamo, carcasa con aletas, tapa del
+ * ventilador con rejilla, escudo con rodamiento, eje con chaveta y patas con pernos sobre la
+ * base. Decorativo; no es un plano.
  */
 export function MvMotorIllustration(props: IconProps) {
   return (
+    <LineIllustration viewBox="0 0 120 100" {...props}>
+      {/* Caja de bornes con tapa, prensaestopas y cable */}
+      <rect x="45" y="16" width="24" height="14" rx="2.5" />
+      <path d="M45 21h24" strokeWidth="2.2" />
+      <path d="M45 22.5h-4v5h4M41 25h-6" strokeWidth="2.2" />
+      {/* Cáncamo de izaje */}
+      <circle cx="80" cy="21" r="3.6" strokeWidth="2.4" />
+      <path d="M80 24.6V30" />
+      {/* Tapa del ventilador con rejilla */}
+      <rect x="11" y="38" width="15" height="30" rx="4.5" />
+      <path d="M16 44v18M21 44v18" strokeWidth="2.2" />
+      {/* Carcasa con aletas de enfriamiento */}
+      <rect x="26" y="30" width="60" height="45" rx="7" />
+      <path d="M37 38v29M46.5 38v29M56 38v29M65.5 38v29M75 38v29" />
+      {/* Escudo, rodamiento y eje con chaveta */}
+      <rect x="86" y="40" width="8" height="25" rx="2.5" />
+      <path d="M94 46.5h3v12h-3" strokeWidth="2.2" />
+      <rect x="97" y="48" width="16" height="9" rx="2.5" />
+      <path d="M102 51.5h7" strokeWidth="2.2" />
+      {/* Patas con pernos y base con anclajes */}
+      <path d="M31 75v7h16v-7M65 75v7h16v-7" />
+      <circle cx="39" cy="78.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="73" cy="78.5" r="1.4" fill="currentColor" stroke="none" />
+      <rect x="18" y="82" width="76" height="9" rx="4.5" />
+      <circle cx="24.5" cy="86.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="87.5" cy="86.5" r="1.4" fill="currentColor" stroke="none" />
+    </LineIllustration>
+  )
+}
+
+// --- Categorías de pruebas ------------------------------------------------------------
+
+/** Contorno de un engranaje de `teeth` dientes, con los dientes algo más angostos arriba. */
+function gearPath(cx: number, cy: number, rIn: number, rOut: number, teeth: number): string {
+  const step = (2 * Math.PI) / teeth
+  const at = (r: number, a: number) =>
+    `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`
+  let d = ''
+  for (let i = 0; i < teeth; i += 1) {
+    const a = i * step - Math.PI / 2
+    const base = step * 0.27
+    const top = step * 0.17
+    d += `${i === 0 ? 'M' : 'A'}${i === 0 ? '' : `${rIn} ${rIn} 0 0 1 `}${at(rIn, a - base)}`
+    d += `L${at(rOut, a - top)}L${at(rOut, a + top)}L${at(rIn, a + base)}`
+  }
+  return `${d}A${rIn} ${rIn} 0 0 1 ${at(rIn, -Math.PI / 2 - step * 0.27)}Z`
+}
+
+const TEST_GEAR = gearPath(38, 50, 27, 36, 8)
+/** Verde GECELCA (regla 45) para el aro y el símbolo de la prueba. */
+const TEST_ACCENT = { color: 'var(--brand-green, #00a54e)' }
+
+/**
+ * Base de los iconos de las categorías de pruebas (pedido del usuario del 2026-12-26): un
+ * engranaje en el color del texto, tapado a la derecha por un aro verde abierto abajo, y
+ * dentro del aro el símbolo de la prueba (`children`, en verde). Decorativo.
+ */
+function TestCategoryArt({ children, ...props }: IconProps & { children: ReactNode }) {
+  const id = `tc${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 160 100"
+      viewBox="0 0 100 100"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <defs>
+        {/* El aro tapa la mitad derecha del engranaje: ahí queda el fondo de la tarjeta. */}
+        <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+          <rect width="100" height="100" fill="#fff" />
+          <circle cx="60" cy="52" r="31.5" fill="#000" />
+        </mask>
+      </defs>
+      <path
+        d={TEST_GEAR}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        mask={`url(#${id})`}
+      />
+      <g
+        style={TEST_ACCENT}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        {/* Aro abierto abajo a la derecha */}
+        <path d="M79.8 71.8A28 28 0 1 1 87 59.2" strokeWidth="4" />
+        {children}
+      </g>
+    </svg>
+  )
+}
+
+/** Pruebas eléctricas: rayo dentro del aro. */
+export function ElectricalTestArt(props: IconProps) {
+  return (
+    <TestCategoryArt {...props}>
+      <path d="M64.5 34 50 55h9.5L55.5 70l15-22H61z" fill="currentColor" strokeWidth="2.5" />
+    </TestCategoryArt>
+  )
+}
+
+/** Pruebas de vibraciones: onda de vibración y sus ejes dentro del aro. */
+export function VibrationTestArt(props: IconProps) {
+  return (
+    <TestCategoryArt {...props}>
+      <path d="M41 52h5l3.5-9 5 21 5-28 5 24 3.5-12 2 4H79" strokeWidth="3.6" />
+      <path d="M44 66h32" strokeWidth="2.4" strokeDasharray="1 4.5" />
+    </TestCategoryArt>
+  )
+}
+
+/** Pruebas termográficas: termómetro con escala y ondas de calor dentro del aro. */
+export function ThermalTestArt(props: IconProps) {
+  return (
+    <TestCategoryArt {...props}>
+      <path d="M56 56.5V35a4 4 0 0 1 8 0v21.5a8 8 0 1 1-8 0z" strokeWidth="3.4" />
+      <circle cx="60" cy="63" r="4.2" fill="currentColor" stroke="none" />
+      <path d="M60 59V42" strokeWidth="3.4" />
+      <path d="M68 38h4M68 44h4M68 50h4" strokeWidth="2.4" />
+      <path d="M47 40c-2 2.5 2 4.5 0 7s2 4.5 0 7" strokeWidth="2.4" />
+    </TestCategoryArt>
+  )
+}
+
+// --- Opciones del motor -----------------------------------------------------------------
+
+/** Fondo de la tarjeta: las piezas «de papel» se rellenan con él para recortar sobre el azul. */
+const CARD_SURFACE = { fill: 'var(--color-surface, #ffffff)' }
+
+/**
+ * Base de los dibujos de las opciones del motor (pedido del usuario del 2026-12-26), de la
+ * misma familia que los de las categorías de pruebas: formas rellenas en el color del texto
+ * y detalles en verde GECELCA. Decorativos.
+ */
+function OptionArt({ children, ...props }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 100 100"
+      fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
       {...props}
     >
-      {/* Caja de bornes con tapa atornillada y prensaestopas del cable */}
-      <rect x="60" y="10" width="30" height="18" rx="2" />
-      <path d="M60 15h30" />
-      <circle cx="64" cy="21.5" r="1" fill="currentColor" stroke="none" />
-      <circle cx="86" cy="21.5" r="1" fill="currentColor" stroke="none" />
-      <path d="M90 17h5v7h-5M95 20.5h6" />
-      {/* Cáncamo de izaje */}
-      <circle cx="104" cy="19" r="4" />
-      <path d="M104 23v5" />
-      {/* Carcasa */}
-      <rect x="38" y="28" width="76" height="46" rx="6" />
-      {/* Aletas de enfriamiento (a lo largo del eje), sin pasar por la placa */}
-      {[35, 41, 47, 53, 59, 65].map((y) => (
-        <g key={`a-${y}`}>
-          <path d={`M43 ${y}h20`} />
-          <path d={`M89 ${y}h20`} />
-        </g>
-      ))}
-      <path d="M67 35h18M67 65h18" />
-      {/* Placa de datos */}
-      <rect x="67" y="42" width="18" height="16" rx="1.5" />
-      <path d="M70 47h12M70 51h12M70 55h8" />
-      {/* Tapa del ventilador con rejilla (lado libre) */}
-      <path d="M38 33h-12a8 8 0 0 0-8 8v20a8 8 0 0 0 8 8h12" />
-      {[24, 29, 34].map((x) => (
-        <path key={`g-${x}`} d={`M${x} 40v22`} />
-      ))}
-      {/* Escudo, alojamiento del rodamiento y eje con chaveta (lado acople) */}
-      <rect x="114" y="34" width="7" height="34" rx="2" />
-      <rect x="121" y="44" width="7" height="14" rx="2" />
-      <rect x="128" y="47" width="22" height="8" rx="1.5" />
-      <path d="M136 47v-2.5h8V47" />
-      {/* Patas con pernos y base */}
-      <path d="M46 74v8h16v-8M90 74v8h16v-8" />
-      <circle cx="54" cy="78" r="1.6" />
-      <circle cx="98" cy="78" r="1.6" />
-      <path d="M30 86h100" />
+      {children}
     </svg>
+  )
+}
+
+/** Documentación del motor: carpeta abierta con una hoja escrita asomando. */
+export function DocumentationArt(props: IconProps) {
+  return (
+    <OptionArt {...props}>
+      {/* Fondo de la carpeta con su pestaña */}
+      <path
+        d="M12 26a5 5 0 0 1 5-5h19l7 7h40a5 5 0 0 1 5 5v44H12z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      {/* Hoja con renglones */}
+      <rect
+        x="34"
+        y="12"
+        width="40"
+        height="48"
+        rx="4"
+        style={{ ...CARD_SURFACE, ...TEST_ACCENT }}
+        stroke="currentColor"
+        strokeWidth="3.6"
+      />
+      <path
+        d="M42 23h24M42 31h24M42 39h15"
+        style={TEST_ACCENT}
+        stroke="currentColor"
+        strokeWidth="3.6"
+      />
+      {/* Tapa de la carpeta, separada de la hoja por el fondo de la tarjeta */}
+      <path
+        d="M8 46a4 4 0 0 1 4-4h76a4 4 0 0 1 4 4l-4.5 34a5 5 0 0 1-5 4.3H17.5a5 5 0 0 1-5-4.3z"
+        fill="currentColor"
+        style={{ stroke: 'var(--color-surface, #ffffff)' }}
+        strokeWidth="3"
+      />
+      <path
+        d="M40 62h20"
+        style={CARD_SURFACE}
+        stroke="var(--color-surface, #ffffff)"
+        strokeWidth="4"
+      />
+    </OptionArt>
+  )
+}
+
+/** Modelo 3D: cubo en perspectiva con la cara de arriba en verde. */
+export function Model3dArt(props: IconProps) {
+  const edge = { stroke: 'var(--color-surface, #ffffff)' }
+  return (
+    <OptionArt {...props}>
+      <path
+        d="M50 12 84 30 50 48 16 30z"
+        style={{ ...TEST_ACCENT, ...edge }}
+        fill="currentColor"
+        strokeWidth="3"
+      />
+      <path d="M16 30 50 48v40L16 70z" style={edge} fill="currentColor" strokeWidth="3" />
+      <path
+        d="M84 30 50 48v40l34-18z"
+        style={edge}
+        fill="currentColor"
+        fillOpacity="0.72"
+        strokeWidth="3"
+      />
+    </OptionArt>
   )
 }
 

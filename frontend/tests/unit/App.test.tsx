@@ -89,8 +89,9 @@ describe('Aplicación', () => {
       'href',
       '/motores/m-1/documentacion',
     )
-    await user.click(within(menu).getByRole('link', { name: /consultar pruebas realizadas/i }))
-    const categories = await screen.findByRole('navigation', { name: 'Categorías de pruebas' })
+    // Las tres pruebas están en el mismo menú del motor, sin página intermedia (2026-12-27).
+    expect(within(menu).queryByRole('link', { name: /pruebas realizadas/i })).toBeNull()
+    const categories = screen.getByRole('navigation', { name: 'Categorías de pruebas' })
     expect(
       within(categories)
         .getAllByRole('link')

@@ -25,11 +25,6 @@ import { motorCrumbs } from './motorRoutes'
 import { MotorLoader } from './motorShared'
 import { LoadingState } from '../../components/ui/LoadingState'
 
-const TESTS_CRUMB = (asset: AssetDetail) => ({
-  label: 'Pruebas realizadas',
-  to: `/motores/${asset.id}/pruebas`,
-})
-
 /** Inicio y fin del día local escritos en un <input type="date">, como instantes ISO. */
 function dayStart(value: string): string | undefined {
   return value ? new Date(`${value}T00:00:00`).toISOString() : undefined
@@ -73,7 +68,7 @@ function AllTests({ asset }: { asset: AssetDetail }) {
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Pruebas de todas las categorías. Filtre por tipo, categoría, modalidad, fecha, estado o responsable."
-        breadcrumbs={motorCrumbs(asset, [TESTS_CRUMB(asset), { label: 'Todas las pruebas' }])}
+        breadcrumbs={motorCrumbs(asset, [{ label: 'Todas las pruebas' }])}
       />
       <TestHistory asset={asset} />
     </div>
@@ -125,7 +120,7 @@ function Evaluations({ asset }: { asset: AssetDetail }) {
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Evaluaciones de las pruebas aprobadas de este motor, de la más reciente a la más antigua. Se registran desde el detalle de cada prueba."
-        breadcrumbs={motorCrumbs(asset, [TESTS_CRUMB(asset), { label: 'Evaluaciones técnicas' }])}
+        breadcrumbs={motorCrumbs(asset, [{ label: 'Evaluaciones técnicas' }])}
       />
       <div className={testStyles.toolbar}>
         <CategorySelect value={category} onChange={setCategory} />
@@ -291,7 +286,7 @@ function Timeline({ asset }: { asset: AssetDetail }) {
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
         description="Pruebas realizadas, cambios de estado y evaluaciones técnicas, ordenados por fecha. Cada hecho enlaza a su prueba."
-        breadcrumbs={motorCrumbs(asset, [TESTS_CRUMB(asset), { label: 'Historial cronológico' }])}
+        breadcrumbs={motorCrumbs(asset, [{ label: 'Historial cronológico' }])}
       />
       <div className={testStyles.toolbar}>
         <CategorySelect value={category} onChange={setCategory} />

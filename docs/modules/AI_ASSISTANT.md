@@ -16,8 +16,8 @@ Es una **opinión de apoyo**: no reemplaza la condición declarada por la contra
 ## Uso
 
 1. Crear una cuenta gratuita en openrouter.ai, crear una clave en Settings → Keys, escribirla en `.env` (raíz del proyecto) como `OPENROUTER_API_KEY=…` y reiniciar el backend. En Settings → Privacy, dejar desactivado el entrenamiento con los datos.
-2. En **Unidad → motor → Consultar pruebas realizadas** (o en la página de una unidad con informes), activar el interruptor del cuadro «Asistente técnico con IA».
-3. Pulsar «Abrir asistente» o una consulta sugerida. El botón flotante «Asistente» queda disponible en toda la aplicación; la conversación se mantiene al navegar.
+2. En **Configuración**, activar el interruptor del cuadro «Asistente técnico con IA». Desde el 2026-12-27 (pedido del usuario) el asistente se quitó de la sección de motores (pruebas realizadas y página de la unidad) y solo se usa desde Configuración.
+3. Pulsar «Abrir asistente» o una consulta sugerida. El botón flotante «Asistente» aparece solo en Configuración (y sus subpáginas); la conversación se mantiene al salir y volver.
 4. El asistente sabe qué motor o unidad se está viendo y lo usa como foco.
 
 ## Configuración (`.env`)

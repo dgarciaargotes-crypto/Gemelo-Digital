@@ -405,9 +405,9 @@ La guía `docs/reference/informe_motor_u1.guia-visual.html` muestra cómo debe v
 
 1. **Encabezado:** título de la sección y cuadrícula de datos generales.
 2. **Fila de tres paneles:** datos de placa, punto de conexión (esquema unifilar con los puntos OFF-LINE y ON-LINE y su fecha) y condición global con sus niveles y el nivel activo marcado.
-3. **Modos de ensayo:** dos tablas lado a lado, OFF-LINE y ON-LINE, con zona de falla, ensayo, resultado y condición por ensayo. Las filas en observación se resaltan.
-4. **Conclusiones** por modo y **recomendaciones** generales.
-5. **Anexos:** cada uno con su título y su estado en la cabecera, condiciones de prueba, tabla de medidas, gráficas y análisis con la norma citada.
+3. **Modos de ensayo:** dos tablas lado a lado, OFF-LINE (verde) y ON-LINE (azul), con zona de falla, ensayo, resultado, criterio del informe y condición por ensayo. Cada zona de falla es un bloque enmarcado; las filas en observación se resaltan y la fila bajo el mouse también. Sin barra de desplazamiento: en pantallas angostas, una debajo de la otra.
+4. **Conclusiones** por modo. Las recomendaciones generales se extraen, pero no se muestran (pedido del usuario del 2026-12-27).
+5. **Anexos, como selector de ensayos** (pedido del usuario del 2026-12-27, igual que los datos de gases y aceite de los transformadores): en las pestañas «Ensayos OFF-LINE» y «Ensayos ON-LINE» cada ensayo es un botón con su nombre, qué trae el informe, su valor principal y su condición, agrupados por zona de falla (OFF-LINE: Aislamiento y Devanados). Nada está elegido al abrir; al tocar un botón se despliegan solo su título, estado, condiciones de prueba, tablas, gráficas y análisis. Los rótulos «Anexo 1.1 ·», «2.4.1 ·» del informe están ocultos por defecto y se muestran desde Configuración → «Informe eléctrico de los motores».
 6. **Gráficas:** línea, barras y barras agrupadas por campaña, con línea de referencia del criterio, valores rotulados y la campaña actual resaltada. Una nota señala las discrepancias de la fuente.
 7. **Adaptación:** en pantallas angostas, los paneles y las tablas pasan a una columna.
 

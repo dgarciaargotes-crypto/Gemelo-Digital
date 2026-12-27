@@ -1,6 +1,6 @@
 /** Hoja de vida de transformadores (ADR-027). */
 
-export type ParameterGroup = 'fisicoquimico' | 'gases' | 'rogers' | 'dornenburg'
+export type ParameterGroup = 'fisicoquimico' | 'gases' | 'rogers' | 'dornenburg' | 'furanos'
 
 export interface TransformerParameter {
   key: string

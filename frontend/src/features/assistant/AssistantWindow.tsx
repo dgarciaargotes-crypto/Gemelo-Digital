@@ -18,7 +18,15 @@ import { Markdown } from './Markdown'
 import { focusPrompt } from './prompts'
 import { ThinkingIndicator } from './ThinkingIndicator'
 
-/** Botón flotante y ventana emergente del asistente (visible en toda la aplicación). */
+/** El asistente solo se ofrece en Configuración (y sus subpáginas). */
+function isSettingsPath(pathname: string): boolean {
+  return pathname === '/configuracion' || pathname.startsWith('/configuracion/')
+}
+
+/**
+ * Botón flotante y ventana emergente del asistente. Solo en Configuración: pedido del usuario
+ * del 2026-12-27, el asistente se quita de la sección de motores y solo se usa desde allí.
+ */
 export function AssistantWindow() {
   const assistant = useAssistant()
   const { pathname } = useLocation()
@@ -44,7 +52,7 @@ export function AssistantWindow() {
     if (node) node.scrollTop = node.scrollHeight
   }, [messages, streaming, assistant.error])
 
-  if (!assistant.enabled) return null
+  if (!assistant.enabled || !isSettingsPath(pathname)) return null
 
   if (!open) {
     return (

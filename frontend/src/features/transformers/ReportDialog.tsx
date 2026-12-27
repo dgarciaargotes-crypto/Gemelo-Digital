@@ -15,6 +15,7 @@ const GROUPS: { id: ParameterGroup; label: string }[] = [
   { id: 'gases', label: 'Gases disueltos' },
   { id: 'rogers', label: 'Relaciones de Rogers' },
   { id: 'dornenburg', label: 'Relaciones de Dornenburg' },
+  { id: 'furanos', label: 'Análisis de furanos' },
 ]
 
 type Mode = 'completo' | 'elegir'

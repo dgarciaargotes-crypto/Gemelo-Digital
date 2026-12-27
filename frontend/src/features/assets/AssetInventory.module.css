@@ -194,10 +194,6 @@
   vertical-align: middle;
 }
 
-.table tbody tr:hover {
-  background: var(--color-surface-subtle);
-}
-
 .retired td {
   color: var(--color-text-muted);
 }

@@ -162,6 +162,31 @@ def test_simple_report_only_has_the_chosen_variables(client, transformer):
     assert "Diagnósticos de las relaciones de gases" not in joined
 
 
+def test_report_includes_the_furan_analysis(client, transformer):
+    """Furanos digitados (ADR-027 §11): su grupo con tendencias y tabla, sin nivel."""
+    sample = {
+        "sample_date": "2025-09-01",
+        "values": [
+            {"parameter": "furan_2fal", "value": 310},
+            {"parameter": "furan_5hmf", "value": 20},
+        ],
+    }
+    url = f"/api/v1/transformers/{transformer['id']}/samples"
+    assert client.post(url, json=sample).status_code == 201
+    response = client.post(
+        f"/api/v1/transformers/{transformer['id']}/report",
+        json={"parameters": ["furan_2fal", "dp_chendong"]},
+    )
+    assert response.status_code == 200, response.text
+    texts = _texts(response.content)
+    joined = "\n".join(texts)
+    assert "Análisis de furanos · tendencias" in joined
+    assert "Análisis de furanos" in texts
+    assert "2-Furfural (2-FAL)" in joined and "DP estimado del papel" in joined
+    # (1,51 − log10 0,31) / 0,0035 = 576,75 -> 577
+    assert "577" in texts
+
+
 @pytest.mark.parametrize(
     ("body", "code"),
     [

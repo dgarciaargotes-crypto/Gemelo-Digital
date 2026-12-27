@@ -838,10 +838,21 @@
   outline-offset: 3px;
 }
 
+/* Mismo dibujo de carpeta que la documentación de los motores. */
 .docsIcon {
-  width: 40px;
-  height: 40px;
+  width: 96px;
+  height: 96px;
   color: var(--brand-blue);
+}
+
+:global([data-theme='dark']) .docsIcon {
+  color: var(--brand-light-blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .docsIcon {
+    color: var(--brand-light-blue);
+  }
 }
 
 .docsTitle {
@@ -1412,11 +1423,30 @@
   background: var(--color-surface-subtle);
 }
 
-/* Criterios de aceptación a la vista (opcional), junto a la consulta. */
-.criteriaToggle {
-  margin-top: var(--space-3);
-  font-weight: 700;
+/* Explicación del análisis de furanos (ADR-027 §11). */
+.furanNote {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 90ch;
+  padding: var(--space-4) var(--space-5);
+  border-left: 5px solid var(--brand-blue);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
+
+.furanNote p {
+  margin: 0;
+}
+
+.furanNoteTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-extrabold);
+}
+
+/* Criterios de aceptación a la vista (opcional), junto a la consulta. */
 
 .criteriaPanel {
   display: grid;
@@ -1790,4 +1820,235 @@
   color: var(--color-text);
   font-size: 1rem;
   font-weight: 600;
+}
+
+/* ---- extracción con IA externa (experimental) ---- */
+/* «Añadir prueba»: elegir manual o automático con IA. */
+.modeChoices {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.modeChoice {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--color-border-strong);
+  border-left: 10px solid var(--brand-blue);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.modeChoice:hover {
+  border-color: var(--brand-blue);
+  background: var(--color-info-bg);
+}
+
+.modeChoice:focus-visible {
+  outline: 3px solid var(--brand-dark-blue);
+  outline-offset: 3px;
+}
+
+.modeChoiceTitle {
+  font-size: 1.3125rem;
+  font-weight: 800;
+  color: var(--color-heading);
+}
+
+/* Configuración: importar el libro de cada transformador. */
+.importList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.importName {
+  display: grid;
+  gap: 2px;
+}
+
+.importName small {
+  color: var(--color-text-muted);
+}
+
+.aiSteps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aiSteps > li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--brand-blue);
+  border-radius: var(--radius-button);
+  background: var(--color-surface-subtle);
+}
+
+.aiSteps p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.aiStepTitle {
+  margin: 0;
+  font-size: 1.1875rem;
+  color: var(--color-heading);
+}
+
+.aiActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.aiFile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-button);
+  background: var(--brand-blue);
+  color: var(--brand-white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aiFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.aiFile:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.aiPaste {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.aiPaste summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-link);
+}
+
+.aiPaste textarea {
+  width: 100%;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.aiReview {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.aiNotice {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--brand-dark-blue);
+  border-radius: var(--radius-button);
+  background: var(--color-info-bg);
+  color: var(--color-text);
+}
+
+.aiSample {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.aiSampleHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.aiCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+
+.aiCheck input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand-blue);
+}
+
+.aiMeta {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.aiTableScroll {
+  overflow-x: auto;
+}
+
+.aiRowOff td,
+.aiRowOff th {
+  color: var(--color-text-muted);
+}
+
+.aiOk,
+.aiWarn {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.aiOk {
+  background: var(--brand-green);
+  color: var(--brand-black);
+}
+
+.aiWarn {
+  background: var(--brand-light-gray);
+  color: var(--brand-black);
+}
+
+.aiProblem {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
 }

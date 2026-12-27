@@ -211,29 +211,59 @@
 }
 
 /* ---- pestañas ---- */
+/* Pestañas del informe: la elegida es una píldora ovalada azul, fácil de distinguir. */
 .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  border-bottom: 2px solid var(--color-border);
+  padding: 6px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
 }
 
 .tab,
 .tabActive {
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
+  padding: var(--space-2) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: 999px;
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tab:hover {
+  background: var(--color-info-bg);
+  color: var(--color-text);
 }
 
 .tabActive {
-  color: var(--color-link);
-  border-bottom-color: var(--brand-blue);
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: var(--brand-white);
+  font-weight: var(--weight-bold);
+  box-shadow: 0 2px 6px rgba(0, 47, 109, 0.25);
+}
+
+.tab:focus-visible,
+.tabActive:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tabActive {
+    transition: none;
+  }
 }
 
 /* ---- paneles ---- */
@@ -264,17 +294,49 @@
   color: var(--color-heading);
 }
 
-/* El color de marca va en el borde; el texto usa el color de texto AA. */
-.offlineTitle {
-  padding-left: var(--space-2);
-  border-left: 4px solid #00a54e;
-  color: var(--color-text) !important;
+/*
+ * Cada modo tiene su color de marca (verde OFF-LINE, azul ON-LINE) en la franja superior, el
+ * encabezado y la etiqueta; el texto usa siempre el color de texto AA.
+ */
+.modeOff {
+  --mode-color: var(--brand-green);
+  --row-hover-color: var(--brand-green);
 }
 
-.onlineTitle {
-  padding-left: var(--space-2);
-  border-left: 4px solid #002f6d;
-  color: var(--color-text) !important;
+.modeOn {
+  --mode-color: var(--brand-blue);
+}
+
+.modeCard.modeOff,
+.modeCard.modeOn,
+.modeGroup {
+  border-top: 6px solid var(--mode-color);
+}
+
+.modeTitle,
+.modeGroupTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.modeCard h3.modeTitle {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+}
+
+.modeTag {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  border: 1.5px solid var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 14%, var(--color-surface));
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .plate {
@@ -460,13 +522,39 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4);
+  align-items: start;
 }
 
-.zoneGroups h4 {
-  margin: 0 0 var(--space-2);
+.modeGroup {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--mode-color) 6%, var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-top: 6px solid var(--mode-color);
+  border-radius: var(--radius-card);
+}
+
+.modeGroup h4 {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+
+.zoneSet {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.zoneSetTitle {
+  margin: 0;
+  padding-left: var(--space-2);
+  border-left: 4px solid var(--mode-color);
   font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--color-text-muted);
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .zoneGrid {
@@ -495,6 +583,27 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
+}
+
+/*
+ * OFF-LINE y ON-LINE lado a lado, cada una completa y sin barra: las columnas se acomodan en
+ * renglones. Si el espacio no alcanza (pantalla angosta), una debajo de la otra.
+ */
+.modeTablesWrap {
+  container-type: inline-size;
+}
+
+.modeTables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@container (max-width: 1240px) {
+  .modeTables {
+    grid-template-columns: 1fr;
+  }
 }
 
 .tableScroll {
@@ -548,8 +657,68 @@
   font-weight: var(--weight-semibold);
 }
 
-.zoneRepeat {
-  border-bottom-color: transparent !important;
+/* Tablas por modo: el encabezado toma el color del modo y cada zona de falla es una franja. */
+.modeTable thead th {
+  background: color-mix(in srgb, var(--mode-color) 18%, var(--color-surface));
+  color: var(--color-text);
+  border-bottom: 3px solid var(--mode-color);
+}
+
+/* Mismos anchos de columna en OFF-LINE y ON-LINE: las dos tablas se leen alineadas. */
+.modeTable {
+  table-layout: fixed;
+}
+
+.modeTable thead th,
+.modeTable tbody th,
+.modeTable td {
+  padding: var(--space-2);
+}
+
+.modeTable thead th:nth-child(1) {
+  width: 9rem;
+}
+
+.modeTable thead th:nth-child(3) {
+  width: 6.5rem;
+}
+
+.modeTable thead th:nth-child(5) {
+  width: 8.75rem;
+}
+
+.modeTable .numCell {
+  white-space: normal;
+}
+
+/* Líneas del color del modo: entre zonas de falla y entre la zona y sus ensayos. */
+.modeTable tbody + tbody tr:first-child > * {
+  border-top: 3px solid var(--mode-color);
+}
+
+/* Marco completo: abajo (también bajo el nombre de la última zona) y a la derecha. */
+.modeTable tbody:last-child tr:last-child > *,
+.modeTable tbody:last-child .zoneCell {
+  border-bottom: 3px solid var(--mode-color);
+}
+
+.modeTable tbody td:last-child {
+  border-right: 3px solid var(--mode-color);
+}
+
+.zoneBandAlt td {
+  background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
+}
+
+.modeTable .zoneCell {
+  vertical-align: middle;
+  text-align: center;
+  font-size: var(--text-md);
+  border-left: 5px solid var(--mode-color);
+  border-right: 3px solid var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 9%, var(--color-surface));
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
 }
 
 .flagged td,
@@ -641,6 +810,185 @@
 .subHeader h4 {
   margin: 0;
   color: var(--color-heading);
+}
+
+/*
+ * Pestañas de ensayos: mismo lenguaje que el resumen. El contenedor solo pasa el color del modo
+ * (verde OFF-LINE, azul ON-LINE); no altera la distribución.
+ */
+.tabTone {
+  display: contents;
+}
+
+.tabTone .annex,
+.tabTone .subCard {
+  border-top: 6px solid var(--mode-color);
+}
+
+.tabTone .annexHeader {
+  background: color-mix(in srgb, var(--mode-color) 14%, var(--color-surface));
+  border-bottom: 3px solid var(--mode-color);
+}
+
+.tabTone .annexHeader h3 {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+}
+
+/* Selector de ensayos: un botón por ensayo, como los datos de los transformadores. */
+.picker {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--mode-color) 6%, var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-top: 6px solid var(--mode-color);
+  border-radius: var(--radius-card);
+}
+
+.pickerTitle {
+  margin: 0;
+  font-size: 1.375rem;
+  color: var(--color-heading);
+}
+
+.testGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.testCard {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-left: 10px solid var(--mode-color);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.testCard:hover {
+  border-color: var(--mode-color);
+}
+
+.testCard:focus-visible {
+  outline: 3px solid var(--brand-dark-blue);
+  outline-offset: 3px;
+}
+
+.testCard[aria-pressed='true'] {
+  border-color: var(--mode-color);
+  box-shadow: inset 0 0 0 2px var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 16%, var(--color-surface));
+}
+
+.testName {
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--color-heading);
+}
+
+.testHint {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.testValue {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.testValue small {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.testCond {
+  display: flex;
+}
+
+.pickerEmpty {
+  margin: 0;
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+/* Al elegir un ensayo, sus tablas y gráficas suben hasta quedar bajo la cabecera y la barra del
+   candado, que son fijas. */
+.scrollTarget {
+  scroll-margin-top: 170px;
+}
+
+.testView {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Valores sueltos (DAR, IP, temperaturas…): cada uno en su recuadro con la marca del modo. */
+.tabTone .envGrid {
+  padding: 0;
+  background: none;
+}
+
+.tabTone .kvGrid > div,
+.tabTone .envGrid > div {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--mode-color);
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+  background: color-mix(in srgb, var(--mode-color) 8%, var(--color-surface));
+}
+
+.tabTone .kvGrid dd,
+.tabTone .envGrid dd {
+  font-size: var(--text-md);
+}
+
+/* Tablas de los anexos: encabezado del color del modo, marco completo y filas alternas. */
+.tabTone .dataTable thead th {
+  background: color-mix(in srgb, var(--mode-color) 18%, var(--color-surface));
+  color: var(--color-text);
+  border-bottom: 3px solid var(--mode-color);
+}
+
+.tabTone .dataTable tbody tr:nth-child(even) > * {
+  background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
+}
+
+.tabTone .dataTable tbody tr > :first-child,
+.tabTone .dataTable tfoot tr > :first-child {
+  border-left: 5px solid var(--mode-color);
+}
+
+.tabTone .dataTable tbody tr > :first-child {
+  border-right: 3px solid var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 9%, var(--color-surface));
+  font-weight: var(--weight-bold);
+}
+
+.tabTone .dataTable tbody tr > :last-child,
+.tabTone .dataTable tfoot tr > :last-child {
+  border-right: 3px solid var(--mode-color);
+}
+
+.tabTone .dataTable tbody tr:last-child > *,
+.tabTone .dataTable tfoot tr:last-child > * {
+  border-bottom: 3px solid var(--mode-color);
+}
+
+.tabTone .dataTable tfoot tr > * {
+  background: color-mix(in srgb, var(--mode-color) 9%, var(--color-surface));
+  font-weight: var(--weight-bold);
 }
 
 /* ---- gráficas ---- */
@@ -1346,4 +1694,63 @@
 .criterionNone {
   color: var(--color-text-muted);
   font-size: 0.875rem;
+}
+
+/* ---- interruptor de Configuración (rótulos «Anexo») ---- */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switchTrack {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-chip);
+  background: var(--brand-light-gray);
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand-white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.switch input:checked + .switchTrack {
+  background: var(--brand-green);
+}
+
+.switch input:checked + .switchTrack .switchThumb {
+  transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switchTrack {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchThumb {
+    transition: none;
+  }
 }

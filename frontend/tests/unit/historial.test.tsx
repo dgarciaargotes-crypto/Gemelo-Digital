@@ -102,23 +102,14 @@ function makeEvent(overrides: Partial<TimelineEvent>): TimelineEvent {
 }
 
 describe('Historial técnico del motor', () => {
-  it('ofrece todas las pruebas, las evaluaciones y el historial desde el menú de pruebas', async () => {
+  it('el menú del motor muestra las tres pruebas, sin «Historial técnico»', async () => {
     mockApi({ assets: [MOTOR] })
+    // La dirección de la antigua página «Pruebas realizadas» lleva al menú del motor.
     renderApp('/motores/m-1/pruebas')
-
-    const nav = await screen.findByRole('navigation', { name: 'Historial técnico del motor' })
-    expect(
-      within(nav)
-        .getAllByRole('link')
-        .map((link) => link.getAttribute('href')),
-    ).toEqual([
-      '/motores/m-1/pruebas/todas',
-      '/motores/m-1/pruebas/evaluaciones',
-      '/motores/m-1/pruebas/historial',
-    ])
-    // Las tres categorías del recorrido principal se conservan.
-    const categories = screen.getByRole('navigation', { name: 'Categorías de pruebas' })
+    const categories = await screen.findByRole('navigation', { name: 'Categorías de pruebas' })
     expect(within(categories).getAllByRole('link')).toHaveLength(3)
+    // Pedido del usuario del 2026-12-27: se quitó la sección «Historial técnico».
+    expect(screen.queryByRole('navigation', { name: 'Historial técnico del motor' })).toBeNull()
   })
 
   it('«Todas las pruebas» filtra por tipo, categoría, fecha, estado y responsable', async () => {

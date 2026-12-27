@@ -9,6 +9,10 @@
   box-shadow: var(--shadow-raised);
 }
 
+.wide {
+  width: min(1180px, calc(100vw - 32px));
+}
+
 .dialog::backdrop {
   background: var(--color-overlay);
   backdrop-filter: blur(4px);

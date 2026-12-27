@@ -44,16 +44,19 @@ export function OptionCard({
   description,
   meta,
   icon,
+  art = false,
 }: {
   to: string
   title: string
   description: string
   meta?: string
   icon: ReactNode
+  /** Dibujo grande sin el círculo de fondo (iconos de las categorías de pruebas). */
+  art?: boolean
 }) {
   return (
     <Link className={styles.option} to={to}>
-      <span className={styles.optionIcon} aria-hidden="true">
+      <span className={art ? styles.optionArt : styles.optionIcon} aria-hidden="true">
         {icon}
       </span>
       <span className={styles.optionTitle}>{title}</span>

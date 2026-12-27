@@ -18,7 +18,7 @@ async function registerTest(page: Page, assetId: string, typeLabel: string, resp
     : /termogr/i.test(typeLabel)
       ? 'termograficas'
       : 'electricas'
-  // Recorrido de la especificación: motor → pruebas realizadas → categoría.
+  // Recorrido de la especificación: motor → categoría de prueba.
   await page.goto(`/motores/${assetId}/pruebas/${slug}`)
   await expect(page.getByText('Sin pruebas registradas')).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Registrar prueba' }).click()

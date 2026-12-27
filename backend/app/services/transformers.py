@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import math
 import uuid
 from collections import Counter
 from datetime import date
@@ -22,7 +23,7 @@ from app.models.transformer import (
 )
 from app.models.unit import Unit
 from app.services import audit
-from app.services.transformer_catalog import BY_KEY, INPUT_KEYS, PARAMETERS
+from app.services.transformer_catalog import BY_KEY, FURAN_KEYS, INPUT_KEYS, PARAMETERS
 from app.services.transformer_workbook import parse_workbook
 from app.storage.base import StorageProvider, storage_key_for
 
@@ -240,6 +241,51 @@ def _ratio_values(values: dict[str, TransformerValue]) -> list[TransformerValue]
     return out
 
 
+# Ecuación de Chendong (DP a partir del 2-furfural en mg/kg), tal como la cita
+# Energies 2025, 18(22), 5990 (doi:10.3390/en18225990), que la valida con 5,315 mg/kg
+# -> DP 224. Vale para papel kraft no mejorado térmicamente; un cambio o regeneración
+# del aceite retira los furanos y deja la estimación sin sentido (ADR-027 §11).
+CHENDONG_SOURCE = "ecuación de Chendong: DP = (1,51 − log10 2-FAL [mg/kg]) / 0,0035"
+
+
+def chendong_dp(furfural_ppb: float) -> float | None:
+    """DP estimado del papel con el 2-FAL en ppb (µg/kg); `None` si no es positivo."""
+    if furfural_ppb <= 0:
+        return None
+    return (1.51 - math.log10(furfural_ppb / 1000)) / 0.0035
+
+
+def _furan_values(values: dict[str, TransformerValue]) -> list[TransformerValue]:
+    """Total de los furanos digitados y DP estimado (Chendong) de una muestra."""
+    out = []
+    measured = [
+        (key, values[key].value)
+        for key in FURAN_KEYS
+        if key in values and values[key].value is not None
+    ]
+    if len(measured) >= 2:
+        names = ", ".join(BY_KEY[key].label.split("(")[-1].rstrip(")") for key, _ in measured)
+        out.append(
+            TransformerValue(
+                parameter="furan_total",
+                value=round(sum(value for _, value in measured), 3),
+                source_ref=f"calculado: suma de {names}"[:200],
+            )
+        )
+    furfural = values.get("furan_2fal")
+    if furfural is not None:
+        dp = chendong_dp(furfural.value) if furfural.value is not None else None
+        out.append(
+            TransformerValue(
+                parameter="dp_chendong",
+                value=round(dp) if dp is not None else None,
+                text=None if dp is not None else "No calculable (2-FAL sin valor mayor que 0)",
+                source_ref=f"calculado: {CHENDONG_SOURCE}"[:200],
+            )
+        )
+    return out
+
+
 def create_manual_sample(
     session: Session, transformer_id: str, payload: dict[str, Any], *, actor: str
 ) -> TransformerSample:
@@ -288,7 +334,7 @@ def create_manual_sample(
         comment=(payload.get("comment") or "").strip() or None,
         created_by=actor,
     )
-    sample.values = [*values.values(), *_ratio_values(values)]
+    sample.values = [*values.values(), *_ratio_values(values), *_furan_values(values)]
     session.add(sample)
     session.flush()
     audit.record(

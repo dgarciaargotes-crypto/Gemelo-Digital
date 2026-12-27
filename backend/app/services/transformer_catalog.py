@@ -1,10 +1,17 @@
 """Catálogo cerrado de parámetros de la hoja de vida de transformadores (ADR-027).
 
 Es la lista de hojas del Excel «Trafo aux U# cuba»: una hoja por parámetro y dos
-hojas de relaciones de gases. No se añaden parámetros que la hoja de vida no
-tenga. Las relaciones de Rogers y Dornenburg son cocientes de gases; la
-aplicación los calcula para las muestras digitadas, pero no emite diagnóstico
-(no hay regla aprobada: AGENTS 43). Los diagnósticos importados se transcriben.
+hojas de relaciones de gases. Las relaciones de Rogers y Dornenburg son cocientes
+de gases; la aplicación los calcula para las muestras digitadas, pero no emite
+diagnóstico (no hay regla aprobada: AGENTS 43). Los diagnósticos importados se
+transcriben.
+
+Única excepción a «solo lo que tiene la hoja de vida» (decisión del usuario del
+2026-12-27, ADR-027 §11): el análisis de furanos, que el libro no trae y se digita
+desde el informe del laboratorio. Son los cinco compuestos de IEC 61198:1993 y ASTM
+D5837-15(2023), en ppb (µg/kg), más dos valores calculados: el total de los
+compuestos digitados y el grado de polimerización (DP) estimado del papel con la
+ecuación de Chendong. El DP es una estimación, no una condición ni un diagnóstico.
 """
 
 from __future__ import annotations
@@ -19,7 +26,7 @@ class Parameter:
     key: str
     label: str
     unit: str | None
-    group: str  # fisicoquimico | gases | rogers | dornenburg
+    group: str  # fisicoquimico | gases | rogers | dornenburg | furanos
     tab: str  # pestaña (hoja del Excel) donde se muestra
     kind: str = "number"  # number | text
     # Cociente de gases (numerador, denominador) para las relaciones.
@@ -137,13 +144,30 @@ PARAMETERS: tuple[Parameter, ...] = (
         kind="text",
         header="Diagnostico",
     ),
+    # Furanos (no están en la hoja de vida: se digitan). Unidad del informe del
+    # laboratorio elegida por el usuario: ppb (µg/kg).
+    Parameter("furan_2fal", "2-Furfural (2-FAL)", "ppb", "furanos", "Furanos"),
+    Parameter("furan_5hmf", "5-Hidroximetil-2-furfural (5-HMF)", "ppb", "furanos", "Furanos"),
+    Parameter("furan_2fol", "Alcohol furfurílico (2-FOL)", "ppb", "furanos", "Furanos"),
+    Parameter("furan_2acf", "2-Acetilfurano (2-ACF)", "ppb", "furanos", "Furanos"),
+    Parameter("furan_5mef", "5-Metil-2-furfural (5-MEF)", "ppb", "furanos", "Furanos"),
+    Parameter("furan_total", "Furanos totales", "ppb", "furanos", "Furanos"),
+    Parameter("dp_chendong", "DP estimado del papel", None, "furanos", "Furanos"),
 )
 
 BY_KEY: dict[str, Parameter] = {p.key: p for p in PARAMETERS}
 
-# Parámetros que se piden al digitar una muestra (las relaciones se calculan).
-INPUT_KEYS: tuple[str, ...] = tuple(
-    p.key for p in PARAMETERS if p.group in ("fisicoquimico", "gases")
+# Valores que la aplicación calcula con los furanos digitados (no se piden).
+FURAN_COMPUTED: tuple[str, ...] = ("furan_total", "dp_chendong")
+# Compuestos furánicos que se digitan.
+FURAN_KEYS: tuple[str, ...] = tuple(
+    p.key for p in PARAMETERS if p.group == "furanos" and p.key not in FURAN_COMPUTED
+)
+
+# Parámetros que se piden al digitar una muestra (las relaciones, el total de
+# furanos y el DP se calculan).
+INPUT_KEYS: tuple[str, ...] = (
+    tuple(p.key for p in PARAMETERS if p.group in ("fisicoquimico", "gases")) + FURAN_KEYS
 )
 RATIO_KEYS: tuple[str, ...] = tuple(p.key for p in PARAMETERS if p.ratio)
 

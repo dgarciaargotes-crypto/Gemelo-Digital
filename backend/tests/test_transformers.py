@@ -184,6 +184,47 @@ def test_manual_sample_computes_ratios_and_survives_reimport(client):
     assert all(s["source"] == "excel" for s in samples)
 
 
+def test_furan_sample_computes_total_and_chendong_dp(client):
+    """Furanos digitados (ADR-027 §11): total de los compuestos y DP de Chendong."""
+    tx = _transformers(client)["TX-AUX-U1"]
+    url = f"/api/v1/transformers/{tx['id']}/samples"
+    payload = {
+        "sample_date": "2026-02-10",
+        "values": [
+            {"parameter": "furan_2fal", "value": 5315},
+            {"parameter": "furan_5hmf", "value": 12},
+            {"parameter": "furan_2fol", "value": None, "text": "< 5"},
+        ],
+    }
+    response = client.post(url, json=payload)
+    assert response.status_code == 201, response.text
+    values = {v["parameter"]: v for v in response.json()["values"]}
+    # Dato de validación publicado (Energies 2025, 18(22), 5990): 5,315 mg/kg -> DP 224.
+    assert values["dp_chendong"]["value"] == 224
+    assert "Chendong" in values["dp_chendong"]["source_ref"]
+    # El total suma solo los compuestos con número; «< 5» no entra.
+    assert values["furan_total"]["value"] == 5327
+    assert values["furan_total"]["source_ref"] == "calculado: suma de 2-FAL, 5-HMF"
+
+    # 2-FAL igual a 0 (no detectado): el DP no se calcula y se dice por qué.
+    zero = client.post(
+        url,
+        json={"sample_date": "2026-02-11", "values": [{"parameter": "furan_2fal", "value": 0}]},
+    )
+    values = {v["parameter"]: v for v in zero.json()["values"]}
+    assert values["dp_chendong"]["value"] is None
+    assert values["dp_chendong"]["text"].startswith("No calculable")
+    assert "furan_total" not in values  # con un solo compuesto no hay total
+
+    # El total y el DP se calculan: no se digitan.
+    for key in ("furan_total", "dp_chendong"):
+        bad = client.post(
+            url, json={"sample_date": "2026-02-12", "values": [{"parameter": key, "value": 1}]}
+        )
+        assert bad.status_code == 422
+        assert bad.json()["error"]["code"] == "parameter_not_allowed"
+
+
 def test_manual_sample_validation(client):
     tx = _transformers(client)["TX-AUX-U2"]
     url = f"/api/v1/transformers/{tx['id']}/samples"

@@ -10,10 +10,20 @@ interface DialogProps {
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** `wide`: para revisiones con tablas anchas. */
+  size?: 'default' | 'wide'
 }
 
 /** Modal accesible basado en <dialog>: cierre con Esc, foco atrapado por el navegador. */
-export function Dialog({ open, title, description, onClose, children, footer }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+  size = 'default',
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -33,7 +43,7 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={size === 'wide' ? `${styles.dialog} ${styles.wide}` : styles.dialog}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {

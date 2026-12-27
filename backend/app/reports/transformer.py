@@ -73,6 +73,13 @@ PARAM_TONES = {
     "dorn_c2h2_c2h4": "azul",
     "dorn_c2h6_c2h2": "verde",
     "dorn_c2h2_ch4": "violeta",
+    "furan_2fal": "azul",
+    "furan_5hmf": "naranja",
+    "furan_2fol": "aqua",
+    "furan_2acf": "violeta",
+    "furan_5mef": "magenta",
+    "furan_total": "cafe",
+    "dp_chendong": "marino",
 }
 
 # Decimales con que se escribe cada variable (los que usa el libro).
@@ -87,13 +94,14 @@ DIGITS = {
     "fp100": 2,
     "fp25": 3,
 }
-GROUP_DIGITS = {"gases": 1, "rogers": 2, "dornenburg": 2}
+GROUP_DIGITS = {"gases": 1, "rogers": 2, "dornenburg": 2, "furanos": 0}
 
 GROUP_TITLES = {
     "fisicoquimico": "Análisis del aceite",
     "gases": "Gases disueltos",
     "rogers": "Relaciones de Rogers",
     "dornenburg": "Relaciones de Dornenburg",
+    "furanos": "Análisis de furanos",
 }
 
 # Fila de criterios de la hoja «Inicio» de cada variable, por su nombre en el libro
@@ -408,6 +416,7 @@ _TABLE_PAGES = (
     ("Gases disueltos", ("gases",)),
     ("Relaciones de Rogers", ("rogers",)),
     ("Relaciones de Dornenburg", ("dornenburg",)),
+    ("Análisis de furanos", ("furanos",)),
 )
 
 
