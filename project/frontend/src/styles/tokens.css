@@ -1,0 +1,163 @@
+/* =============================================================================
+   Tokens — GECELCA Brand Spec 1.0
+   Fuente de verdad: docs/UI_DESIGN_SYSTEM.md
+   ============================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Paleta corporativa */
+  --brand-blue: #0050b6;
+  --brand-green: #00a54e;
+  --brand-dark-blue: #002f6d;
+  --brand-light-blue: #91d9ea;
+  --brand-gray: #7f7f7f;
+  --brand-light-gray: #d9d9d9;
+  --brand-black: #000000;
+  --brand-white: #ffffff;
+
+  /* Semántica. El rojo se reserva a pérdidas, Tmax y valores críticos. */
+  --semantic-success: #00a54e;
+  --semantic-danger: #c00000;
+  --semantic-info: #0050b6;
+  --semantic-neutral: #7f7f7f;
+
+  /* Superficies y texto — tema claro */
+  --color-bg: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-surface-subtle: color-mix(in srgb, var(--brand-blue) 5%, var(--color-surface));
+  --color-surface-strong: #e8eef7;
+  --color-text: #0b1b2b;
+  --color-text-muted: #4a5a6a;
+  --color-text-on-brand: #ffffff;
+  --color-text-on-success: #000000;
+  --color-border: #e1e7ef;
+  --color-border-strong: #c6d2e1;
+  --color-link: #0050b6;
+  /* Títulos con color de marca: azul oscuro en claro, blanco azulado en oscuro. */
+  --color-heading: #002f6d;
+  --color-focus: #0050b6;
+  --color-success-bg: #e3f5eb;
+  --color-danger-bg: #fbeaea;
+  --color-info-bg: #e7effa;
+  --color-neutral-bg: #eef1f5;
+  --color-overlay: rgba(8, 16, 31, 0.56);
+
+  /* Marca */
+  --sidebar-gradient: linear-gradient(180deg, #002f6d 0%, #0050b6 100%);
+  --topbar-bg: #0050b6;
+  --table-header-bg: #002f6d;
+  --table-header-text: #ffffff;
+  --sidebar-text: #ffffff;
+  --sidebar-text-muted: #d9d9d9;
+
+  /* Tipografía */
+  --font-ui:
+    'Urbanist Variable', 'Urbanist', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-chart: Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.125rem, 2.4vw, 1.5rem);
+  --text-display: clamp(1.5rem, 3.4vw, 2.125rem);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Espaciado, radios y sombras */
+  --space-unit: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-chip: 100px;
+  --radius-table: 14px;
+  --shadow-soft: 0 1px 2px rgba(6, 30, 60, 0.04), 0 8px 24px -12px rgba(6, 30, 60, 0.16);
+  --shadow-raised: 0 2px 6px rgba(6, 30, 60, 0.06), 0 16px 40px -20px rgba(6, 30, 60, 0.24);
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --sidebar-width-compact: 76px;
+  --topbar-height: 64px;
+  /* Ancho útil de las páginas: aprovecha las pantallas anchas (decisión del 2026-12-21). */
+  --content-max: 1800px;
+  --touch-target-min: 44px;
+  --breakpoint-mobile: 900px;
+
+  /* Movimiento */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Capas */
+  --z-topbar: 20;
+  --z-sidebar: 30;
+  --z-overlay: 40;
+  --z-drawer: 50;
+  --z-skip-link: 60;
+  /* Fila resaltada al pasar el mouse por cualquier tabla. */
+  --row-hover-color: var(--brand-blue);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #08101f;
+  --color-surface: #101e33;
+  --color-surface-subtle: color-mix(in srgb, var(--brand-blue) 18%, var(--color-surface));
+  --color-surface-strong: #16263d;
+  --color-text: #eaf1fb;
+  --color-text-muted: #9fb2c8;
+  --color-border: #1e3049;
+  --color-border-strong: #2c4463;
+  --color-link: #91d9ea;
+  --color-heading: #eaf1fb;
+  --color-focus: #91d9ea;
+  --color-success-bg: rgba(0, 165, 78, 0.16);
+  --color-danger-bg: rgba(192, 0, 0, 0.2);
+  --color-info-bg: rgba(0, 80, 182, 0.24);
+  --color-neutral-bg: #182739;
+  --color-overlay: rgba(0, 0, 0, 0.66);
+  --topbar-bg: #002f6d;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --row-hover-color: var(--brand-light-blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #08101f;
+    --color-surface: #101e33;
+    --color-surface-subtle: color-mix(in srgb, var(--brand-blue) 18%, var(--color-surface));
+    --color-surface-strong: #16263d;
+    --color-text: #eaf1fb;
+    --color-text-muted: #9fb2c8;
+    --color-border: #1e3049;
+    --color-border-strong: #2c4463;
+    --color-link: #91d9ea;
+    --color-heading: #eaf1fb;
+    --color-focus: #91d9ea;
+    --color-success-bg: rgba(0, 165, 78, 0.16);
+    --color-danger-bg: rgba(192, 0, 0, 0.2);
+    --color-info-bg: rgba(0, 80, 182, 0.24);
+    --color-neutral-bg: #182739;
+    --color-overlay: rgba(0, 0, 0, 0.66);
+    --topbar-bg: #002f6d;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+    --row-hover-color: var(--brand-light-blue);
+  }
+}

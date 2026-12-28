@@ -1,0 +1,80 @@
+/* Design tokens GECELCA Brand Spec 1.0.
+   Referencia para el frontend React. Urbanist es la fuente de interfaz;
+   Arial se reserva para etiquetas/leyendas de gráficas. */
+
+:root {
+  color-scheme: light;
+  --brand-blue: #0050B6;
+  --brand-green: #00A54E;
+  --brand-dark-blue: #002F6D;
+  --brand-light-blue: #91D9EA;
+  --brand-gray: #7F7F7F;
+  --brand-light-gray: #D9D9D9;
+  --brand-black: #000000;
+  --brand-white: #FFFFFF;
+  --semantic-success: #00A54E;
+  --semantic-danger: #C00000;
+  --semantic-info: #0050B6;
+  --semantic-neutral: #7F7F7F;
+
+  --color-bg: #F4F7FB;
+  --color-surface: #FFFFFF;
+  --color-text: #0B1B2B;
+  --color-text-muted: #4A5A6A;
+  --color-border: #E1E7EF;
+  --color-focus: #0050B6;
+  --sidebar-gradient: linear-gradient(180deg, #002F6D 0%, #0050B6 100%);
+  --table-header-bg: #002F6D;
+  --table-header-text: #FFFFFF;
+
+  --font-ui: "Urbanist", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-chart: Arial, sans-serif;
+
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-chip: 100px;
+  --radius-table: 14px;
+  --space-unit: 4px;
+  --shadow-soft: 0 1px 2px rgba(6,30,60,.04), 0 8px 24px -12px rgba(6,30,60,.16);
+  --touch-target-min: 44px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #08101F;
+  --color-surface: #101E33;
+  --color-text: #EAF1FB;
+  --color-text-muted: #9FB2C8;
+  --color-border: #1E3049;
+  --table-header-bg: #002F6D;
+  --table-header-text: #FFFFFF;
+  /* Los colores corporativos permanecen idénticos en ambos temas. */
+}
+
+html, body, button, input, select, textarea {
+  font-family: var(--font-ui);
+}
+
+.chart, .chart text, .chart svg {
+  font-family: var(--font-chart);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+    --color-bg: #08101F;
+    --color-surface: #101E33;
+    --color-text: #EAF1FB;
+    --color-text-muted: #9FB2C8;
+    --color-border: #1E3049;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

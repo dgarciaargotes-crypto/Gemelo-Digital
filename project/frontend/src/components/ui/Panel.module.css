@@ -1,0 +1,55 @@
+.panel {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.subtle {
+  background: var(--color-surface-subtle);
+  box-shadow: none;
+}
+
+.info {
+  border-color: color-mix(in srgb, var(--brand-blue) 18%, var(--color-border));
+  background: var(--color-info-bg);
+  box-shadow: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.headingGroup {
+  min-width: 0;
+  max-width: 72ch;
+}
+
+.title {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.action {
+  flex: 0 0 auto;
+}
+
+.body {
+  margin-top: var(--space-5);
+  min-width: 0;
+}

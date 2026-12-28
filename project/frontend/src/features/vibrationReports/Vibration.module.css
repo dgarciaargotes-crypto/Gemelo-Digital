@@ -1,0 +1,463 @@
+/* Lecturas de vibraciones: tabla del «Informe básico» y tendencias por punto. */
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-lg);
+}
+
+.meta {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.picker {
+  display: grid;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.picker select {
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.tableWrap {
+  /* Contiene también el texto oculto de las celdas (posición absoluta). */
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+}
+
+.table caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.table thead th {
+  padding: var(--space-2) var(--space-3);
+  background: var(--table-header-bg);
+  color: var(--table-header-text);
+  font-size: var(--text-xs);
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.table thead th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.table td,
+.table tbody th {
+  padding: 6px var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table tbody th {
+  font-weight: var(--weight-bold);
+}
+
+.groupRow th {
+  padding-top: var(--space-3);
+  background: var(--color-surface-strong);
+  color: var(--color-heading);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.numHead {
+  text-align: right !important;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right !important;
+}
+
+.stamp {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Colores de alarma del software, transcritos del informe. Verde, amarillo y rojo
+ * son los de estado de la marca (AGENTS, regla 45). El naranja no existe en la
+ * paleta: se usa la mezcla de su amarillo y su rojo (#EB751B), pendiente de que
+ * el usuario lo confirme. El nombre del color siempre va escrito (texto oculto y
+ * leyenda).
+ */
+.verde {
+  background: #00a54e;
+  color: #000000;
+}
+
+.amarillo {
+  background: #ffc20e;
+  color: #000000;
+}
+
+.naranja {
+  background: #eb751b;
+  color: #000000;
+}
+
+.rojo {
+  background: #d62828;
+  color: #ffffff;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.subtitle {
+  margin: var(--space-2) 0 0;
+  color: var(--color-heading);
+  font-size: var(--text-md);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.groupTitle {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--brand-blue);
+  color: var(--color-heading);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Datos del motor (placa) y criterio de la norma. */
+.linkPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.panelTitle {
+  margin: 0 0 var(--space-2);
+  color: var(--color-heading);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.source a {
+  color: var(--color-link);
+}
+
+.criterion {
+  margin: 0;
+}
+
+.noCriterion {
+  display: inline-flex;
+  padding: 3px var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-chip);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Espectro de frecuencia por punto. */
+.spectrumSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pointPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.pointGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pointGroupName {
+  margin-right: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+}
+
+.pointButton {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.pointButton[aria-pressed='true'] {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.pointButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pointButton:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.spectrumLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(220px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.spectrum {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.spectrumTitle {
+  margin-bottom: var(--space-2);
+  color: var(--color-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.spectrumScroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.spectrumSvg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  touch-action: none;
+}
+
+.grid {
+  stroke: var(--color-border);
+}
+
+.axisText {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.refText {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cursor {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.hoverText {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.peaks {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.peaksTitle {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.peaks ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-4);
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.peakRef {
+  color: var(--color-link);
+  font-weight: var(--weight-bold);
+}
+
+.electrical {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.asideLabel {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.refList,
+.findings {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.refName {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.findings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 900px) {
+  .linkPanel,
+  .spectrumLayout {
+    grid-template-columns: 1fr;
+  }
+}

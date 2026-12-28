@@ -1,0 +1,51 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Base de datos local y almacenamiento de originales: se guardan en el repositorio
+# por decisión del usuario (2026-12-28). Los registros de ejecución no.
+data/runtime/logs/
+*.db-shm
+*.db-wal
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.vite/
+frontend/public/pdfjs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Herramientas locales (Node portable, etc.)
+.tools/
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Documentos y artefactos temporales
+*.log
+*.tmp
+*.bak
+
+# Accesos directos de Windows: llevan rutas de este equipo.
+*.lnk

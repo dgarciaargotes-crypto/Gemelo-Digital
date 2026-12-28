@@ -1,0 +1,5 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 32px);
+}

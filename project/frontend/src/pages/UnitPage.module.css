@@ -1,0 +1,361 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Tres columnas en escritorio; filas dinámicas según la cantidad de motores. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--brand-blue);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.tile:hover {
+  border-color: var(--brand-blue);
+  box-shadow: var(--shadow-raised);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.retired {
+  border-top-color: var(--semantic-neutral);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+/* Cantidad de motores a la izquierda y el selector de orden a la derecha. */
+.listBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.listBar > .muted {
+  flex: 1 1 320px;
+}
+
+.orderBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.orderLabel {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+}
+
+/* Dos botones grandes: el elegido en azul GECELCA con letra blanca y una marca. */
+.segmented {
+  display: inline-flex;
+  border: 2px solid var(--brand-blue);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-height: var(--touch-target-min, 44px);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: var(--color-surface);
+  color: var(--brand-blue);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 2px solid var(--brand-blue);
+}
+
+.segmented button:hover {
+  background: var(--color-info-bg);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.segmented button[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.segmented button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target-min);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}
+
+/* Una señal por tipo de prueba: eléctricas (FR-14), vibraciones y termografía. */
+.signals {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.signal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  /* Texto de las señales más grande, legible para personas mayores (2026-12-21). */
+  font-size: 1rem;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+
+.signalName {
+  color: var(--color-text);
+}
+
+/* El estado de cada señal (píldora de condición o «Sin prueba») también más grande. */
+.signal > span:last-child {
+  font-size: 0.9375rem;
+  padding: 3px 12px;
+}
+
+.noTest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  padding: 2px var(--space-3);
+  border: 1px dashed var(--color-border-strong, var(--color-border));
+  border-radius: var(--radius-chip);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.tile {
+  flex-direction: column;
+}
+
+/* El recuadro toma el color de la señal más grave del motor (eléctricas, vibraciones o
+   termografía). El color nunca va solo: cada señal lleva su nombre escrito. */
+.tile[data-accent] {
+  border: 2px solid var(--tile-accent);
+  border-top-width: 6px;
+}
+
+/* Con señales, el nombre arriba y las señales al pie, alineadas en toda la fila. */
+.tile:has(.signals) {
+  box-sizing: border-box;
+  height: 100%;
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+/* Nombre con el icono del equipo que acciona el motor (bomba, ventilador, pulverizador). */
+.tileName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: start;
+  /* Nombre del motor grande y bien legible (pedido del usuario del 2026-12-21). */
+  font-size: clamp(1.125rem, 0.95rem + 0.4vw, 1.3125rem);
+  font-weight: 800;
+  line-height: 1.25;
+  /* Franja azul GECELCA con letra blanca (pedido del usuario del 2026-12-21). */
+  align-self: stretch;
+  border-radius: 999px;
+  padding: 8px 20px 8px 8px;
+  background: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 47, 109, 0.18);
+}
+
+.retired .tileName {
+  background: var(--semantic-neutral);
+  color: #ffffff;
+}
+
+.tileIcon {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--brand-blue);
+}
+
+/* Dibujo del equipo acoplado al motor (2026-12-22). */
+.tileIcon svg {
+  width: 58px;
+  height: 58px;
+}
+
+.retired .tileIcon {
+  color: var(--semantic-neutral);
+}
+
+.transformers {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--color-heading);
+}
+
+.transformerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+/* El recuadro del nombre toma el color del estado más grave del motor y late a un ritmo
+   según su gravedad (pedido del usuario del 2026-12-21). El estado sigue escrito abajo:
+   el color y el movimiento nunca van solos. Ningún ritmo pasa de un latido por segundo. */
+.tile[data-level] .tileName {
+  background: var(--tile-accent);
+  color: var(--tile-ink, #ffffff);
+  animation: tileBeat var(--beat, 4s) ease-in-out infinite;
+}
+
+.tile[data-level] .tileIcon {
+  color: var(--tile-accent);
+}
+
+/* Sobre amarillo y naranja, el dibujo del equipo va en negro para que se distinga. */
+.tile[data-level='precaucion'] .tileIcon,
+.tile[data-level='alarma'] .tileIcon {
+  color: #000000;
+}
+
+.tile[data-level='normal'] {
+  --beat: 6s;
+  --beat-size: 5px;
+}
+
+.tile[data-level='observacion'] {
+  --beat: 4s;
+  --beat-size: 7px;
+}
+
+.tile[data-level='precaucion'] {
+  --beat: 2.2s;
+  --beat-size: 10px;
+}
+
+.tile[data-level='alarma'] {
+  --beat: 1.6s;
+  --beat-size: 12px;
+}
+
+.tile[data-level='severo'] {
+  --beat: 1.1s;
+  --beat-size: 14px;
+}
+
+/* En los estados graves también late el dibujo del equipo. */
+.tile[data-level='alarma'] .tileIcon,
+.tile[data-level='severo'] .tileIcon {
+  animation: iconBeat var(--beat) ease-in-out infinite;
+}
+
+@keyframes tileBeat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tile-accent) 55%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 var(--beat-size, 8px) color-mix(in srgb, var(--tile-accent) 0%, transparent);
+  }
+}
+
+@keyframes iconBeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile[data-level] .tileName,
+  .tile[data-level] .tileIcon {
+    animation: none;
+  }
+}
