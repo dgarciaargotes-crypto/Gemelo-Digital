@@ -1,0 +1,20 @@
+﻿Actualización de la hoja de vida - Trafo auxiliar U2 (cuba, serie 573696)
+Fecha: 2026-12-20. Copia del original "Trafo aux U2 cuba.xlsx"; el original no se modificó.
+Verificación 2023-2025: Las filas 2023-12-01, 2024-10-01 y 2025-08-01 ya existían y coinciden con los informes CIDET. Las fechas del libro son aproximadas; las de toma de muestra son 2023-07-29, 2024-09-23 y 2025-08-11.
+2023: Fuente: CIDET recepción 17828 (reporte 092882), muestra 2023-07-29. 2023\17828 FQ.pdf p3 y 17828 DGA.pdf p3 (el informe escribe la serie "578696").
+2024: Fuente: CIDET recepción 19398 (reporte 098467), muestra 2024-09-23, serie de placa HJ90258. 2024\19398 FQ-GECELCA TERMOGUAJIRA.pdf p1 y 19398 DGA p1. Transformadores de Colombia (2024\999-2024-103-GECELCA-HJ90258.pdf) lo ubica como "TX AUX U2".
+2025: Fuente: CIDET recepción 20815 (reporte 103569), muestra 2025-08-11, serie 573696. 2025\AFQ Y CONT INIBHIDOR CONMUTADOR-CUBA ... UNIDAD 2 - AGOSTO 2025.pdf p1 y AGD ... p1.
+Correcciones
+Relación de Rogers: B40 (2024) CH4/H2: 0,453 -> 0,573. C41 (2025) usaba Metano/Etano -> Etileno/Etano (40). D41 usaba Acetileno/Metano -> Acetileno/Etileno. Bloque auxiliar R20:U36: S24 CH4 3,4 -> 4,3 y T36 sin #DIV/0!.
+Relación de Dornenburg: C40 y C41 usaban Acetileno/Metano -> Acetileno/Etileno. D40 y D41 (#DIV/0!) -> 0 cuando C2H2 = 0, como en la fila 2023. E40 pasó de valor a fórmula.
+Número de neutralización: 2023 y 2024: 0,02 -> 0,011 y 0,009 (valor determinado del informe), como ya se hacía en 2025 (0,014).
+Índice de calidad: 2023 y 2024: 1965 y 1895 (cotas ">X" del informe) -> TIF/NN determinado (3573 y 4211), como ya se hacía en 2025 (2707).
+Gráficas: Gravedad específica terminaba en la fila 40 (no mostraba 2021-2025): ahora hasta la 45. Hidrógeno empezaba en la fila 20 (omitía 1996): ahora desde la 19.
+Observaciones para revisar
+Agua en papel 2025: El 3,36 es la fórmula =16*0,21 escrita en el libro, no un resultado de laboratorio. CIDET no reporta agua en papel ni fp 100 °C desde 2023.
+Filas 2012 y 2013: Repiten exactamente los valores de 2011 y las carpetas 2012 y 2013 están vacías: probablemente no hubo ensayo esos años.
+Serie 2024: El informe 2024 se emitió con la serie HJ90258 (no 573696); Transformadores de Colombia lo identifica como TX AUX U2 (17 MVA, 13,8/6,9 kV).
+Serie 2023: El informe CIDET 2023 escribe la serie como 578696 (error de digitación de 573696).
+CO: Supera los límites de las tablas 1 y 2 de IEEE C57.104-2019 en 2024 (655) y 2025 (674).
+Informes U2 2019: Los informes de U2 de 2019 están guardados en la carpeta de U1 (Hoja de vida trafo Aux U1\2019).
+Rigidez dieléctrica: Desde 2023: ASTM D1816 VDE 2,0 mm; antes ASTM D877 2,5 mm. No son directamente comparables.

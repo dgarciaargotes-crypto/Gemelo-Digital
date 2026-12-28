@@ -1,0 +1,56 @@
+﻿TRANSFORMADOR AUXILIAR UNIDAD 2 - CUBA (serie 573696) - DATOS DEL AÑO 2009
+========================================================================
+Fuente: hoja de vida "Trafo aux U2 cuba.xlsx" (esta carpeta no contiene informes de laboratorio).
+Generado el 2026-12-20 a partir de los valores registrados en cada hoja del libro.
+
+
+[Rigidez dieléctrica]
+  2009-06-19: Rigidez dieléctrica (kV/2,5mm) = 38,28
+
+[Contenido de agua]
+  2009-06-19: Contenido de agua en aceite (ppm) = 22,4
+
+[Número de neutralización]
+  2009-06-19: Número de neutralización (mgKOH/g) = 0,0158
+
+[Gravedad específica]
+  2009-06-19: Gravedad específica a 15ºC = 0,881
+
+[Tensión interfacial]
+  2009-06-19: Tensión interfacial (DINA/cm) = 34,38
+
+[Agua en papel]
+  2009-06-19: Agua en papel aislante (%) = 1,59
+
+[Indice de calidad]
+  2009-06-19: Indice de calidad = 2178
+
+[fp 100ºC]
+  2009-06-19: Factor de potencia a 100ºC (%) = 0,173
+
+[fp 25ºC]
+  2009-06-19: Factor de potencia 25ºC (%) = 0,055
+
+[Hidrógeno]
+  2009-06-19: Hidrógeno (ppm) = 3,8
+
+[CO]
+  2009-06-19: Monóxido de carbono (ppm) = 60,3
+
+[Metano]
+  2009-06-19: Metano (ppm) = 0
+
+[Etileno]
+  2009-06-19: Etileno (ppm) = 0
+
+[Etano]
+  2009-06-19: Etano (ppm) = 0
+
+[Acetileno]
+  2009-06-19: Acetileno (ppm) = 0
+
+[Relación de Rogers]
+  2009-06-19: CH4/H2 = 0; C2H4/C2H6 = 1; C2H2/C2H4 = 1; Diagnóstico = Condición normal
+
+[Relación de Dornenburg]
+  2009-06-19: CH4/H2 = 0; C2H2/C2H4 = 1; C2H6/C2H2 = 1; C2H2/CH4 = 1; Diagnóstico = Condición normal

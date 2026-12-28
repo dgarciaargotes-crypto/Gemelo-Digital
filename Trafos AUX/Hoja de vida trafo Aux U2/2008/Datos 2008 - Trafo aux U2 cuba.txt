@@ -1,0 +1,33 @@
+﻿TRANSFORMADOR AUXILIAR UNIDAD 2 - CUBA (serie 573696) - DATOS DEL AÑO 2008
+========================================================================
+Fuente: hoja de vida "Trafo aux U2 cuba.xlsx" (esta carpeta no contiene informes de laboratorio).
+Generado el 2026-12-20 a partir de los valores registrados en cada hoja del libro.
+
+
+[Rigidez dieléctrica]
+  2008-06-25: Rigidez dieléctrica (kV/2,5mm) = 18
+  2008-07-07: Rigidez dieléctrica (kV/2,5mm) = 51
+
+[Contenido de agua]
+  2008-06-25: Contenido de agua en aceite (ppm) = 31
+  2008-07-07: Contenido de agua en aceite (ppm) = 13
+
+[Número de neutralización]
+  2008-06-25: Número de neutralización (mgKOH/g) = 0,016
+  2008-07-07: Número de neutralización (mgKOH/g) = 0,011
+
+[Gravedad específica]
+  2008-06-25: Gravedad específica a 15ºC = 0,886
+  2008-07-07: Gravedad específica a 15ºC = 0,8861
+
+[Tensión interfacial]
+  2008-06-25: Tensión interfacial (DINA/cm) = 35,3
+  2008-07-07: Tensión interfacial (DINA/cm) = 34,2
+
+[Indice de calidad]
+  2008-06-25: Indice de calidad = 2206
+  2008-07-07: Indice de calidad = 3109
+
+[fp 25ºC]
+  2008-06-25: Factor de potencia 25ºC (%) = 0,185
+  2008-07-07: Factor de potencia 25ºC (%) = 0,082

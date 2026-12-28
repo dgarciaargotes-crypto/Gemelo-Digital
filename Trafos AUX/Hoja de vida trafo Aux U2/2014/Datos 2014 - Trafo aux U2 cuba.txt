@@ -1,0 +1,56 @@
+﻿TRANSFORMADOR AUXILIAR UNIDAD 2 - CUBA (serie 573696) - DATOS DEL AÑO 2014
+========================================================================
+Fuente: hoja de vida "Trafo aux U2 cuba.xlsx" (esta carpeta no contiene informes de laboratorio).
+Generado el 2026-12-20 a partir de los valores registrados en cada hoja del libro.
+
+
+[Rigidez dieléctrica]
+  2014-07-01: Rigidez dieléctrica (kV/2,5mm) = 12
+
+[Contenido de agua]
+  2014-07-01: Contenido de agua en aceite (ppm) = 54
+
+[Número de neutralización]
+  2014-07-01: Número de neutralización (mgKOH/g) = 0,029
+
+[Gravedad específica]
+  2014-07-01: Gravedad específica a 15ºC = 0,8858
+
+[Tensión interfacial]
+  2014-07-01: Tensión interfacial (DINA/cm) = 35,3
+
+[Agua en papel]
+  2014-07-01: Agua en papel aislante (%) = 0
+
+[Indice de calidad]
+  2014-07-01: Indice de calidad = 1217
+
+[fp 100ºC]
+  2014-07-01: Factor de potencia a 100ºC (%) = 1,114
+
+[fp 25ºC]
+  2014-07-01: Factor de potencia 25ºC (%) = 0,042
+
+[Hidrógeno]
+  2014-07-01: Hidrógeno (ppm) = 197
+
+[CO]
+  2014-07-01: Monóxido de carbono (ppm) = 172
+
+[Metano]
+  2014-07-01: Metano (ppm) = 19
+
+[Etileno]
+  2014-07-01: Etileno (ppm) = 40
+
+[Etano]
+  2014-07-01: Etano (ppm) = 2
+
+[Acetileno]
+  2014-07-01: Acetileno (ppm) = 384
+
+[Relación de Rogers]
+  2014-07-01: CH4/H2 = 0,096; C2H4/C2H6 = 20; C2H2/C2H4 = 9,6; Diagnóstico = Falla térmica de alta temperatura (más de 700°C)
+
+[Relación de Dornenburg]
+  2014-07-01: CH4/H2 = 0,096; C2H2/C2H4 = 9,6; C2H6/C2H2 = 0,005; C2H2/CH4 = 20,211; Diagnóstico = Condición normal

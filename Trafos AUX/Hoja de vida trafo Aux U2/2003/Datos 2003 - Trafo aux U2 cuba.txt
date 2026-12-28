@@ -1,0 +1,50 @@
+﻿TRANSFORMADOR AUXILIAR UNIDAD 2 - CUBA (serie 573696) - DATOS DEL AÑO 2003
+========================================================================
+Fuente: hoja de vida "Trafo aux U2 cuba.xlsx" (esta carpeta no contiene informes de laboratorio).
+Generado el 2026-12-20 a partir de los valores registrados en cada hoja del libro.
+
+
+[Rigidez dieléctrica]
+  2003-06-11: Rigidez dieléctrica (kV/2,5mm) = 30,66
+
+[Contenido de agua]
+  2003-06-11: Contenido de agua en aceite (ppm) = 21,6
+
+[Número de neutralización]
+  2003-06-11: Número de neutralización (mgKOH/g) = 0,0205
+
+[Gravedad específica]
+  2003-06-11: Gravedad específica a 15ºC = 0,88
+
+[Tensión interfacial]
+  2003-06-11: Tensión interfacial (DINA/cm) = 32,64
+
+[Agua en papel]
+  2003-06-11: Agua en papel aislante (%) = 1,53
+
+[Indice de calidad]
+  2003-06-11: Indice de calidad = 1592
+
+[Hidrógeno]
+  2003-06-11: Hidrógeno (ppm) = 6,3
+
+[CO]
+  2003-06-11: Monóxido de carbono (ppm) = 182
+
+[Metano]
+  2003-06-11: Metano (ppm) = 1,7
+
+[Etileno]
+  2003-06-11: Etileno (ppm) = 1,3
+
+[Etano]
+  2003-06-11: Etano (ppm) = 0
+
+[Acetileno]
+  2003-06-11: Acetileno (ppm) = 0
+
+[Relación de Rogers]
+  2003-06-11: CH4/H2 = 0,27; C2H4/C2H6 = 1300; C2H2/C2H4 = 0,001; Diagnóstico = Condición normal
+
+[Relación de Dornenburg]
+  2003-06-11: CH4/H2 = 0,27; C2H2/C2H4 = 0,001; C2H6/C2H2 = 1; C2H2/CH4 = 0,001; Diagnóstico = Condición normal
