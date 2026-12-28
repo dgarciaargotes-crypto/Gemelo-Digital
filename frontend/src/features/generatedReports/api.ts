@@ -31,6 +31,8 @@ export interface GenerateBody {
   levels: string[]
   /** Solo eléctricas: campaña concreta; ausente = prueba más reciente de cada motor. */
   report_id?: string
+  /** «Observaciones y análisis»: recuadro en blanco (own) o texto de la contratista. */
+  comments?: 'own' | 'contractor'
 }
 
 // Un informe con decenas de espectros tarda unos segundos en armarse.

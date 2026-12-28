@@ -14,8 +14,6 @@ const LEVELS: Record<ReportKind, { code: string; label: string }[]> = {
     { code: 'PRECAUCION', label: 'Precaución' },
     { code: 'OBSERVACION', label: 'Observación' },
     { code: 'NORMAL', label: 'Normal' },
-    { code: 'NO TEST', label: 'No test' },
-    { code: 'NO APLICA', label: 'No aplica' },
   ],
   vibration: [
     { code: 'rojo', label: 'Rojo' },
@@ -29,12 +27,12 @@ const LEVELS: Record<ReportKind, { code: string; label: string }[]> = {
 const KIND_TEXT: Record<ReportKind, { title: string; hint: string; criticality: string }> = {
   electrical: {
     title: 'Pruebas eléctricas',
-    hint: 'OFF-LINE y ON-LINE: condiciones, parámetros que las explican, análisis, tendencias y recomendaciones.',
+    hint: 'Primero OFF-LINE y luego ON-LINE: una hoja por motor con lo señalado, tendencias y comentarios.',
     criticality: 'Condición global declarada por la contratista',
   },
   vibration: {
     title: 'Pruebas de vibraciones',
-    hint: 'Lecturas por punto, tendencias de los cuatro puntos y espectros de todas las medidas.',
+    hint: 'Una hoja por motor: lecturas en alarma, tendencias de los puntos y comentarios.',
     criticality: 'Alarma máxima del software de vibraciones en la última lectura',
   },
 }
@@ -85,6 +83,7 @@ export function GenerateReportDialog({
     () => new Set(LEVELS[initialKind].map((level) => level.code)),
   )
   const [scope, setScope] = useState<'unit' | 'motors'>(motor ? 'motors' : 'unit')
+  const [comments, setComments] = useState<'own' | 'contractor'>('own')
   const [selected, setSelected] = useState<Set<string>>(() => new Set(motor ? [motor.id] : []))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -150,6 +149,7 @@ export function GenerateReportDialog({
         levels: [...levels],
         asset_ids: scope === 'motors' ? [...selected] : undefined,
         report_id: kind === 'electrical' && campaign ? campaign : undefined,
+        comments,
       })
       saveFile(blob, filename)
       setDone(filename)
@@ -166,8 +166,8 @@ export function GenerateReportDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={motor ? `Informe de ${motor.name}` : `Generar informe · ${unitName}`}
-      description="PowerPoint horizontal (16:9), una hoja por motor, con la identidad de GECELCA y gráficas editables."
+      title={motor ? `Informe resumen de ${motor.name}` : `Generar informe resumen · ${unitName}`}
+      description="PowerPoint horizontal (16:9), resumido: tabla solo con lo señalado, gráficas y recuadro de observaciones por motor; al final, el resumen de la unidad."
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -242,6 +242,32 @@ export function GenerateReportDialog({
                 </span>
               </label>
             ))}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.fieldset}>
+          <legend>Comentarios</legend>
+          <div className={styles.scopes}>
+            <label>
+              <input
+                type="radio"
+                name="report-comments"
+                checked={comments === 'own'}
+                onChange={() => setComments('own')}
+              />
+              Con comentarios propios (recuadro en blanco)
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="report-comments"
+                checked={comments === 'contractor'}
+                onChange={() => setComments('contractor')}
+              />
+              {kind === 'electrical'
+                ? 'Con los comentarios de la contratista'
+                : 'Con lo que dice el informe'}
+            </label>
           </div>
         </fieldset>
 
@@ -339,7 +365,7 @@ export function GenerateReportDialog({
 
 /** Botón que abre el diálogo de generación. */
 export function GenerateReportButton({
-  label = 'Generar informe',
+  label = 'Generar informe resumen',
   variant = 'secondary',
   ...props
 }: Omit<GenerateReportDialogProps, 'open' | 'onClose'> & {

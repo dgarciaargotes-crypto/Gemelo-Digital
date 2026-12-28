@@ -110,6 +110,11 @@ describe('Generar informe en PowerPoint', () => {
     expect(within(list).getByText(/el listado 7\.1, Precaución/)).toBeInTheDocument()
     await user.click(within(list).getByRole('checkbox', { name: /Motor DEMO B/ }))
     expect(screen.getByText('Se incluirán 1 motor.')).toBeInTheDocument()
+    // Por omisión, comentarios propios; se elige el texto de la contratista.
+    expect(
+      screen.getByRole('radio', { name: 'Con comentarios propios (recuadro en blanco)' }),
+    ).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Con los comentarios de la contratista' }))
 
     await user.click(screen.getByRole('button', { name: 'Generar PowerPoint' }))
     expect(
@@ -120,6 +125,7 @@ describe('Generar informe en PowerPoint', () => {
     const body = JSON.parse(String(post?.init?.body))
     expect(body.asset_ids).toEqual(['b'])
     expect(body.levels).not.toContain('NORMAL')
+    expect(body.comments).toBe('contractor')
     expect(createUrl).toHaveBeenCalledOnce()
   })
 
@@ -148,7 +154,9 @@ describe('Generar informe en PowerPoint', () => {
       />,
     )
     expect(await screen.findByText('Se incluirán 1 motor.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Informe de Motor DEMO A' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Informe resumen de Motor DEMO A' }),
+    ).toBeInTheDocument()
   })
 })
 

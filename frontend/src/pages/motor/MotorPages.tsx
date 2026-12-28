@@ -208,7 +208,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
           breadcrumbs={motorCrumbs(asset, [{ label: route.title }])}
           actions={
             <GenerateReportButton
-              label="Generar informe de este motor"
+              label="Generar informe resumen de este motor"
               unitCode={asset.unit.code}
               unitName={asset.unit.name}
               initialKind="electrical"
@@ -231,7 +231,7 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
         actions={
           route.category === 'vibration' ? (
             <GenerateReportButton
-              label="Generar informe de este motor"
+              label="Generar informe resumen de este motor"
               unitCode={asset.unit.code}
               unitName={asset.unit.name}
               initialKind="vibration"

@@ -146,6 +146,34 @@ def _charts(deck: Presentation) -> int:
     return sum(1 for slide in deck.slides for shape in slide.shapes if shape.has_chart)
 
 
+def _cells(deck: Presentation) -> set[str]:
+    return {
+        cell.text
+        for slide in deck.slides
+        for shape in slide.shapes
+        if shape.has_table
+        for row in shape.table.rows
+        for cell in row.cells
+    }
+
+
+def _titles(deck: Presentation) -> list[str]:
+    """Título de cada hoja (el cuadro de 26 pt bajo la banda), sin la portada ni el cierre."""
+
+    titles = []
+    for slide in list(deck.slides)[1:-1]:
+        found = ""
+        for shape in slide.shapes:
+            if not shape.has_text_frame or not shape.text_frame.paragraphs[0].runs:
+                continue
+            run = shape.text_frame.paragraphs[0].runs[0]
+            if run.font.size is not None and run.font.size.pt == 26:
+                found = shape.text_frame.text
+                break
+        titles.append(found)
+    return titles
+
+
 def test_candidates_list_level_and_contradiction(client, electrical):
     body = client.get(
         f"{API}/units/U1/generated-reports/candidates", params={"kind": "electrical"}
@@ -159,7 +187,8 @@ def test_candidates_list_level_and_contradiction(client, electrical):
 
 def test_electrical_report_filters_by_criticality_and_keeps_contradictions(client, electrical):
     response = client.post(
-        f"{API}/units/U1/generated-reports/electrical", json={"levels": ["PRECAUCION", "SEVERO"]}
+        f"{API}/units/U1/generated-reports/electrical",
+        json={"levels": ["PRECAUCION", "SEVERO"], "comments": "contractor"},
     )
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == PPTX
@@ -176,25 +205,17 @@ def test_electrical_report_filters_by_criticality_and_keeps_contradictions(clien
     assert "Listado 7.1: Precaución" in text  # columna de la tabla de condiciones globales
     # La tabla global lista toda la unidad; el motor normal no tiene hoja propia.
     assert "MOTOR DEMO NORMAL – U1" not in _sheet_titles(deck)
-    # Fuera de rango: dos marcas distintas, cada una con su nombre, nunca mezcladas.
-    assert "Condición de la contratista · Evaluación del rotor: Precaución." in text
-    assert (
-        "Fuera del criterio del informe · Frecuencia de paso de polos Fpp – Δ(dB): "
-        "-38,74 dB (criterio: ≥ 54 dB)." in text
-    )
-    assert (
-        "Fuera del criterio del informe · Factor de potencia @ 2 kV: 3,45 % (criterio: Máx. 1,5 %)."
-        in text
-    )
-    # Un valor fuera del criterio con la condición Normal se muestra con las dos marcas.
-    assert (
-        "Condición de la contratista · Resistencia de aislamiento e índice de polarización: Normal."
-        in text
-    )
-    # Observaciones y análisis: solo el texto de la contratista de lo señalado, sin remisiones.
-    assert "Observaciones y análisis (texto de la contratista)" in text
+    # Dos marcas distintas en la tabla, nunca mezcladas: el valor fuera del criterio del
+    # informe (▲) y la condición de la contratista; un valor fuera del criterio con la
+    # condición Normal se muestra con las dos.
+    cells = _cells(deck)
+    assert "-38,74 dB ▲" in cells and "3,45 % ▲" in cells
+    assert {"Precaución", "Normal"} <= cells
+    # Comentarios de la contratista: solo el texto de lo señalado, sin remisiones.
+    assert "Comentarios de la contratista" in text
     assert "Evaluación del rotor: «Posible barra rota DEMO en el rotor.»" in text
-    assert "Ver Anexo 2.1." not in text and "Recomendación DEMO." in text
+    # Sin remisiones y sin la recomendación (pedido del usuario el 2026-12-27).
+    assert "Ver Anexo 2.1." not in text and "Recomendación DEMO." not in text
     assert "Qué falla" not in text and "Por qué" not in text
     # La tabla lleva el criterio del informe y marca en rojo el resultado fuera de él.
     assert "Criterio de aceptación (informe)" in text and "3,45 % ▲" in text
@@ -212,6 +233,65 @@ def test_electrical_report_filters_by_criticality_and_keeps_contradictions(clien
     assert _charts(deck) >= 1
 
 
+def test_electrical_report_has_offline_then_online_with_one_sheet_per_motor(client, electrical):
+    """Primera parte OFF-LINE y segunda ON-LINE, con una sola hoja por motor que lleva la
+    tabla, las gráficas y el recuadro de observaciones (pedido del usuario el 2026-12-27)."""
+
+    response = client.post(
+        f"{API}/units/U1/generated-reports/electrical",
+        json={"asset_ids": [electrical["caution"]["id"]]},
+    )
+    assert response.status_code == 200, response.text
+    deck, text = _texts(response.content)
+    titles = [t for t in _titles(deck) if t]
+    motor = "MOTOR DEMO PRECAUCIÓN – U1"
+    assert titles == [
+        "Pruebas realizadas",
+        "Primera parte · motor detenido",
+        motor,
+        "Segunda parte · motor en servicio",
+        motor,
+        "Resumen · condiciones globales",
+    ]
+    assert "PRUEBAS OFF-LINE · 06/10/2026" in text and "PRUEBAS ON-LINE · 03/09/2026" in text
+    # Cada hoja del motor tiene su recuadro de observaciones; los históricos, su gráfica.
+    assert text.count("Comentarios") == 2
+    assert _charts(deck) >= 1
+    assert "Criterio del informe: IP ≥ 2,0" in text
+    # El resumen final separa a los motores fuera de Normal de los demás.
+    assert "Fuera de Normal según la contratista" in text
+    assert "Normal según la contratista" in text
+
+
+def test_electrical_table_shows_only_flagged_rows_and_own_comments_box(client, electrical):
+    """La tabla solo trae lo señalado (condición fuera de Normal o valor fuera del criterio)
+    y, por omisión, «Comentarios» es un recuadro en blanco (2026-12-27)."""
+
+    response = client.post(
+        f"{API}/units/U1/generated-reports/electrical",
+        json={"asset_ids": [electrical["caution"]["id"]]},
+    )
+    assert response.status_code == 200, response.text
+    deck, text = _texts(response.content)
+    cells = {
+        cell.text
+        for slide in deck.slides
+        for shape in slide.shapes
+        if shape.has_table
+        for row in shape.table.rows
+        for cell in row.cells
+    }
+    # El rotor en Precaución y su Fpp fuera del criterio sí; los desbalances en Normal no.
+    assert "Amplitud Fpp – Δ(dB)" in cells
+    assert "Desbalance de tensión" not in " ".join(cells)
+    assert "Desbalance resistivo" not in cells
+    # Recuadro en blanco en vez del texto de la contratista; la fuente sigue, al pie.
+    assert "Comentarios" in text
+    assert "Comentarios de la contratista" not in text
+    assert "Posible barra rota DEMO" not in text
+    assert "Fuente: Informe DEMO 2026" in text
+
+
 def test_electrical_report_for_one_motor_and_invalid_scopes(client, electrical):
     one = client.post(
         f"{API}/units/U1/generated-reports/electrical",
@@ -220,13 +300,11 @@ def test_electrical_report_for_one_motor_and_invalid_scopes(client, electrical):
     assert one.status_code == 200, one.text
     assert "Motor DEMO normal - U1" in unquote(one.headers["content-disposition"])
     _deck, text = _texts(one.content)
+    cells = _cells(_deck)
     # El motor normal también tiene el IP de 1,23 por debajo del 2,0 que declara el informe.
-    assert (
-        "Fuera del criterio del informe · Índice de polarización: 1,23 (criterio: IP ≥ 2,0)."
-        in text
-    )
-    # Su Fpp también sale del criterio aunque la contratista no declare condición para el rotor.
-    assert "Condición de la contratista · Evaluación del rotor: Sin dato." in text
+    assert "1,23 ▲" in cells and "Índice de polarización" in cells
+    # Su Fpp también sale del criterio aunque la contratista no declare condición del rotor.
+    assert "Amplitud Fpp – Δ(dB)" in cells and "Sin dato" in cells
 
     empty = client.post(f"{API}/units/U1/generated-reports/electrical", json={"levels": ["SEVERO"]})
     assert empty.status_code == 422 and empty.json()["error"]["code"] == "empty_selection"
@@ -234,6 +312,11 @@ def test_electrical_report_for_one_motor_and_invalid_scopes(client, electrical):
         f"{API}/units/U1/generated-reports/electrical", json={"levels": ["ROJO"]}
     )
     assert bad_level.json()["error"]["code"] == "invalid_levels"
+    # «No test» y «No aplica» ya no son criticidades del informe (2026-12-27).
+    no_test = client.post(
+        f"{API}/units/U1/generated-reports/electrical", json={"levels": ["NO TEST"]}
+    )
+    assert no_test.json()["error"]["code"] == "invalid_levels"
     other = _asset(client, "Motor DEMO otra unidad – U2", unit="U2", tag="DEMO-U2")
     wrong_unit = client.post(
         f"{API}/units/U1/generated-reports/electrical", json={"asset_ids": [other["id"]]}
@@ -242,7 +325,7 @@ def test_electrical_report_for_one_motor_and_invalid_scopes(client, electrical):
     assert client.post(f"{API}/units/U9/generated-reports/electrical", json={}).status_code == 404
 
 
-def test_vibration_report_has_tables_trends_and_spectra(app, client):
+def test_vibration_report_has_one_sheet_per_motor(app, client):
     asset = _asset(client, DEMO_ASSET_NAME, tag="DEMO-BCA")
     with app.state.session_factory() as session:
         seed_vibration_demo(session)
@@ -258,11 +341,22 @@ def test_vibration_report_has_tables_trends_and_spectra(app, client):
     assert (deck.slide_width, deck.slide_height) == (Inches(13.333), Inches(7.5))
     assert DEMO_ASSET_NAME.upper() in text
     assert "DATOS DE DEMOSTRACIÓN" in text
-    assert "Lecturas (mm/s)" in text and "Fuera de rango" in text
-    assert "El informe de vibraciones no trae análisis escrito" in text
-    assert "3H · horizontal lado acople bomba: 7,88 mm/s · alarma roja · +1 %" in text
-    # Una hoja por motor: 4 tendencias (puntos 1 a 4) y los espectros de los 2 puntos más críticos.
-    assert _charts(deck) == 6
+    # Tabla solo con los puntos en alarma amarilla o peor, con la alarma escrita.
+    assert "Lecturas en alarma amarilla o peor (mm/s) · color = alarma del software" in text
+    cells = _cells(deck)
+    assert "3H" in cells and "Rojo" in cells and "+1 %" in cells
+    assert "Verde" not in cells
+    # Por omisión, «Comentarios» es un recuadro en blanco para comentarios propios.
+    assert "El informe de vibraciones no trae análisis escrito" not in text
+    assert text.count("Comentarios") == 1
+    # Una sola hoja por motor (pedido del usuario el 2026-12-27): 4 tendencias, sin espectros.
+    assert _charts(deck) == 4
+    titles = [t for t in _titles(deck) if t]
+    assert titles == [
+        "Cómo leer este informe",
+        DEMO_ASSET_NAME.upper(),
+        "Resumen · condiciones globales",
+    ]
 
     none = client.post(f"{API}/units/U1/generated-reports/vibration", json={"levels": ["verde"]})
     assert none.status_code == 422 and none.json()["error"]["code"] == "empty_selection"
@@ -353,13 +447,19 @@ def test_electrical_builder_tolerates_odd_data():
     ]
     unit_rows = [("Motor raro", odd), ("Motor sin prueba", not_tested)]
     content = electrical.build(
-        "Unidad 1", motors, ["PRECAUCION", "NO TEST"], "prueba", unit_rows, ["DEMO"]
+        "Unidad 1",
+        motors,
+        ["PRECAUCION"],
+        "prueba",
+        unit_rows,
+        ["DEMO"],
+        comments="contractor",
     )
     _deck, text = _texts(content)
     assert "Texto suelto sobre el rotor en vez de lista." in text
-    # El motor sin prueba aparece en la tabla global, pero no ocupa una hoja vacía.
-    assert "MOTOR SIN PRUEBA" in text
-    assert "MOTOR SIN PRUEBA" not in _sheet_titles(_deck)
+    # El motor «No test» no ocupa una hoja vacía ni aparece en el resumen (2026-12-27).
+    assert "MOTOR SIN PRUEBA" not in text
+    assert "No test" not in text and "NO TEST" not in text
 
 
 def test_vibration_builder_tolerates_csv_like_data():
@@ -428,6 +528,6 @@ def test_vibration_builder_tolerates_csv_like_data():
     assert "Otros puntos (punto 5)" in text and "5H" in text and "1H-ACC" in text
     # Sin colores del software no se afirma que todo esté en verde.
     assert "Todas las lecturas están en alarma verde." not in text
-    assert "El informe no trae las alarmas del software" in text
-    # Tendencias de VEL RMS de los puntos 1, 2 y 5, y un solo espectro válido (2V).
-    assert _charts(deck) == 4
+    assert "el informe no trae las alarmas del software" in text
+    # Tendencias de VEL RMS de los puntos 1, 2 y 5 (sin espectros desde el 2026-12-27).
+    assert _charts(deck) == 3

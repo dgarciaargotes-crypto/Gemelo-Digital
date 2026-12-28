@@ -1,20 +1,20 @@
-"""Informe de pruebas eléctricas: resumen en diapositivas horizontales, como el de GECELCA.
+"""Informe de pruebas eléctricas de los motores (PowerPoint 16:9, horizontal).
 
-Réplica de la estructura del resumen «Pruebas predictivas motores de 6,9 kV»:
+Organización pedida por el usuario el 2026-12-27 («un informe resumido»):
 
-1. Portada OFF-LINE, pruebas realizadas OFF-LINE y condiciones globales de la unidad.
-2. Por cada motor del filtro, una hoja «Hallazgos y recomendaciones» OFF-LINE: a la
-   izquierda «Fuera de rango» y «Observaciones y análisis» de lo señalado; a la derecha
-   la tabla de ensayos con su criterio y la gráfica de tendencia con sus valores; abajo
-   la condición global.
-3. Portada ON-LINE, pruebas realizadas ON-LINE y, por motor, la hoja ON-LINE con la
-   imagen del informe original (espectro del rotor o de excentricidad) cuando existe.
+1. Portada y «Pruebas realizadas» (OFF-LINE y ON-LINE).
+2. **Primera parte, OFF-LINE**, y **segunda parte, ON-LINE**, cada una con su portada y
+   **una sola hoja por motor**: la tabla con solo los ensayos señalados (condición de la
+   contratista fuera de Normal o valor fuera del criterio del informe), debajo las
+   gráficas de los históricos del anexo y, a la derecha, el recuadro «Comentarios»
+   (recuadro en blanco o texto de la contratista) y la condición global.
+3. **Resumen de la unidad:** motores fuera de Normal según la contratista y los demás.
 
 No recalcula la condición: es la que declara la contratista (AGENTS 40). «Fuera de
 rango» lleva dos marcas que nunca se mezclan: la condición de la contratista distinta de
 Normal y el valor fuera del criterio de aceptación que el propio informe declara junto al
-ensayo (cálculo determinista, AGENTS 12). «Observaciones y análisis» transcribe el texto
-de la contratista, solo de los ensayos señalados.
+ensayo (cálculo determinista, AGENTS 12). Con «Comentarios de la contratista», el
+recuadro transcribe el texto de la contratista, solo de los ensayos señalados.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.reports.pptx_kit import BLUE, GRAY, ChartSpec, fmt_date, fmt_number
-from app.reports.slides import MARGIN, Slides, W, split_sentences
+from app.reports.slides import MARGIN, H, Slides, W, split_sentences
 
 LEVEL_LABEL = {
     "NORMAL": "Normal",
@@ -564,85 +564,6 @@ def observations(data: dict[str, Any], groups: list[str], online: bool) -> list[
     ]
 
 
-def _history_chart(
-    points: Any,
-    title: str,
-    unit: str,
-    reference: tuple[str, float] | None,
-    number_format: str = "0.00",
-) -> ChartSpec | None:
-    usable = [
-        p for p in _as_list(points) if isinstance(p, dict) and _number(p.get("valor")) is not None
-    ]
-    if len(usable) < 2:
-        return None
-    return ChartSpec(
-        title=title,
-        kind="line",
-        categories=[
-            f"{p.get('etiqueta') or fmt_date(p.get('fecha'))} {p.get('empresa') or ''}".strip()
-            for p in usable
-        ],
-        series=[("Valor", [_number(p["valor"]) for p in usable], BLUE, None)],
-        references=[reference] if reference else [],
-        y_title=unit,
-        number_format=number_format,
-    )
-
-
-def _offline_chart(data: dict[str, Any], groups: list[str]) -> ChartSpec | None:
-    annexes = data.get("anexos") if isinstance(data.get("anexos"), dict) else {}
-    ip = _history_chart(
-        dig(annexes, ("resistencia_aislamiento", "historico_ip")),
-        "Comparativo histórico del índice de polarización (IP)",
-        "IP",
-        ("Valor mínimo recomendado (informe): 2,0", 2.0),
-    )
-    fp = _history_chart(
-        dig(annexes, ("factor_potencia", "historico_fp_2kv")),
-        "Comparativo histórico del factor de potencia @ 2 kV",
-        "% FP",
-        ("Máximo recomendado (informe): 1,5 %", 1.5),
-    )
-    if "fp_tan_delta" in groups and fp:
-        return fp
-    return ip or fp
-
-
-def _online_chart(data: dict[str, Any], groups: list[str]) -> ChartSpec | None:
-    annexes = data.get("anexos") if isinstance(data.get("anexos"), dict) else {}
-    fpp = _history_chart(
-        dig(annexes, ("rotor", "historico_fpp_db")),
-        "Análisis de tendencias · evaluación del rotor Fpp – Δ(dB)",
-        "dB",
-        ("Nivel de observación (informe): −54 dB", -54.0),
-        "0.0",
-    )
-    current = _history_chart(
-        dig(annexes, ("potencia", "historico_corriente")),
-        "Histórico del desbalance de corriente",
-        "%",
-        ("Máximo recomendado (informe): 7 %", 7.0),
-    )
-    if "circuito_potencia" in groups and current:
-        return current
-    return fpp or current
-
-
-ONLINE_IMAGES = {"rotor": "espectro_rotor", "air_gap": "espectro_excentricidad"}
-
-
-def _online_image(motor: MotorEntry, groups: list[str]) -> dict[str, Any] | None:
-    for group in groups:
-        key = ONLINE_IMAGES.get(group)
-        found = next(
-            (i for i in motor.images if isinstance(i, dict) and i.get("clave") == key), None
-        )
-        if found:
-            return found
-    return None
-
-
 def _table_rows(data: dict[str, Any], rows: tuple[Row, ...]):
     """Filas de la tabla: el resultado fuera del criterio va en rojo con «▲»; la condición,
     con el color de su nivel. Son dos marcas distintas y cada una tiene su columna."""
@@ -673,157 +594,380 @@ def _table_rows(data: dict[str, Any], rows: tuple[Row, ...]):
     return table, fills, merge, any(outside for *_, outside in results)
 
 
+def flagged_rows(data: dict[str, Any], rows: tuple[Row, ...]) -> tuple[Row, ...]:
+    """Filas que se muestran en la tabla (pedido del usuario el 2026-12-27): solo los
+    ensayos cuyo grupo la contratista no declara en Normal (Observación, Precaución o
+    Severo) o cuyo valor sale del criterio de aceptación que declara el informe."""
+
+    return tuple(
+        row for row in rows if dig(data, row.cond) in FLAGGED or outside_criterion(data, row)
+    )
+
+
 # --- Hojas ----------------------------------------------------------------------
+# Orden pedido por el usuario el 2026-12-27: primera parte OFF-LINE y segunda parte
+# ON-LINE, con una sola hoja por motor en cada parte (tabla de lo señalado, gráficas y
+# recuadro de comentarios). Al final, el resumen de la unidad: qué motores están fuera
+# de Normal según la contratista y cuáles no.
 
-LEFT_W = 4.75
-RIGHT_X = MARGIN + LEFT_W + 0.35
-RIGHT_W = W - MARGIN - RIGHT_X
+MODES = (("offline", "OFF-LINE"), ("online", "ON-LINE"))
+# Aire de cada fila de las tablas (pulgadas), para leerlas con comodidad (como en trafos).
+_ROW_AIR = 0.12
+# Ancho de la columna derecha: «Comentarios» y la condición global.
+SIDE_W = 3.6
 
 
-def _motor_sheet(
-    deck: Slides, motor: MotorEntry, mode: str, image_loader: Callable[[str], bytes | None] | None
-) -> None:
+@dataclass(frozen=True)
+class History:
+    """Histórico que trae el anexo del informe para un ensayo, con su criterio."""
+
+    path: tuple[str, ...]
+    title: str
+    unit: str
+    reference: tuple[str, float]
+    criterion: str
+    number_format: str = "0.00"
+
+
+HISTORIES = {
+    "offline": (
+        History(
+            ("factor_potencia", "historico_fp_2kv"),
+            "Factor de potencia @ 2 kV · histórico",
+            "% FP",
+            ("Máximo recomendado (informe): 1,5 %", 1.5),
+            "Máx. 1,5 %",
+        ),
+        History(
+            ("resistencia_aislamiento", "historico_ip"),
+            "Índice de polarización (IP) · histórico",
+            "IP",
+            ("Valor mínimo recomendado (informe): 2,0", 2.0),
+            "IP ≥ 2,0",
+        ),
+    ),
+    "online": (
+        History(
+            ("rotor", "historico_fpp_db"),
+            "Evaluación del rotor Fpp – Δ(dB) · histórico",
+            "dB",
+            ("Nivel de observación (informe): −54 dB", -54.0),
+            "≥ 54 dB",
+            "0.0",
+        ),
+        History(
+            ("potencia", "historico_corriente"),
+            "Desbalance de corriente · histórico",
+            "%",
+            ("Máximo recomendado (informe): 7 %", 7.0),
+            "Máx. 7 %",
+        ),
+    ),
+}
+
+
+def _point_label(point: dict[str, Any]) -> str:
+    return f"{point.get('etiqueta') or fmt_date(point.get('fecha'))} {point.get('empresa') or ''}".strip()
+
+
+def _history(data: dict[str, Any], item: History) -> tuple[ChartSpec, str] | None:
+    """Gráfica del histórico y su pie («Último: …· Criterio del informe: …»)."""
+
+    annexes = data.get("anexos") if isinstance(data.get("anexos"), dict) else {}
+    usable = [
+        p
+        for p in _as_list(dig(annexes, item.path))
+        if isinstance(p, dict) and _number(p.get("valor")) is not None
+    ]
+    if len(usable) < 2:
+        return None
+    values = [_number(p["valor"]) for p in usable]
+    digits = len(item.number_format.split(".")[1]) if "." in item.number_format else 0
+    spec = ChartSpec(
+        title=item.title,
+        kind="line",
+        categories=[_point_label(p) for p in usable],
+        series=[("Valor", values, BLUE, None)],
+        references=[item.reference],
+        y_title=item.unit,
+        number_format=item.number_format,
+        title_size=11,
+        text_size=9,
+    )
+    last = usable[-1]
+    unit = "" if item.unit in ("IP", "% FP") else f" {item.unit}"
+    caption = (
+        f"Último: {fmt_number(values[-1], digits)}{unit} ({_point_label(last)}) · "
+        f"Criterio del informe: {item.criterion}"
+    )
+    return spec, caption
+
+
+def _mode_heading(data: dict[str, Any], mode: str) -> str:
+    """«PRUEBAS OFF-LINE · 06/10/2026»; sin fecha en el informe, solo el modo."""
+
+    date = data.get("fecha_online" if mode == "online" else "fecha_offline")
+    heading = f"PRUEBAS {dict(MODES)[mode]}"
+    return f"{heading} · {fmt_date(date)}" if date else heading
+
+
+def _subtitle(motor: MotorEntry, mode: str) -> str:
+    return f"{motor.name.upper()} · {_mode_heading(motor.data, mode)}"
+
+
+def _executed(data: dict[str, Any], mode: str) -> bool:
+    executed = data.get("ejecutados") if isinstance(data.get("ejecutados"), dict) else {}
+    return bool(executed.get(mode, True))
+
+
+def _motor_sheet(deck: Slides, motor: MotorEntry, mode: str, comments: str = "own") -> None:
+    """Una sola hoja por motor y por modo (pedido del usuario el 2026-12-27, «un informe
+    resumido»): la tabla con solo los ensayos señalados, debajo las gráficas del histórico
+    y, a la derecha, el recuadro «Comentarios» y la condición global.
+
+    `comments`: «own» deja el recuadro en blanco para escribir; «contractor» transcribe
+    el texto de la contratista de los grupos señalados del modo.
+    """
+
     data = motor.data
     online = mode == "online"
-    mode_title = "ON-LINE" if online else "OFF-LINE"
-    rows = ONLINE_ROWS if online else OFFLINE_ROWS
+    title = dict(MODES)[mode]
     level = data.get("condicion_global")
     conflict = global_conflict(data)
     note = (
-        f"El informe se contradice: sección 8 {label(level)}, {source_name(conflict[1])} {label(conflict[0])}. Se muestran las dos."
+        f"El informe se contradice: sección 8 {label(level)}, {source_name(conflict[1])} "
+        f"{label(conflict[0])}. Se muestran las dos."
         if conflict
         else ""
     )
-    top = deck.sheet("HALLAZGOS Y RECOMENDACIONES", motor.name.upper(), note)
-    executed = data.get("ejecutados") if isinstance(data.get("ejecutados"), dict) else {}
-    marks = out_of_range(data, rows)
-    groups = [group for group, _ in marks]
-    date = fmt_date(data.get("fecha_online" if online else "fecha_offline"))
+    top = deck.sheet(motor.name.upper(), _mode_heading(data, mode), note)
+    left_w = W - 2 * MARGIN - SIDE_W - 0.3
+    side_x = MARGIN + left_w + 0.3
+    bottom = 6.75
+
+    # Tabla: todas sus columnas, solo los ensayos señalados.
+    all_rows = ONLINE_ROWS if online else OFFLINE_ROWS
+    table_rows, fills, merge, any_outside = _table_rows(data, flagged_rows(data, all_rows))
+    empty: set[int] = set()
+    if not table_rows:
+        table_rows = [
+            [
+                f"Ningún ensayo {title} queda fuera del criterio del informe ni tiene una "
+                "condición distinta de Normal según la contratista.",
+                "",
+                "",
+                "",
+                "",
+            ]
+        ]
+        empty = {0}
+    charts = [found for item in HISTORIES[mode] if (found := _history(data, item))]
+    note_h = 0.26 if any_outside else 0.0
+    # La tabla manda, pero deja a las gráficas al menos 2,2 pulgadas de alto.
+    table_max = bottom - top - note_h - (2.3 if charts else 0.0)
+    used = deck.table_at(
+        MARGIN,
+        top,
+        left_w,
+        table_max,
+        [
+            "Zona de falla",
+            "Ensayo",
+            "Criterio de aceptación (informe)",
+            "Resultado",
+            "Condición (contratista)",
+        ],
+        table_rows,
+        [1.3, 2.4, 1.9, 1.3, 1.5],
+        fills=fills,
+        size=12,
+        merge_key=None if empty else merge,
+        group_rows=empty,
+        padding=0.04,
+        center={0, 2, 3, 4},
+        highlight={3},
+        rules=True,
+        strong={1},
+    )
+    y = top + used + 0.04
+    if any_outside:
+        deck._text(
+            deck.slide,
+            MARGIN,
+            y,
+            left_w,
+            0.22,
+            "▲ en rojo: resultado fuera del criterio de aceptación que declara el informe. "
+            "No es una condición: la condición es la que declara la contratista.",
+            8,
+            GRAY,
+            italic=True,
+        )
+        y += note_h
+
+    # Gráficas del histórico, lado a lado, con el último valor y el criterio debajo.
+    if charts:
+        y += 0.08
+        height = bottom - y
+        gap = 0.25
+        width = (left_w - gap * (len(charts) - 1)) / len(charts)
+        caption_h = 0.3
+        for index, (spec, caption) in enumerate(charts):
+            x = MARGIN + index * (width + gap)
+            deck.chart_at(spec, x, y, width, height - caption_h)
+            deck.text_at(
+                x + 0.05, y + height - caption_h, width - 0.1, caption_h, [(caption, False)], 9, 7
+            )
+
+    # Derecha: «Comentarios» y, abajo, la condición global.
+    side_h = H - 1.4 - top
+    if comments == "contractor":
+        groups = [group for group, _ in out_of_range(data, all_rows)]
+        notes: list[tuple[str, bool]] = [("Comentarios de la contratista", False)]
+        notes += [(f"{names}: {text}", False) for names, text in observations(data, groups, online)]
+        if len(notes) == 1:
+            notes.append(("Ningún ensayo señalado: no hay observaciones que transcribir.", False))
+        deck.text_at(side_x, top, SIDE_W, side_h, notes, largest=11, smallest=8, headings={0})
+    else:
+        deck.comment_box(side_x, top, SIDE_W, side_h, "Comentarios")
+    deck.status_badge(label(level).upper(), level, "Condición global (contratista)")
+
+    # La fuente, al pie de la hoja y en letra pequeña (pedido del usuario).
     pages = _as_list(dig(data, ("informe", "paginas")))
     source = f"{motor.report_label}" + (f", págs. {pages[0]}–{pages[-1]}" if pages else "")
-
-    paragraphs: list[tuple[str, bool]] = []
-    headings: set[int] = set()
-    if not executed.get(mode, True):
-        paragraphs.append((f"No se ejecutaron pruebas {mode_title} en esta campaña.", False))
-    else:
-        headings.add(len(paragraphs))
-        paragraphs.append(("Fuera de rango", False))
-        if marks:
-            paragraphs += [(line, True) for _group, lines in marks for line in lines]
-        else:
-            paragraphs.append(
-                (
-                    f"Ningún ensayo {mode_title} queda fuera del criterio del informe ni tiene "
-                    "una condición distinta de Normal según la contratista.",
-                    False,
-                )
-            )
-            if level in FLAGGED:
-                other = "OFF-LINE" if online else "ON-LINE"
-                paragraphs.append(
-                    (
-                        f"El estado de {label(level).lower()} está asociado a las pruebas {other}.",
-                        False,
-                    )
-                )
-        notes = observations(data, groups, online)
-        if notes:
-            headings.add(len(paragraphs))
-            paragraphs.append(("Observaciones y análisis (texto de la contratista)", False))
-            paragraphs += [(f"{names}: {text}", False) for names, text in notes]
-        recommendations = _texts(data.get("recomendaciones"))
-        if online and recommendations and level in FLAGGED:
-            headings.add(len(paragraphs))
-            paragraphs.append(("Recomendación", False))
-            paragraphs.append((recommendations[0], False))
-    deck._text(
-        deck.slide, MARGIN, top, LEFT_W, 0.28, f"PRUEBAS {mode_title} · {date}", 11, BLUE, bold=True
-    )
-    deck.text_at(
-        MARGIN,
-        top + 0.34,
-        LEFT_W,
-        6.85 - (top + 0.34) - 0.75,
-        paragraphs,
-        largest=12.5,
-        smallest=8.5,
-        headings=headings,
-    )
     deck._text(
         deck.slide,
         MARGIN,
-        6.4,
-        LEFT_W,
-        0.4,
+        6.8,
+        left_w,
+        0.2,
         f"Fuente: {source}. Condición declarada por la contratista.",
-        8,
+        7.5,
         GRAY,
         italic=True,
     )
 
-    # Derecha: imagen del informe (ON-LINE) o tabla de ensayos, y la tendencia de lo que falla.
-    right_top = top
-    picture = _online_image(motor, groups) if online else None
-    content = (
-        image_loader(picture["storage_key"])
-        if image_loader and picture and picture.get("storage_key")
-        else None
+
+def _part_cover(deck: Slides, mode: str, unit_name: str, count: int) -> None:
+    """Portada de cada parte: primero OFF-LINE y luego ON-LINE."""
+
+    online = mode == "online"
+    deck.cover_wide(
+        [
+            f"Pruebas {dict(MODES)[mode]}",
+            f"{'Segunda' if online else 'Primera'} parte · motor "
+            f"{'en servicio' if online else 'detenido'}",
+            unit_name,
+        ],
+        [f"{count} {'motor' if count == 1 else 'motores'}, una hoja por motor"],
     )
-    if content:
-        deck.image_at(
-            content,
-            RIGHT_X,
-            right_top,
-            RIGHT_W,
-            2.7,
-            caption=f"{picture.get('titulo', 'Imagen')} · informe de la contratista, pág. {picture.get('pagina')}",
+
+
+def _tests_sheet(deck: Slides) -> None:
+    top = deck.sheet(
+        "Pruebas realizadas", "OFF-LINE (motor detenido) y ON-LINE (motor en servicio)"
+    )
+    width = (W - 2 * MARGIN - 0.5) / 2
+    for index, (title, tests) in enumerate(
+        (("OFF-LINE", OFFLINE_TESTS), ("ON-LINE", ONLINE_TESTS))
+    ):
+        deck.text_at(
+            MARGIN + index * (width + 0.5),
+            top + 0.1,
+            width,
+            6.85 - top,
+            [(title, False)] + [(f"{name}: {text}", True) for name, text in tests],
+            largest=14,
+            smallest=9,
+            headings={0},
         )
-        right_top += 2.8
-    else:
-        table_rows, fills, merge, any_outside = _table_rows(data, rows)
-        used = deck.table_at(
-            RIGHT_X,
-            right_top,
-            RIGHT_W,
-            2.95,
-            [
-                "Zona de falla",
-                "Ensayo",
-                "Criterio de aceptación (informe)",
-                "Resultado",
-                "Condición (contratista)",
-            ],
-            table_rows,
-            [1.25, 2.2, 1.85, 1.05, 1.3],
-            fills=fills,
-            size=8,
-            merge_key=merge,
-            align_right={3},
-            title=f"Modo {mode_title} · resultados, criterio del informe y condición de la contratista",
-        )
-        right_top += used + 0.04
-        if any_outside:
-            deck._text(
-                deck.slide,
-                RIGHT_X,
-                right_top,
-                RIGHT_W,
-                0.22,
-                "▲ en rojo: resultado fuera del criterio de aceptación que declara el informe. "
-                "No es una condición: la condición es la que declara la contratista.",
-                7.5,
-                GRAY,
-                italic=True,
+
+
+def _flagged(data: dict[str, Any]) -> bool:
+    conflict = global_conflict(data)
+    return data.get("condicion_global") in FLAGGED or bool(conflict and conflict[0] in FLAGGED)
+
+
+def _unit_summary(
+    deck: Slides, unit_name: str, unit_rows: list[tuple[str, dict[str, Any]]]
+) -> None:
+    """Resumen final, como el de los transformadores: a la izquierda los motores fuera de
+    Normal según la contratista y a la derecha los que están en Normal. Los motores «No
+    test» y «No aplica» no se listan (pedido del usuario el 2026-12-27)."""
+
+    top = deck.sheet(
+        "Resumen · condiciones globales", f"{unit_name} · condición declarada por la contratista"
+    )
+    outside: list[list[str]] = []
+    outside_codes: list[str | None] = []
+    inside: list[list[str]] = []
+    inside_codes: list[str | None] = []
+    conflicts = False
+    for index, (name, data) in enumerate(unit_rows, start=1):
+        level = data.get("condicion_global")
+        conflict = global_conflict(data)
+        if _flagged(data):
+            conflicts = conflicts or bool(conflict)
+            outside.append(
+                [
+                    f"{index:02d}.",
+                    name.upper(),
+                    label(level).upper(),
+                    f"Listado 7.1: {label(conflict[0])}" if conflict else "",
+                ]
             )
-            right_top += 0.24
-        right_top += 0.06
-    chart = _online_chart(data, groups) if online else _offline_chart(data, groups)
-    if chart:
-        chart_h = min(2.65, 6.85 - right_top - 0.05)
-        if chart_h > 1.4:
-            deck.chart_at(chart, RIGHT_X, right_top, RIGHT_W - 3.2, chart_h)
-    deck.status_badge(label(level).upper(), level, "Condición global (contratista)")
+            outside_codes.append(level)
+        elif level not in ("NO TEST", "NO APLICA"):
+            inside.append([f"{index:02d}.", name.upper(), label(level).upper()])
+            inside_codes.append(level)
+    out_headers = ["No", "Motor", "Condición global"]
+    out_widths = [0.55, 3.1, 1.6]
+    if conflicts:
+        out_headers.append("Contradicción del informe")
+        out_widths.append(1.5)
+    else:
+        outside = [row[:3] for row in outside]
+    if not outside:
+        outside = [["", "Ningún motor.", ""] + ([""] if conflicts else [])]
+        outside_codes = [None]
+    in_headers = ["No", "Motor", "Condición global"]
+    in_widths = [0.55, 3.1, 1.6]
+    rows_in = inside or [["", "Ningún motor.", ""]]
+    codes_in = inside_codes or [None]
+    gap = 0.35
+    left_w = 6.6 if conflicts else 5.9
+    right_w = W - 2 * MARGIN - left_w - gap
+    height = 6.85 - top
+    out_title = "Fuera de Normal según la contratista"
+    in_title = "Normal según la contratista"
+    font = min(
+        deck.table_font(left_w, height, out_headers, outside, out_widths, 13, out_title, _ROW_AIR),
+        deck.table_font(right_w, height, in_headers, rows_in, in_widths, 13, in_title, _ROW_AIR),
+    )
+    for left, width, headers, rows, widths, codes, title in (
+        (MARGIN, left_w, out_headers, outside, out_widths, outside_codes, out_title),
+        (MARGIN + left_w + gap, right_w, in_headers, rows_in, in_widths, codes_in, in_title),
+    ):
+
+        def fills(r: int, c: int, _t: str, codes: list[str | None] = codes) -> str | None:
+            return codes[r] if c == 2 else None
+
+        deck.table_at(
+            left,
+            top + 0.05,
+            width,
+            height,
+            headers,
+            rows,
+            widths,
+            fills=fills,
+            size=font,
+            title=title,
+            padding=_ROW_AIR,
+            center={0, 2, 3},
+            rules=True,
+            strong={1},
+        )
 
 
 def build(
@@ -834,78 +978,37 @@ def build(
     unit_rows: list[tuple[str, dict[str, Any]]],
     sources: list[str],
     image_loader: Callable[[str], bytes | None] | None = None,
+    comments: str = "own",
 ) -> bytes:
-    """`motors`: los del filtro (hojas de hallazgos). `unit_rows`: todos los de la unidad (nombre, datos)."""
+    """`motors`: los del filtro (una hoja por modo cada uno). `unit_rows`: todos los de la
+    unidad (nombre, datos). `image_loader` ya no se usa: la hoja única no tiene espacio para
+    la imagen del espectro (2026-12-27); se conserva por compatibilidad con el servicio."""
 
     deck = Slides(f"Gemelo Digital · {unit_name} · Pruebas eléctricas")
     included = ", ".join(label(level) for level in LEVEL_ORDER if level in levels)
+    deck.cover_wide(
+        [
+            "Informe de pruebas eléctricas",
+            "Motores de media tensión · OFF-LINE y ON-LINE",
+            unit_name,
+        ],
+        [
+            "Central Termoguajira",
+            f"Alcance: {scope}",
+            f"Condiciones incluidas: {included}",
+            f"Fuente: {'; '.join(sources)}",
+        ],
+    )
+    _tests_sheet(deck)
+    # Primera parte OFF-LINE y segunda ON-LINE; una hoja por motor en cada una.
     tested = [m for m in motors if not not_tested(m.data)]
-
-    for mode, tests in (("offline", OFFLINE_TESTS), ("online", ONLINE_TESTS)):
-        title = "OFF-LINE" if mode == "offline" else "ON-LINE"
-        deck.cover_wide(
-            ["RESUMEN", "PRUEBAS PREDICTIVAS", "MOTORES DE MEDIA TENSIÓN", title],
-            [
-                f"{unit_name} · Central Termoguajira",
-                f"Alcance: {scope}",
-                f"Condiciones incluidas: {included}",
-                f"Fuente: {'; '.join(sources)}",
-            ]
-            if mode == "offline"
-            else [f"{unit_name} · Central Termoguajira"],
-        )
-        top = deck.sheet("PRUEBAS REALIZADAS", title)
-        deck.text_at(
-            1.0,
-            top + 0.2,
-            W - 2.0,
-            6.7 - top,
-            [(f"{name}: {text}", True) for name, text in tests],
-            largest=15,
-            smallest=10,
-        )
-        if mode == "offline":
-            _global_conditions(deck, unit_name, unit_rows)
-        for motor in tested:
-            _motor_sheet(deck, motor, mode, image_loader)
+    for mode, _title in MODES:
+        shown = [m for m in tested if _executed(m.data, mode)]
+        if not shown:
+            continue
+        _part_cover(deck, mode, unit_name, len(shown))
+        for motor in shown:
+            _motor_sheet(deck, motor, mode, comments)
+    _unit_summary(deck, unit_name, unit_rows)
     deck.closing()
     return deck.save()
-
-
-def _global_conditions(
-    deck: Slides, unit_name: str, unit_rows: list[tuple[str, dict[str, Any]]]
-) -> None:
-    top = deck.sheet("CONDICIONES GLOBALES")
-    rows = []
-    notes = []
-    for index, (name, data) in enumerate(unit_rows, start=1):
-        conflict = global_conflict(data)
-        notes.append(conflict)
-        rows.append(
-            [
-                f"{index:02d}.",
-                name.upper(),
-                label(data.get("condicion_global")).upper(),
-                f"Listado 7.1: {label(conflict[0])}" if conflict else "",
-            ]
-        )
-    has_notes = any(notes)
-    headers = ["No", f"Listado de motores intervenidos – {unit_name}", "Condición global del motor"]
-    widths = [0.6, 5.4, 2.4]
-    if has_notes:
-        headers.append("Contradicción del informe")
-        widths.append(2.0)
-    else:
-        rows = [r[:3] for r in rows]
-    width = 8.4 if not has_notes else 10.4
-    deck.table_at(
-        (W - width) / 2,
-        top,
-        width,
-        6.85 - top,
-        headers,
-        rows,
-        widths,
-        fills=lambda r, c, _t: unit_rows[r][1].get("condicion_global") if c == 2 else None,
-        size=9,
-    )

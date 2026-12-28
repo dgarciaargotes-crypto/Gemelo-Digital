@@ -263,7 +263,7 @@ export function TransformerReportDialog({
   )
 }
 
-/** Botón «Generar informe» de la página del transformador. */
+/** Botón «Generar informe resumen» de la página del transformador. */
 export function TransformerReportButton({
   detail,
   samples,
@@ -275,7 +275,7 @@ export function TransformerReportButton({
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)} disabled={!samples.length}>
-        Generar informe
+        Generar informe resumen
       </Button>
       <TransformerReportDialog
         open={open}

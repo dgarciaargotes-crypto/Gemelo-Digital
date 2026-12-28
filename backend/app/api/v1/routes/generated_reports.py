@@ -49,6 +49,9 @@ class GenerateRequest(BaseModel):
     levels: list[Annotated[str, Field(max_length=20)]] | None = Field(default=None, max_length=10)
     # Solo eléctricas: una campaña concreta; vacío = prueba más reciente de cada motor.
     report_id: str | None = Field(default=None, max_length=36)
+    # «Observaciones y análisis»: recuadro en blanco para comentarios propios («own») o el
+    # texto de la contratista («contractor»). Pedido del usuario el 2026-12-27.
+    comments: Literal["own", "contractor"] = "own"
 
 
 def _pptx(content: bytes, filename: str) -> Response:
@@ -96,6 +99,7 @@ def generate_electrical(
         report_id=payload.report_id,
         actor=actor.identifier,
         storage=request.app.state.storage,
+        comments=payload.comments,
     )
     return _pptx(content, filename)
 
@@ -110,6 +114,11 @@ def generate_vibration(
     unit_code: str, payload: GenerateRequest, db: DbSession, actor: ActorInfo
 ) -> Response:
     content, filename = service.build_vibration(
-        db, unit_code, asset_ids=payload.asset_ids, levels=payload.levels, actor=actor.identifier
+        db,
+        unit_code,
+        asset_ids=payload.asset_ids,
+        levels=payload.levels,
+        actor=actor.identifier,
+        comments=payload.comments,
     )
     return _pptx(content, filename)

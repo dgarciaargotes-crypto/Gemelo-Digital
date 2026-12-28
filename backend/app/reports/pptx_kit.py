@@ -152,7 +152,9 @@ def _bullet(paragraph, char: str = "•", indent_in: float = 0.18) -> None:
     bullet.set("char", char)
 
 
-def _label_values(series, values: list, mask: list[bool] | None, number_format: str) -> None:
+def _label_values(
+    series, values: list, mask: list[bool] | None, number_format: str, size: float = 7
+) -> None:
     """Escribe el valor sobre los puntos de una serie de líneas.
 
     Sin máscara rotula todos los puntos con el número vivo de la gráfica (se actualiza si
@@ -165,7 +167,7 @@ def _label_values(series, values: list, mask: list[bool] | None, number_format: 
         labels.number_format = number_format
         labels.number_format_is_linked = False
         labels.position = XL_LABEL_POSITION.ABOVE
-        labels.font.size = Pt(7)
+        labels.font.size = Pt(size)
         labels.font.name = CHART_FONT
         labels.font.color.rgb = TEXT
         return
@@ -177,7 +179,7 @@ def _label_values(series, values: list, mask: list[bool] | None, number_format: 
         label.has_text_frame = True
         label.text_frame.text = fmt_number(values[point], digits)
         label.position = XL_LABEL_POSITION.ABOVE
-        _set_run(label.text_frame.paragraphs[0].runs[0], 7, TEXT, bold=True, font=CHART_FONT)
+        _set_run(label.text_frame.paragraphs[0].runs[0], size, TEXT, bold=True, font=CHART_FONT)
 
 
 def _merge_down(table, first: int, last: int, column: int) -> None:
@@ -244,6 +246,8 @@ class ChartSpec:
     # Paso del eje de valores y su formato; None: automático y `number_format`.
     y_major: float | None = None
     axis_format: str | None = None
+    # Letra de ejes, leyenda y valores (pt); más grande en las gráficas de hoja completa.
+    text_size: float = 7
 
 
 class Deck:
@@ -678,7 +682,7 @@ class Deck:
         )
         chart = graphic.chart
         chart.font.name = CHART_FONT
-        chart.font.size = Pt(7)
+        chart.font.size = Pt(spec.text_size)
         chart.has_title = True
         chart.chart_title.text_frame.text = spec.title
         title_run = chart.chart_title.text_frame.paragraphs[0].runs[0]
@@ -687,11 +691,11 @@ class Deck:
         if spec.legend:
             chart.legend.position = XL_LEGEND_POSITION.BOTTOM
             chart.legend.include_in_layout = False
-            chart.legend.font.size = Pt(7)
+            chart.legend.font.size = Pt(spec.text_size)
         value_axis = chart.value_axis
         value_axis.has_major_gridlines = True
         value_axis.major_gridlines.format.line.color.rgb = LIGHT_GRAY
-        value_axis.tick_labels.font.size = Pt(7)
+        value_axis.tick_labels.font.size = Pt(spec.text_size)
         value_axis.tick_labels.number_format = spec.axis_format or spec.number_format
         if spec.y_major:
             value_axis.major_unit = spec.y_major
@@ -700,10 +704,13 @@ class Deck:
             value_axis.has_title = True
             value_axis.axis_title.text_frame.text = spec.y_title
             _set_run(
-                value_axis.axis_title.text_frame.paragraphs[0].runs[0], 7, GRAY, font=CHART_FONT
+                value_axis.axis_title.text_frame.paragraphs[0].runs[0],
+                spec.text_size,
+                GRAY,
+                font=CHART_FONT,
             )
         category_axis = chart.category_axis
-        category_axis.tick_labels.font.size = Pt(7)
+        category_axis.tick_labels.font.size = Pt(spec.text_size)
         # Con valores negativos (dB) las etiquetas quedarían arriba: siempre al pie.
         category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
         if spec.kind == "line" and spec.tick_skip and spec.tick_skip > 1:
@@ -715,7 +722,10 @@ class Deck:
             category_axis.has_title = True
             category_axis.axis_title.text_frame.text = spec.x_title
             _set_run(
-                category_axis.axis_title.text_frame.paragraphs[0].runs[0], 7, GRAY, font=CHART_FONT
+                category_axis.axis_title.text_frame.paragraphs[0].runs[0],
+                spec.text_size,
+                GRAY,
+                font=CHART_FONT,
             )
 
         plot = chart.plots[0]
@@ -730,11 +740,13 @@ class Deck:
                     if spec.label_masks is None
                     else (spec.label_masks[index] if index < len(spec.label_masks) else [])
                 )
-                _label_values(series, values, mask, spec.number_format)
-            series.format.line.width = Pt(1.5 if spec.kind == "line" else 1.0)
+                _label_values(series, values, mask, spec.number_format, spec.text_size)
+            series.format.line.width = Pt(
+                (1.5 if spec.text_size <= 7 else 2.25) if spec.kind == "line" else 1.0
+            )
             if spec.kind == "line":
                 series.marker.style = XL_MARKER_STYLE.CIRCLE
-                series.marker.size = 6
+                series.marker.size = 6 if spec.text_size <= 7 else 9
                 series.marker.format.fill.solid()
                 series.marker.format.fill.fore_color.rgb = color
                 series.marker.format.line.color.rgb = color
@@ -743,7 +755,7 @@ class Deck:
                         continue
                     marker = series.points[point].marker
                     marker.style = XL_MARKER_STYLE.CIRCLE
-                    marker.size = 7
+                    marker.size = 7 if spec.text_size <= 7 else 10
                     marker.format.fill.solid()
                     marker.format.fill.fore_color.rgb = fill
                     marker.format.line.color.rgb = color
@@ -761,7 +773,9 @@ class Deck:
                 label.has_text_frame = True
                 label.text_frame.text = spec.references[offset][0]
                 label.position = XL_LABEL_POSITION.RIGHT
-                _set_run(label.text_frame.paragraphs[0].runs[0], 7, GRAY, font=CHART_FONT)
+                _set_run(
+                    label.text_frame.paragraphs[0].runs[0], spec.text_size, GRAY, font=CHART_FONT
+                )
 
     # --- cierre ----------------------------------------------------------------
 

@@ -27,7 +27,8 @@ from app.services import electrical_reports as electrical_service
 from app.services import vibration_reports as vibration_service
 from app.storage.base import StorageProvider
 
-ELECTRICAL_LEVELS = ("NORMAL", "OBSERVACION", "PRECAUCION", "SEVERO", "NO TEST", "NO APLICA")
+# Sin «No test» ni «No aplica» (pedido del usuario el 2026-12-27): no entran al informe.
+ELECTRICAL_LEVELS = ("NORMAL", "OBSERVACION", "PRECAUCION", "SEVERO")
 VIBRATION_LEVELS = ("verde", "amarillo", "naranja", "rojo", "sin_dato")
 PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
@@ -169,6 +170,7 @@ def build_electrical(
     report_id: str | None,
     actor: str,
     storage: StorageProvider | None = None,
+    comments: str = "own",
 ) -> tuple[bytes, str]:
     unit = _unit(session, unit_code)
     chosen = _check_levels(levels, ELECTRICAL_LEVELS)
@@ -207,9 +209,25 @@ def build_electrical(
     single = asset_ids is not None and len(asset_ids) == 1
     scope = _scope(len(motors), unit, single, motors[0].name, report_id)
     content = electrical_pptx.build(
-        unit.name, motors, chosen, scope, unit_rows, sources, _image_loader(storage)
+        unit.name,
+        motors,
+        chosen,
+        scope,
+        unit_rows,
+        sources,
+        _image_loader(storage),
+        comments=comments,
     )
-    _audit(session, unit, "electrical", actor, [m.asset_id for m in motors], chosen, report_id)
+    _audit(
+        session,
+        unit,
+        "electrical",
+        actor,
+        [m.asset_id for m in motors],
+        chosen,
+        report_id,
+        comments,
+    )
     return content, _filename(
         "Informe pruebas eléctricas", unit, motors[0].name if single else None
     )
@@ -285,6 +303,7 @@ def build_vibration(
     asset_ids: list[str] | None,
     levels: list[str] | None,
     actor: str,
+    comments: str = "own",
 ) -> tuple[bytes, str]:
     unit = _unit(session, unit_code)
     chosen = _check_levels(levels, VIBRATION_LEVELS)
@@ -320,9 +339,9 @@ def build_vibration(
     single = asset_ids is not None and len(asset_ids) == 1
     scope = _scope(len(entries), unit, single, entries[0].name, None)
     content = vibration_pptx.build(
-        unit.name, entries, chosen, scope, sources, demo, unit_entries=everyone
+        unit.name, entries, chosen, scope, sources, demo, unit_entries=everyone, comments=comments
     )
-    _audit(session, unit, "vibration", actor, [e.asset_id for e in entries], chosen, None)
+    _audit(session, unit, "vibration", actor, [e.asset_id for e in entries], chosen, None, comments)
     return content, _filename(
         "Informe pruebas de vibraciones", unit, entries[0].name if single else None
     )
@@ -360,6 +379,7 @@ def _audit(
     asset_ids: list[str],
     levels: list[str],
     report_id: str | None,
+    comments: str,
 ) -> None:
     audit.record(
         session,
@@ -372,6 +392,7 @@ def _audit(
             "asset_ids": asset_ids,
             "levels": levels,
             "report_id": report_id,
+            "comments": comments,
         },
     )
     session.commit()
