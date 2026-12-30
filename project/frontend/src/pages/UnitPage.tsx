@@ -375,7 +375,10 @@ export function UnitPage() {
       ) : null}
 
       {unitTransformers.length ? (
-        <section aria-labelledby="unit-transformers" className={styles.transformers}>
+        <section
+          aria-labelledby="unit-transformers"
+          className={`${styles.transformers} section-divider`}
+        >
           <h2 id="unit-transformers" className={styles.sectionTitle}>
             Transformador auxiliar
           </h2>
@@ -401,7 +404,9 @@ export function UnitPage() {
       ) : null}
 
       {reportItems.length ? (
-        <UnitReportsPanel reports={reportItems} onChanged={reports.reload} />
+        <div className="section-divider">
+          <UnitReportsPanel reports={reportItems} onChanged={reports.reload} />
+        </div>
       ) : null}
     </div>
   )

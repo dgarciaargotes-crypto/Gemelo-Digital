@@ -408,7 +408,11 @@ export function NormativesPage() {
             const items = shown.filter((item) => groupOf(item) === entry.id)
             if (!items.length) return null
             return (
-              <section key={entry.id} className={styles.group} aria-labelledby={`grp-${entry.id}`}>
+              <section
+                key={entry.id}
+                className={`${styles.group} section-divider`}
+                aria-labelledby={`grp-${entry.id}`}
+              >
                 <header className={styles.groupHead}>
                   <h2 id={`grp-${entry.id}`}>{entry.label}</h2>
                   <p className={styles.muted}>{entry.description}</p>

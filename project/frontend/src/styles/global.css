@@ -130,6 +130,13 @@ a:hover {
   transform: translateY(0);
 }
 
+/* Línea divisoria entre secciones de una pantalla (pedido del usuario del 2026-12-30):
+   la misma de los pasos de la hoja de vida de los transformadores. */
+.section-divider {
+  border-top: 2px solid var(--color-text-muted);
+  padding-top: var(--space-5);
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;

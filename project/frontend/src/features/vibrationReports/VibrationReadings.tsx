@@ -255,7 +255,7 @@ export function VibrationReadings({ asset }: { asset: AssetDetail }) {
       <ReadingsTable result={current} />
       <Legend />
 
-      <h3 className={styles.subtitle}>Tendencia por punto</h3>
+      <h3 className={`${styles.subtitle} section-divider`}>Tendencia por punto</h3>
       {GROUPS.map((group) => (
         <div key={group.key} className={styles.group}>
           <h4 className={styles.groupTitle}>{group.title}</h4>

@@ -155,7 +155,10 @@ function MotorHub({ asset }: { asset: AssetDetail }) {
           />
         ))}
       </nav>
-      <nav className={styles.optionsCentered} aria-label={`Opciones del motor ${asset.name}`}>
+      <nav
+        className={`${styles.optionsCentered} section-divider`}
+        aria-label={`Opciones del motor ${asset.name}`}
+      >
         <OptionCard
           to={`/motores/${asset.id}/documentacion`}
           title="Consultar documentación"

@@ -123,7 +123,7 @@ export function SpectrumSection({
   const references = context?.frecuencias ?? []
 
   return (
-    <div className={styles.spectrumSection}>
+    <div className={`${styles.spectrumSection} section-divider`}>
       <h3 className={styles.subtitle}>Espectro de frecuencia por punto</h3>
       <div className={styles.pointPicker} role="group" aria-label="Elegir el punto del espectro">
         {GROUPS.map((group) => (

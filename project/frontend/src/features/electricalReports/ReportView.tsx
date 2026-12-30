@@ -1933,25 +1933,27 @@ export function ReportView({ resultId }: { resultId: string }) {
         {showHistory ? <EditHistory resultId={result.id} version={result.row_version} /> : null}
         <Discrepancies items={data.discrepancias as Discrepancy[] | undefined} />
 
-        <nav className={styles.tabs} aria-label="Vistas del informe">
-          {(
-            [
-              ['resumen', 'Resumen y condición'],
-              ['offline', 'Ensayos OFF-LINE (Anexo 1)'],
-              ['online', 'Ensayos ON-LINE (Anexo 2)'],
-            ] as [Tab, string][]
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={tab === key ? styles.tabActive : styles.tab}
-              aria-current={tab === key ? 'page' : undefined}
-              onClick={() => setTab(key)}
-            >
-              {annexTitle(label, showAnnex)}
-            </button>
-          ))}
-        </nav>
+        <div className="section-divider">
+          <nav className={styles.tabs} aria-label="Vistas del informe">
+            {(
+              [
+                ['resumen', 'Resumen y condición'],
+                ['offline', 'Ensayos OFF-LINE (Anexo 1)'],
+                ['online', 'Ensayos ON-LINE (Anexo 2)'],
+              ] as [Tab, string][]
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={tab === key ? styles.tabActive : styles.tab}
+                aria-current={tab === key ? 'page' : undefined}
+                onClick={() => setTab(key)}
+              >
+                {annexTitle(label, showAnnex)}
+              </button>
+            ))}
+          </nav>
+        </div>
         {tab === 'resumen' ? <SummaryTab data={data} /> : null}
         {tab === 'offline' ? <OfflineTab data={data} /> : null}
         {tab === 'online' ? <OnlineTab data={data} result={result} /> : null}
