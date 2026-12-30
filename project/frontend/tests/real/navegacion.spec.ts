@@ -87,7 +87,8 @@ test.describe('Stack real: navegación por unidad y motor', () => {
     await page.goto(`/motores/${id}`)
     const categories = page.getByRole('navigation', { name: 'Categorías de pruebas' })
     await expect(categories.getByRole('link')).toHaveCount(3)
-    await expect(categories.getByText('Sin pruebas registradas')).toHaveCount(2)
+    await expect(categories.getByText('Sin pruebas registradas')).toHaveCount(1)
+    await expect(categories.getByText('Sin informe de vibraciones')).toHaveCount(1)
     await expect(categories.getByText('Sin informe cargado')).toHaveCount(1)
     await categories.getByRole('link', { name: /Pruebas termográficas/ }).click()
     await expect(

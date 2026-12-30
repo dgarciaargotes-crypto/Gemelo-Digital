@@ -10,6 +10,7 @@ import type {
   TransformerComment,
   TransformerSummary,
 } from './types'
+import { withVisibleParameters } from './visibility'
 
 const UPLOAD_TIMEOUT_MS = 180_000
 
@@ -101,7 +102,9 @@ export const transformersApi = {
   list: (signal?: AbortSignal) =>
     request<{ items: TransformerSummary[]; total: number }>('/api/v1/transformers', {}, signal),
   get: (id: string, signal?: AbortSignal) =>
-    request<TransformerDetail>(`/api/v1/transformers/${encodeURIComponent(id)}`, {}, signal),
+    request<TransformerDetail>(`/api/v1/transformers/${encodeURIComponent(id)}`, {}, signal).then(
+      withVisibleParameters,
+    ),
   samples: (id: string, signal?: AbortSignal) =>
     request<{ items: Sample[]; total: number }>(
       `/api/v1/transformers/${encodeURIComponent(id)}/samples`,

@@ -17,6 +17,7 @@ import type { DocumentOwner } from '../../features/documents/folder/owner'
 import { AddSampleButton } from '../../features/transformers/AddSampleWizard'
 import { transformersApi } from '../../features/transformers/api'
 import { fmtDay, fmtNumber } from '../../features/transformers/format'
+import { Nameplate } from '../../features/transformers/Nameplate'
 import { TransformerReportButton } from '../../features/transformers/ReportDialog'
 import { TransformerHistory } from '../../features/transformers/TransformerHistory'
 import styles from '../../features/transformers/Transformers.module.css'
@@ -190,76 +191,6 @@ export function TransformerPage() {
         )
       ) : null}
     </div>
-  )
-}
-
-/** Unidad entre paréntesis del rótulo de placa: «Potencia (MVA)» → «Potencia», «MVA». */
-function splitUnit(label: string): { name: string; unit: string | null } {
-  const match = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(label)
-  // «Nº» se confunde con «No» en la letra de la aplicación.
-  if (!match) return { name: label.replace(/^N[º°o]\.?\s+/i, 'Número de '), unit: null }
-  // «KV» en el libro: el símbolo del kilovoltio es «kV».
-  const unit = match[2].trim().replace(/^kv$/i, 'kV')
-  return { name: match[1], unit: /^[A-ZÁÉÍÓÚ][a-záéíóú]+$/.test(unit) ? unit.toLowerCase() : unit }
-}
-
-/**
- * Logotipos de fabricante entregados por el usuario (assets/branding/README.md), por la
- * marca transcrita del libro. Se muestran sin modificar; otra marca va escrita.
- */
-const BRAND_LOGOS: Record<string, string> = {
-  MITSUBISHI: `${import.meta.env.BASE_URL}assets/branding/mitsubishi-logo-mitsubishi-icon-transparent-free-.png`,
-}
-
-function BrandMark({ brand }: { brand: string }) {
-  const logo = BRAND_LOGOS[brand.trim().toUpperCase()]
-  if (!logo) return <span className={styles.nameplateBrand}>{brand}</span>
-  return (
-    <span className={styles.nameplateLogoBox}>
-      <img className={styles.nameplateLogo} src={logo} alt={brand} title={`Marca: ${brand}`} />
-    </span>
-  )
-}
-
-/**
- * Placa de datos del transformador, transcrita de la hoja «Inicio» del libro. Las
- * cifras con unidad se escriben con coma decimal; el número de serie, tal cual.
- */
-function Nameplate({ detail }: { detail: TransformerDetail }) {
-  const items = detail.nameplate.filter((item) => item.valor !== null && item.valor !== '')
-  const brand = items.find((item) => item.etiqueta.toLowerCase() === 'marca')
-  const rest = items.filter((item) => item !== brand)
-  return (
-    <section className={styles.nameplate} aria-labelledby="tx-nameplate">
-      <header className={styles.nameplateHead}>
-        <h2 id="tx-nameplate" className={styles.nameplateTitle}>
-          Placa de datos
-        </h2>
-        {brand ? <BrandMark brand={String(brand.valor)} /> : null}
-      </header>
-      {rest.length ? (
-        <dl className={styles.nameplateGrid}>
-          {rest.map((item) => {
-            const { name, unit } = splitUnit(item.etiqueta)
-            const raw = String(item.valor)
-            const n = Number(raw.replace(',', '.'))
-            const value = unit && Number.isFinite(n) ? fmtNumber(n) : raw
-            return (
-              <div key={item.etiqueta} className={styles.nameplateItem}>
-                <dt>{name}</dt>
-                <dd>
-                  {value}
-                  {unit ? <small> {unit}</small> : null}
-                </dd>
-              </div>
-            )
-          })}
-        </dl>
-      ) : (
-        <p className={styles.muted}>Sin datos de placa: importe la hoja de vida en Excel.</p>
-      )}
-      <p className={styles.nameplateNote}>Transcrita de la hoja «Inicio» del libro.</p>
-    </section>
   )
 }
 

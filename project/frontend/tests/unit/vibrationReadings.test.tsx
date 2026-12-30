@@ -162,13 +162,13 @@ describe('Lecturas de vibraciones del motor', { timeout: 15_000 }, () => {
     )
   })
 
-  it('sin informes de vibraciones solo muestra el historial de pruebas', async () => {
+  it('sin filtros, lista de pruebas ni «Registrar prueba» (pedido del 2026-12-30)', async () => {
     mockApi({ assets: [makeAsset({ id: 'm-1', name: 'Motor DEMO bomba' })] })
     renderApp('/motores/m-1/pruebas/vibraciones')
 
     expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
-    // La consulta de vibraciones ya respondió (vacía) cuando aparece el historial.
-    await screen.findAllByText(/Tipo de prueba/, {}, { timeout: 5000 })
-    expect(screen.queryByText('Lecturas del informe de vibraciones')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Registrar prueba' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Tipo de prueba/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Sin pruebas registradas')).not.toBeInTheDocument()
   })
 })

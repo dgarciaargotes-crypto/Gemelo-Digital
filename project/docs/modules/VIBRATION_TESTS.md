@@ -8,6 +8,8 @@
 
 **No se aplican límites genéricos.** La evaluación (Hito 3D) es del ingeniero, con el criterio aprobado.
 
+**Desde el 2026-12-30 (pedido del usuario) la interfaz ya no registra vibraciones a mano:** la página de vibraciones del motor muestra solo las lecturas del informe, sin filtros, lista de pruebas ni «Registrar prueba». El tipo `VIBRATION` y su API siguen en el servidor, sin cambios; lo descrito abajo queda como referencia.
+
 ## 1. Parámetros
 
 | Código | Magnitud y unidad sugerida | Contexto |

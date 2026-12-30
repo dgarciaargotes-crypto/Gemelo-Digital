@@ -656,13 +656,15 @@ export function FolderIcon(props: IconProps) {
   )
 }
 
-/** Engranaje: configuración. */
+/**
+ * Tuerca (engranaje de ocho dientes): configuración. El dibujo anterior, con rayos
+ * sueltos, parecía un timón (pedido del usuario del 2026-12-30).
+ */
 export function GearIcon(props: IconProps) {
   return (
     <IconBase {...props}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3" />
-      <circle cx="12" cy="12" r="6.9" />
+      <path d="M19.07 9.81 21.39 10v4l-2.32.19-.52 1.26 1.5 1.77-2.83 2.83-1.77-1.5-1.26.52L14 21.39h-4l-.19-2.32-1.26-.52-1.77 1.5-2.83-2.83 1.5-1.77-.52-1.26L2.61 14v-4l2.32-.19.52-1.26-1.5-1.77 2.83-2.83 1.77 1.5 1.26-.52L10 2.61h4l.19 2.32 1.26.52 1.77-1.5 2.83 2.83-1.5 1.77z" />
+      <circle cx="12" cy="12" r="3.2" />
     </IconBase>
   )
 }

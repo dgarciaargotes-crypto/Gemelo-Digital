@@ -9,14 +9,16 @@ import { transformersApi } from './api'
 import { yearOf } from './format'
 import styles from './Transformers.module.css'
 import type { ParameterGroup, Sample, TransformerDetail } from './types'
+import { isGroupVisible } from './visibility'
 
-const GROUPS: { id: ParameterGroup; label: string }[] = [
+const ALL_GROUPS: { id: ParameterGroup; label: string }[] = [
   { id: 'fisicoquimico', label: 'Análisis del aceite' },
   { id: 'gases', label: 'Gases disueltos' },
   { id: 'rogers', label: 'Relaciones de Rogers' },
   { id: 'dornenburg', label: 'Relaciones de Dornenburg' },
   { id: 'furanos', label: 'Análisis de furanos' },
 ]
+const GROUPS = ALL_GROUPS.filter((g) => isGroupVisible(g.id))
 
 type Mode = 'completo' | 'elegir'
 

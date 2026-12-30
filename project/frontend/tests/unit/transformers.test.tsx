@@ -24,6 +24,7 @@ import type {
   TransformerComment,
   TransformerDetail,
 } from '../../src/features/transformers/types'
+import { SHOW_FURANS, withVisibleParameters } from '../../src/features/transformers/visibility'
 
 // Datos sintéticos de DEMOSTRACIÓN (no son de planta).
 const DETAIL: TransformerDetail = {
@@ -389,6 +390,12 @@ describe('transformadores: periodo «desde–hasta»', () => {
     window.localStorage.removeItem('gemelo.transformadores.criterios')
   })
 
+  it('el paso 2 ya no ofrece «Placa, criterios y notas»: la placa está arriba', () => {
+    render(<TransformerHistory detail={DETAIL} samples={samples} onChanged={() => undefined} />)
+    expect(screen.queryByRole('button', { name: /Placa, criterios y notas/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /Tabla por año/ })).toBeInTheDocument()
+  })
+
   it('la tabla por año es una sola tabla que se ordena y se filtra', () => {
     render(<TransformerHistory detail={DETAIL} samples={samples} onChanged={() => undefined} />)
     fireEvent.click(screen.getByRole('button', { name: /Tabla por año/ }))
@@ -436,17 +443,32 @@ describe('transformadores: análisis de furanos', () => {
     expect(chendongDp(0)).toBeNull()
   })
 
-  it('la sección explica el DP y grafica los furanos y el DP estimado', () => {
-    const furanParam = (key: string, label: string, unit: string | null, input: boolean) => ({
-      key,
-      label,
-      unit,
-      group: 'furanos' as const,
-      tab: 'Furanos',
-      kind: 'number' as const,
-      input,
-      ratio: null,
-    })
+  const furanParam = (key: string, label: string, unit: string | null, input: boolean) => ({
+    key,
+    label,
+    unit,
+    group: 'furanos' as const,
+    tab: 'Furanos',
+    kind: 'number' as const,
+    input,
+    ratio: null,
+  })
+
+  // Oculto por decisión del usuario del 2026-12-28: no hay sección ni parámetros de furanos.
+  it.skipIf(SHOW_FURANS)('oculto: sin sección de furanos ni parámetros de furanos', () => {
+    const detail: TransformerDetail = {
+      ...DETAIL,
+      parameters: [
+        ...DETAIL.parameters,
+        furanParam('furan_2fal', '2-Furfural (2-FAL)', 'ppb', true),
+      ],
+    }
+    expect(withVisibleParameters(detail).parameters.some((p) => p.group === 'furanos')).toBe(false)
+    render(<TransformerHistory detail={detail} samples={[]} onChanged={() => undefined} />)
+    expect(screen.queryByRole('button', { name: /Análisis de furanos/ })).toBeNull()
+  })
+
+  it.skipIf(!SHOW_FURANS)('la sección explica el DP y grafica los furanos y el DP estimado', () => {
     const detail: TransformerDetail = {
       ...DETAIL,
       parameters: [
@@ -573,6 +595,10 @@ describe('transformadores: placa y documentación', () => {
       { etiqueta: 'Nº serie', valor: '123456' },
       { etiqueta: 'Potencia (MVA)', valor: '17' },
       { etiqueta: 'Voltaje primario (KV)', valor: '13.8' },
+      { etiqueta: 'Voltaje secundario (kV)', valor: '6.9' },
+      { etiqueta: 'Conexión', valor: 'Dy1' },
+      { etiqueta: 'Tipo de Ref.', valor: 'OA' },
+      { etiqueta: 'Volumen de aceite (Galones)', valor: '1952' },
     ],
   }
 
@@ -602,6 +628,19 @@ describe('transformadores: placa y documentación', () => {
     expect(within(plate).getByText('Número de serie').nextSibling).toHaveTextContent('123456')
     expect(within(plate).getByText('Voltaje primario').nextSibling).toHaveTextContent('13,8 kV')
     expect(within(plate).getByText('Potencia').nextSibling).toHaveTextContent('17 MVA')
+    expect(within(plate).getByText('Voltaje secundario').nextSibling).toHaveTextContent('6,9 kV')
+    expect(within(plate).getByText('Refrigeración').nextSibling).toHaveTextContent('OA')
+    expect(within(plate).getByText('Volumen de aceite').nextSibling).toHaveTextContent(
+      '1.952 galones',
+    )
+    // El símbolo de los devanados sale de la conexión de la placa (Dy1).
+    expect(
+      within(plate).getByRole('img', {
+        name: 'Transformador de dos devanados: delta en alta, estrella en baja',
+      }),
+    ).toBeInTheDocument()
+    // Sin pie de fuente ni notas del libro (pedido del usuario del 2026-12-30).
+    expect(plate).not.toHaveTextContent('Transcrita')
     const card = await screen.findByRole('link', { name: /Documentación/ })
     expect(card).toHaveAttribute('href', '/transformadores/tx-demo/documentacion')
     expect(await within(card).findByText('2 archivos')).toBeInTheDocument()

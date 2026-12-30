@@ -6,7 +6,7 @@ import { ThemeContext } from '../theme/theme-context'
 import { transformersApi } from './api'
 import { bookLevel, boundLevel, criterionFor } from './bookLevel'
 import { CommentsSection } from './Comments'
-import { CriteriaLayout, CriteriaPanel, CriteriaTable, type CriteriaKind } from './Criteria'
+import { CriteriaLayout, CriteriaPanel, type CriteriaKind } from './Criteria'
 import { boundNumber, fmtDay, fmtValue, paramColor, unitLabel, valueOf, yearOf } from './format'
 import styles from './Transformers.module.css'
 import { TrendChart, type ChartPoint, type ChartSeries } from './TrendChart'
@@ -17,8 +17,9 @@ import type {
   TransformerDetail,
   TransformerParameter,
 } from './types'
+import { isGroupVisible } from './visibility'
 
-type SectionId = ParameterGroup | 'tabla' | 'info'
+type SectionId = ParameterGroup | 'tabla'
 
 const CRITERIA_KEY = 'gemelo.transformadores.criterios'
 
@@ -52,15 +53,17 @@ function useResolvedTheme(): 'light' | 'dark' {
 /** Variable CSS con el color de la variable, para tarjetas y franjas. */
 const accent = (color: string) => ({ '--param-color': color }) as CSSProperties
 
-const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
+const ALL_SECTIONS: { id: SectionId; label: string; hint: string }[] = [
   { id: 'fisicoquimico', label: 'Análisis del aceite', hint: 'Rigidez, agua, acidez y otros' },
   { id: 'gases', label: 'Gases disueltos', hint: 'Hidrógeno, metano, acetileno…' },
   { id: 'rogers', label: 'Relaciones de Rogers', hint: 'Cocientes entre gases' },
   { id: 'dornenburg', label: 'Relaciones de Dornenburg', hint: 'Cocientes entre gases' },
   { id: 'furanos', label: 'Análisis de furanos', hint: 'Furfural y vida del papel (DP)' },
   { id: 'tabla', label: 'Tabla por año', hint: 'Todos los datos, año por año' },
-  { id: 'info', label: 'Placa, criterios y notas', hint: 'Datos del equipo y del libro' },
 ]
+// La placa y las notas del libro están arriba, en la placa de datos (pedido del usuario
+// del 2026-12-30); los criterios, en el panel de cada consulta.
+const SECTIONS = ALL_SECTIONS.filter((s) => s.id === 'tabla' || isGroupVisible(s.id))
 
 /**
  * Historial del transformador (ADR-027), en tres pasos numerados pensados para
@@ -267,15 +270,10 @@ export function TransformerHistory({
                 criteriaItems={[]}
               />
             </>
-          ) : section === 'tabla' ? (
+          ) : (
             <CriteriaLayout panel={criteriaPanel(['aceite', 'gases'], undefined, true)}>
               <SummaryTab detail={detail} samples={filtered} onDelete={remove} />
             </CriteriaLayout>
-          ) : (
-            <>
-              <CriteriaTab detail={detail} />
-              <NotesTab detail={detail} />
-            </>
           )}
         </div>
       )}
@@ -591,7 +589,9 @@ const GROUP_LABEL: Record<ParameterGroup, string> = {
   dornenburg: 'Dornenburg',
   furanos: 'Furanos',
 }
-const GROUPS: ParameterGroup[] = ['fisicoquimico', 'gases', 'rogers', 'dornenburg', 'furanos']
+const GROUPS: ParameterGroup[] = (
+  ['fisicoquimico', 'gases', 'rogers', 'dornenburg', 'furanos'] as ParameterGroup[]
+).filter(isGroupVisible)
 type Origin = 'todas' | 'excel' | 'manual'
 
 /** Minúsculas y sin tildes, para buscar sin importar cómo se escriba. */
@@ -830,108 +830,6 @@ function SummaryTab({
           </table>
         </div>
       )}
-    </div>
-  )
-}
-
-function CriteriaTab({ detail }: { detail: TransformerDetail }) {
-  const groups = [...new Set(detail.criteria.map((c) => c.grupo))]
-  return (
-    <div className={styles.tabBody}>
-      <details className={styles.section} open>
-        <summary>Datos de placa</summary>
-        {detail.nameplate.length ? (
-          <dl className={styles.plate}>
-            {detail.nameplate.map((item) => (
-              <div key={item.etiqueta}>
-                <dt>{item.etiqueta}</dt>
-                <dd>{item.valor}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className={styles.muted}>Sin datos de placa: importe la hoja de vida en Excel.</p>
-        )}
-      </details>
-      {groups.map((group) => (
-        <details key={group} className={styles.section} open>
-          <summary>{group} · criterios de aceptabilidad</summary>
-          <p className={styles.muted}>
-            Transcritos de la hoja «Inicio» de la hoja de vida. No citan norma ni edición: se
-            muestran como referencia y la aplicación no los usa para calificar las muestras.
-          </p>
-          <CriteriaTable items={detail.criteria.filter((c) => c.grupo === group)} />
-        </details>
-      ))}
-    </div>
-  )
-}
-
-function NotesTab({ detail }: { detail: TransformerDetail }) {
-  const record = detail.active_import
-  if (!record) {
-    return <p className={styles.muted}>Aún no se ha importado la hoja de vida en Excel.</p>
-  }
-  const comments = Object.entries(record.sheet_comments)
-  return (
-    <div className={styles.tabBody}>
-      <details className={styles.section} open>
-        <summary>Libro importado</summary>
-        <p>
-          <strong>{record.original_filename}</strong>
-          {record.workbook_title ? ` · ${record.workbook_title}` : ''} · {record.sample_count}{' '}
-          muestras · importado el {new Date(record.imported_at).toLocaleString('es-CO')} por{' '}
-          {record.imported_by}.{' '}
-          <a href={transformersApi.importFileUrl(record.id)}>Descargar el original</a>
-        </p>
-      </details>
-      {record.notes.length ? (
-        <details className={styles.section} open>
-          <summary>Notas de actualización del libro ({record.notes.length})</summary>
-          <table className={styles.table}>
-            <tbody>
-              {record.notes.map((row, i) => (
-                <tr key={i}>
-                  {row.length > 1 && row[1] ? (
-                    <>
-                      <th scope="row">{row[0]}</th>
-                      <td>{row[1]}</td>
-                    </>
-                  ) : (
-                    <th scope="row" colSpan={2} className={styles.noteHeading}>
-                      {row[0]}
-                    </th>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      ) : null}
-      <details className={styles.section} open={comments.length > 0}>
-        <summary>Comentarios escritos en las hojas ({comments.length})</summary>
-        {comments.length ? (
-          <ul className={styles.comments}>
-            {comments.flatMap(([sheet, texts]) =>
-              texts.map((text, i) => (
-                <li key={`${sheet}-${i}`}>
-                  <strong>{sheet}:</strong> {text}
-                </li>
-              )),
-            )}
-          </ul>
-        ) : (
-          <p className={styles.muted}>Las hojas no tienen texto en su área de comentarios.</p>
-        )}
-      </details>
-      <details className={styles.section}>
-        <summary>Avisos de la lectura ({record.warnings.length})</summary>
-        <ul className={styles.comments}>
-          {record.warnings.map((w, i) => (
-            <li key={i}>{w}</li>
-          ))}
-        </ul>
-      </details>
     </div>
   )
 }

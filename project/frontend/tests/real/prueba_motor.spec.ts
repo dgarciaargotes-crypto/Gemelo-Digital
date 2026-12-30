@@ -163,16 +163,17 @@ test.describe('Stack real: PRUEBA_MOTOR', () => {
       id: string
       code: string
     }[]
-    const vibration = types.find((type) => type.code === 'VIBRATION')!
+    // Termografía: la página de vibraciones ya no lista pruebas (2026-12-30).
+    const thermal = types.find((type) => type.code === 'THERMOGRAPHY')!
     const created = await request.post(`${API}/assets/${id}/test-executions`, {
       data: {
-        test_type_id: vibration.id,
+        test_type_id: thermal.id,
         executed_at: '2026-01-10T23:30:00-05:00',
         responsible_name: 'DEMO',
       },
     })
     expect(created.status()).toBe(201)
-    await page.goto(`/motores/${id}/pruebas/vibraciones`)
+    await page.goto(`/motores/${id}/pruebas/termograficas`)
     const expected = await page.evaluate(() =>
       new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' }).format(
         new Date('2026-01-11T04:30:00Z'),
@@ -182,7 +183,9 @@ test.describe('Stack real: PRUEBA_MOTOR', () => {
     expect(expected).toContain('10')
   })
 
-  test('registra vibraciones por punto y dirección e importa un espectro desde CSV', async ({
+  // Sin «Registrar prueba» en vibraciones desde el 2026-12-30 (pedido del usuario): las
+  // vibraciones salen solo del informe.
+  test.skip('registra vibraciones por punto y dirección e importa un espectro desde CSV', async ({
     page,
     request,
   }) => {

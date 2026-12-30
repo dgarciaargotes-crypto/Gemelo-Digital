@@ -79,9 +79,10 @@ function useCategoryCounts(assetId: string) {
   }, assetId)
 }
 
-function vibrationLabel(readings: number, manual: number | undefined): string {
-  const text = `${readings} ${readings === 1 ? 'informe de vibraciones' : 'informes de vibraciones'}`
-  return manual ? `${text} · ${countLabel(manual)}` : text
+/** Vibraciones: solo cuentan los informes; ya no hay pruebas digitadas a mano. */
+function vibrationLabel(readings: number): string {
+  if (!readings) return 'Sin informe de vibraciones'
+  return `${readings} ${readings === 1 ? 'informe de vibraciones' : 'informes de vibraciones'}`
 }
 
 function countLabel(count: number | undefined): string | undefined {
@@ -135,8 +136,10 @@ function MotorHub({ asset }: { asset: AssetDetail }) {
                     ? `${counts.data.reports} ${counts.data.reports === 1 ? 'informe' : 'informes'} cargados`
                     : 'Sin informe cargado'
                   : undefined
-                : item.category === 'vibration' && counts.data?.vibrationReadings
-                  ? vibrationLabel(counts.data.vibrationReadings, counts.data.vibration)
+                : item.category === 'vibration'
+                  ? counts.data
+                    ? vibrationLabel(counts.data.vibrationReadings)
+                    : undefined
                   : countLabel(counts.data?.[item.category])
             }
             art
@@ -226,7 +229,11 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
         eyebrow={route.title}
         title={asset.name}
         icon={<MotorKindIcon name={asset.name} family={asset.equipment_family} />}
-        description="Registros históricos de esta categoría, del más reciente al más antiguo. Abra uno para ver sus informes, mediciones y estado de revisión."
+        description={
+          route.category === 'vibration'
+            ? 'Lecturas del informe de vibraciones: puntos de medición, tendencias y espectros.'
+            : 'Registros históricos de esta categoría, del más reciente al más antiguo. Abra uno para ver sus informes, mediciones y estado de revisión.'
+        }
         breadcrumbs={motorCrumbs(asset, [{ label: route.title }])}
         actions={
           route.category === 'vibration' ? (
@@ -240,8 +247,13 @@ function MotorTestCategory({ asset, slug }: { asset: AssetDetail; slug: string }
           ) : undefined
         }
       />
-      {route.category === 'vibration' ? <VibrationReadings asset={asset} /> : null}
-      <TestHistory asset={asset} fixedCategory={route.category} />
+      {/* Vibraciones: solo las lecturas del informe; sin filtros, lista ni «Registrar
+          prueba» (pedido del usuario del 2026-12-30). */}
+      {route.category === 'vibration' ? (
+        <VibrationReadings asset={asset} />
+      ) : (
+        <TestHistory asset={asset} fixedCategory={route.category} />
+      )}
     </div>
   )
 }

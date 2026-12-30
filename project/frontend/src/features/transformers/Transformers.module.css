@@ -214,29 +214,6 @@
   gap: var(--space-2);
 }
 
-.plate {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.plate div {
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: var(--space-2) var(--space-3);
-}
-
-.plate dt {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
-.plate dd {
-  margin: 0;
-  font-weight: 700;
-}
-
 /* Gráfica */
 .chartBox {
   /* Series en orden fijo, paleta GECELCA (validado con la skill dataviz). */
@@ -706,110 +683,257 @@
   }
 }
 
-/* Como una placa metálica: marco azul oscuro, rótulos pequeños y cifras grandes. */
+/* Placa de datos dibujada como una placa metálica atornillada (rediseño del 2026-12-30):
+   franja azul oscuro con la marca, potencia y tensiones en grande con el símbolo de los
+   devanados y los demás datos en una franja. */
 .nameplate {
+  --np-rivet: var(--brand-gray);
   display: grid;
-  gap: var(--space-3);
+  align-content: start;
+  gap: var(--space-4);
   border: 2px solid var(--brand-dark-blue);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
-  padding: var(--space-4) var(--space-5);
-  box-shadow: inset 0 0 0 4px var(--color-surface-subtle);
+  padding: 14px;
+  background:
+    radial-gradient(circle, var(--np-rivet) 0 2.5px, transparent 3.2px) left 3px top 3px / 8px 8px
+      no-repeat,
+    radial-gradient(circle, var(--np-rivet) 0 2.5px, transparent 3.2px) right 3px top 3px / 8px 8px
+      no-repeat,
+    radial-gradient(circle, var(--np-rivet) 0 2.5px, transparent 3.2px) left 3px bottom 3px / 8px
+      8px no-repeat,
+    radial-gradient(circle, var(--np-rivet) 0 2.5px, transparent 3.2px) right 3px bottom 3px / 8px
+      8px no-repeat,
+    linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-strong) 100%);
+  box-shadow: var(--shadow-soft);
 }
 
-.nameplateHead {
+.nameplate dl,
+.nameplate dd {
+  margin: 0;
+}
+
+.npHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  border-bottom: 2px solid var(--brand-dark-blue);
-  padding-bottom: var(--space-2);
+  gap: var(--space-3);
+  border-radius: 10px;
+  background: var(--brand-dark-blue);
+  color: #ffffff;
+  padding: var(--space-3) var(--space-4);
 }
 
-.nameplateTitle {
+.npHeadText {
+  display: grid;
+  gap: 2px;
+}
+
+.npTitle {
   margin: 0;
-  font-size: 1.25rem;
-  color: var(--color-heading);
-}
-
-.nameplateBrand {
   font-size: 1.375rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--brand-dark-blue);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
-:global([data-theme='dark']) .nameplateBrand {
-  color: var(--color-heading);
+.npSerial div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
 }
 
-/* Logo del fabricante tal como lo entregó el usuario (negro, fondo transparente, con
-   margen propio): solo se dimensiona. En el tema oscuro va sobre una placa blanca para
-   verse sin recolorearlo. */
-.nameplateLogoBox {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 10px;
-  margin: -18px 0 -12px;
+.npSerial dt {
+  font-size: 1rem;
+  color: var(--brand-light-gray);
 }
 
-.nameplateLogo {
+.npSerial dd {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marca sobre una pastilla blanca: el logo entregado es negro y no se recolorea. */
+.npBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 4px var(--space-4) 4px var(--space-2);
+  min-height: 52px;
+}
+
+.npLogo {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
+  margin: -16px -14px;
   object-fit: contain;
 }
 
-:global([data-theme='dark']) .nameplateLogoBox {
-  margin: -6px 0;
-  background: #ffffff;
+.npBrandName {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--brand-dark-blue);
 }
 
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme])) .nameplateLogoBox {
-    margin: -6px 0;
-    background: #ffffff;
-  }
-}
-
-.nameplateGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
-  gap: var(--space-2) var(--space-4);
+.npEmpty {
   margin: 0;
-}
-
-.nameplateItem {
-  display: grid;
-  gap: 2px;
-  border-left: 3px solid var(--brand-blue);
-  padding-left: var(--space-2);
-}
-
-.nameplateItem dt {
-  font-size: 0.875rem;
+  padding: var(--space-2) var(--space-2) 0;
   color: var(--color-text-muted);
 }
 
-.nameplateItem dd {
-  margin: 0;
-  font-size: 1.375rem;
+/* Potencia y tensiones: las cifras que se buscan primero, en grande. */
+.npHero {
+  display: grid;
+  grid-template-columns: minmax(170px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-3);
+}
+
+.npHero dt {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.npHero dd {
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.npHero dd small {
+  font-size: 0.5em;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.npPower {
+  display: grid;
+  gap: 2px;
+  border-right: 2px solid var(--color-border-strong);
+  padding-right: var(--space-5);
+}
+
+.npPower dd {
+  font-size: 3.25rem;
+  color: var(--color-link);
+}
+
+.npVoltages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 150px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.npVoltage {
+  display: grid;
+  gap: 2px;
+}
+
+.npVoltage:last-child {
+  text-align: right;
+}
+
+.npVoltage dd {
+  font-size: 2.25rem;
+}
+
+.npSymbol {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color-link);
+}
+
+.npCoil,
+.npWire,
+.npLead {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.npCoil {
+  stroke-width: 3;
+}
+
+.npWire {
+  stroke-width: 2.5;
+}
+
+.npLead {
+  stroke-width: 3;
+  stroke: var(--brand-gray);
+}
+
+/* Demás datos (conexión, refrigeración, aceite…): una franja de casillas iguales. */
+/* Flex y no grid: la última casilla se estira y no queda un hueco gris. */
+.npSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-border-strong);
+}
+
+.npSpec {
+  flex: 1 1 170px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.npSpec dt {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.npSpec dd {
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--color-heading);
   font-variant-numeric: tabular-nums;
 }
 
-.nameplateItem dd small {
+.npSpec dd small {
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-text-muted);
 }
 
-.nameplateNote {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+@media (max-width: 760px) {
+  .npHero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .npPower {
+    border-right: none;
+    border-bottom: 2px solid var(--color-border-strong);
+    padding: 0 0 var(--space-3);
+  }
+
+  .npPower dd {
+    font-size: 2.5rem;
+  }
+
+  .npVoltage dd {
+    font-size: 1.75rem;
+  }
 }
 
 /* Tarjeta de la carpeta de documentación, como la del menú de cada motor. */
@@ -902,10 +1026,14 @@
 }
 
 /* Pasos numerados (lectura cómoda para todos los usuarios) */
+/* Cada paso empieza con una línea divisoria, para separar las secciones al leer
+   (pedido del usuario del 2026-12-30). */
 .step {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
+  border-top: 2px solid var(--color-text-muted);
+  padding-top: var(--space-5);
 }
 
 .stepTitle {
