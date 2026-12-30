@@ -59,80 +59,95 @@ export function SettingsPage() {
         <ThemeSelector />
       </Panel>
 
-      {/* Único acceso al asistente (pedido del usuario del 2026-12-27). */}
-      <AssistantCard />
+      {/* Línea divisoria entre los recuadros (pedido del usuario del 2026-12-30). */}
+      <div className="section-divider">
+        {/* Único acceso al asistente (pedido del usuario del 2026-12-27). */}
+        <AssistantCard />
+      </div>
 
-      <AnnexLabelsSetting />
+      <div className="section-divider">
+        <AnnexLabelsSetting />
+      </div>
 
-      <WorkbookImportSettings />
+      <div className="section-divider">
+        <WorkbookImportSettings />
+      </div>
 
-      <Panel
-        title="Conexión con la API"
-        description="Estado en vivo del backend FastAPI y de la base de datos SQLite."
-      >
-        <SystemStatusCard />
+      <div className="section-divider">
+        <Panel
+          title="Conexión con la API"
+          description="Estado en vivo del backend FastAPI y de la base de datos SQLite."
+        >
+          <SystemStatusCard />
 
-        <dl className={styles.connection}>
-          <div>
-            <dt>Dirección base</dt>
-            <dd>
-              <code>{API_BASE_LABEL}</code>
-            </dd>
-          </div>
-          <div>
-            <dt>Documentación OpenAPI</dt>
-            <dd>
-              <a href={API_DOCS_URL} target="_blank" rel="noreferrer noopener">
-                Abrir documentación de la API <ExternalLinkIcon aria-hidden="true" />
-                <span className="visually-hidden"> (se abre en una pestaña nueva)</span>
-              </a>
-            </dd>
-          </div>
-        </dl>
-      </Panel>
+          <dl className={styles.connection}>
+            <div>
+              <dt>Dirección base</dt>
+              <dd>
+                <code>{API_BASE_LABEL}</code>
+              </dd>
+            </div>
+            <div>
+              <dt>Documentación OpenAPI</dt>
+              <dd>
+                <a href={API_DOCS_URL} target="_blank" rel="noreferrer noopener">
+                  Abrir documentación de la API <ExternalLinkIcon aria-hidden="true" />
+                  <span className="visually-hidden"> (se abre en una pestaña nueva)</span>
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </Panel>
+      </div>
 
-      <Panel
-        title="Catálogos"
-        description="Tipos de prueba y parámetros de PRUEBA_MOTOR, y atributos técnicos de DATA_MOTOR. Se amplían sin cambiar el software."
-      >
-        <LinkButton to="/configuracion/pruebas" variant="secondary">
-          Administrar catálogo de pruebas
-        </LinkButton>{' '}
-        <LinkButton to="/configuracion/atributos" variant="secondary">
-          Administrar atributos técnicos (DATA_MOTOR)
-        </LinkButton>{' '}
-        <LinkButton to="/configuracion/normas" variant="secondary">
-          Normas y clasificaciones de evaluación
-        </LinkButton>
-      </Panel>
+      <div className="section-divider">
+        <Panel
+          title="Catálogos"
+          description="Tipos de prueba y parámetros de PRUEBA_MOTOR, y atributos técnicos de DATA_MOTOR. Se amplían sin cambiar el software."
+        >
+          <LinkButton to="/configuracion/pruebas" variant="secondary">
+            Administrar catálogo de pruebas
+          </LinkButton>{' '}
+          <LinkButton to="/configuracion/atributos" variant="secondary">
+            Administrar atributos técnicos (DATA_MOTOR)
+          </LinkButton>{' '}
+          <LinkButton to="/configuracion/normas" variant="secondary">
+            Normas y clasificaciones de evaluación
+          </LinkButton>
+        </Panel>
+      </div>
 
-      <Panel
-        title="Accesibilidad y comportamiento"
-        description="Reglas aplicadas en esta base y verificables con las pruebas del proyecto."
-      >
-        <ul className={styles.checkList}>
-          {ACCESSIBILITY_ITEMS.map((item) => (
-            <li key={item.title}>
-              <CheckIcon aria-hidden="true" />
-              <div>
-                <strong>{item.title}</strong>
-                <span>{item.description}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <div className="section-divider">
+        <Panel
+          title="Accesibilidad y comportamiento"
+          description="Reglas aplicadas en esta base y verificables con las pruebas del proyecto."
+        >
+          <ul className={styles.checkList}>
+            {ACCESSIBILITY_ITEMS.map((item) => (
+              <li key={item.title}>
+                <CheckIcon aria-hidden="true" />
+                <div>
+                  <strong>{item.title}</strong>
+                  <span>{item.description}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
 
-      <Panel
-        title="Alcance actual"
-        description="Límites explícitos para evitar presentar módulos o datos que aún no existen."
-      >
-        <ul className={styles.scopeList}>
-          {PHASE_SCOPE.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </Panel>
+      <div className="section-divider">
+        <Panel
+          title="Alcance actual"
+          description="Límites explícitos para evitar presentar módulos o datos que aún no existen."
+        >
+          <ul className={styles.scopeList}>
+            {PHASE_SCOPE.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
     </div>
   )
 }

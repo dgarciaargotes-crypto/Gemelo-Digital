@@ -16,6 +16,8 @@ test.describe('Inicio', () => {
     await expect(units.getByRole('link', { name: /U1.*Unidad 1/ })).toBeVisible()
     await expect(units.getByRole('link', { name: /U2.*Unidad 2/ })).toBeVisible()
 
+    // El estado del sistema está en Configuración, no en el inicio (2026-12-30).
+    await page.goto('/configuracion')
     const main = page.getByRole('main')
     await expect(main.getByText('Operativo', { exact: true })).toBeVisible()
     await expect(main.getByText('gemelo-digital-api')).toBeVisible()

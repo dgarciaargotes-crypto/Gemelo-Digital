@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 
 import { APP_NAME } from '../config/app'
 import { MvMotorIllustration, TransformerIllustration } from '../components/icons/Icons'
-import { SystemStatusCard } from '../components/ui/SystemStatusCard'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import styles from './HomePage.module.css'
 
@@ -12,7 +11,8 @@ const LOGO_DIR = `${import.meta.env.BASE_URL}assets/app/`
  * Pantalla de inicio (spec §5.0, FR-12): dos recuadros grandes, «Motores de media tensión»
  * y «Transformadores auxiliares». Decisión del usuario del 2026-12-22: los recuadros de U1
  * y U2 se unifican en el de motores, que funciona como el de transformadores: lleva a una
- * página donde se elige la unidad (`/motores`).
+ * página donde se elige la unidad (`/motores`). El estado del sistema (API y base de datos)
+ * está solo en Configuración (pedido del usuario del 2026-12-30).
  */
 export function HomePage() {
   useDocumentTitle('Inicio')
@@ -61,10 +61,6 @@ export function HomePage() {
           </span>
         </Link>
       </nav>
-
-      <section className={styles.status} aria-label="Estado del sistema">
-        <SystemStatusCard />
-      </section>
     </div>
   )
 }

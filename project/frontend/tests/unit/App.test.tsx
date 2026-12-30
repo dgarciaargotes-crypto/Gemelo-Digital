@@ -18,7 +18,8 @@ describe('Aplicación', () => {
     expect(
       within(equipment).getByRole('link', { name: /Transformadores auxiliares/ }),
     ).toHaveAttribute('href', '/transformadores')
-    expect(await screen.findByText('Operativo')).toBeInTheDocument()
+    // El estado del sistema ya no está en el inicio: solo en Configuración (2026-12-30).
+    expect(screen.queryByText('Operativo')).not.toBeInTheDocument()
     expect(document.title).toContain('Inicio')
     // Logo de la app en la cabecera, con el nombre completo como texto alternativo.
     expect(screen.getByRole('img', { name: /Gemelo Digital/ })).toHaveAttribute(
@@ -217,7 +218,8 @@ describe('Aplicación', () => {
 
   it('informa cuando la API no está disponible', async () => {
     mockApi({ failHealth: true })
-    renderApp('/')
+    // El estado del sistema está en Configuración (2026-12-30).
+    renderApp('/configuracion')
 
     expect(await screen.findByText(/No fue posible contactar la API/)).toBeInTheDocument()
     expect(await screen.findByText('Sin conexión')).toBeInTheDocument()

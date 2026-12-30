@@ -13,7 +13,7 @@ Inicio ─► Unidad (U1 | U2) ─► Motor ─┬─► Eléctricas | Vibracion
 
 | # | Pantalla | Ruta | Contenido |
 |---|---|---|---|
-| 1 | Inicio | `/` | Dos recuadros grandes, **U1** y **U2**, con nombre de la unidad y cantidad real de motores. Debajo, el estado del sistema |
+| 1 | Inicio | `/` | Dos recuadros grandes, **U1** y **U2**, con nombre de la unidad y cantidad real de motores. El estado del sistema (API y base de datos) está solo en Configuración desde el 2026-12-30 (pedido del usuario) |
 | 2 | Unidad | `/unidades/u1`, `/unidades/u2` | **Cuadrícula de tres columnas** y filas dinámicas. Cada recuadro muestra **solo el nombre** del motor. Los motores retirados se muestran con una casilla aparte. Incluye un acceso a «Administrar inventario» |
 | 3 | Menú del motor | `/motores/{id}` | **Desde el 2026-12-27 (pedido del usuario):** arriba las tres pruebas (**Pruebas eléctricas**, **Pruebas de vibraciones** y **Pruebas termográficas**) con su cantidad; debajo y centrada, **Consultar documentación** (y «Ver modelo 3D» si el motor tiene plano). «Otras pruebas» aparece solo si existen. Se quitó la sección «Historial técnico» (sus páginas siguen en `/motores/{id}/pruebas/todas`, `evaluaciones` e `historial`). Enlace secundario al registro de inventario |
 | 4 | Documentación técnica | `/motores/{id}/documentacion` | **Carpeta del motor** (desde el 2026-11-16): explorador tipo Windows con arrastrar y soltar, iconos o detalles, visor con pestañas, cambiar nombre y Papelera. Se retiraron de esta página la tabla de datos de placa y la ficha DATA_MOTOR (los datos se conservan; los de placa vienen de los informes de pruebas) |

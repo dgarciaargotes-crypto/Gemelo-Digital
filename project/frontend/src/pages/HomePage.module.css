@@ -96,10 +96,6 @@
   outline-offset: 3px;
 }
 
-.status {
-  max-width: 640px;
-}
-
 @media (max-width: 900px) {
   .equipment {
     grid-template-columns: 1fr;

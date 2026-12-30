@@ -5,7 +5,7 @@ import { HEALTH_DEGRADED, HEALTH_OK, mockApi, UNITS } from './fixtures'
 test.describe('Estados de la API', () => {
   test('muestra el sistema degradado cuando la base de datos falla', async ({ page }) => {
     await mockApi(page, { health: HEALTH_DEGRADED, healthHttpStatus: 503 })
-    await page.goto('/')
+    await page.goto('/configuracion')
 
     const main = page.getByRole('main')
     await expect(main.getByText('Degradado', { exact: true })).toBeVisible()
@@ -18,7 +18,7 @@ test.describe('Estados de la API', () => {
 
   test('informa la falta de conexión y permite reintentar', async ({ page }) => {
     const api = await mockApi(page, { healthFailuresBeforeSuccess: 1 })
-    await page.goto('/')
+    await page.goto('/configuracion')
 
     const main = page.getByRole('main')
     await expect(main.getByText('Sin conexión', { exact: true })).toBeVisible()
@@ -38,7 +38,7 @@ test.describe('Estados de la API', () => {
 
   test('mantiene el estado saludable cuando la API responde correctamente', async ({ page }) => {
     const api = await mockApi(page, { health: HEALTH_OK, units: UNITS })
-    await page.goto('/')
+    await page.goto('/configuracion')
 
     await expect(page.getByRole('main').getByText('Operativo', { exact: true })).toBeVisible()
     expect(api.healthRequests()).toBeGreaterThanOrEqual(1)
